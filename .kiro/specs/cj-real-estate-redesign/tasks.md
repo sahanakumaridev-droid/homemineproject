@@ -1,0 +1,272 @@
+# Implementation Plan
+
+- [ ] 1. Project setup and configuration
+  - [ ] 1.1 Initialize Next.js 14 project with TypeScript and App Router
+    - Create new Next.js project with `create-next-app`
+    - Configure TypeScript with strict mode
+    - Set up App Router directory structure
+    - _Requirements: 2.1, 2.5_
+  - [ ] 1.2 Install and configure Tailwind CSS with custom design tokens
+    - Install Tailwind CSS and dependencies
+    - Create tailwind.config.ts with color palette, typography, and spacing from design
+    - Set up globals.css with base styles
+    - _Requirements: 1.1, 2.1_
+  - [ ] 1.3 Set up project dependencies and tooling
+    - Install React Hook Form, Zod, and validation libraries
+    - Install Zustand for global state management
+    - Configure ESLint and Prettier
+    - Set up path aliases in tsconfig.json
+    - _Requirements: 2.1, 3.3_
+  - [ ] 1.4 Create TypeScript type definitions and interfaces
+    - Define LeadFormData interface with all 8 steps
+    - Create component prop interfaces
+    - Define API response types
+    - _Requirements: 3.1, 8.1_
+
+- [ ] 2. Design system and UI components
+  - [ ] 2.1 Create base UI components
+    - Implement Button component with variants (primary, secondary, outline)
+    - Implement Input component with validation states
+    - Implement Card component with shadow variants
+    - Implement ProgressBar component
+    - _Requirements: 1.1, 1.4_
+  - [ ] 2.2 Implement layout components
+    - Create Header component with sticky positioning and navigation
+    - Create Footer component with contact info and links
+    - Create Navigation component with mobile hamburger menu
+    - Implement smooth scroll behavior for navigation links
+    - _Requirements: 1.5, 7.1, 7.3_
+  - [ ] 2.3 Build trust and credibility components
+    - Create Testimonials component with card layout
+    - Create TrustBadges component with responsive grid
+    - Implement hover effects and animations
+    - _Requirements: 1.2, 6.1, 6.2, 6.3_
+  - [ ] 2.4 Create Hero section component
+    - Implement Hero component with background image support
+    - Add headline, subheadline, and CTA button
+    - Implement responsive layout
+    - _Requirements: 1.1, 1.3, 7.1_
+
+- [ ] 3. Multi-step form wizard implementation
+  - [ ] 3.1 Set up form state management
+    - Create FormContext with React Context API
+    - Implement form state reducer for step navigation
+    - Add localStorage persistence for auto-save
+    - Create useFormWizard custom hook
+    - _Requirements: 3.1, 3.4_
+  - [ ] 3.2 Create form validation schemas
+    - Define Zod schemas for each of the 8 form steps
+    - Implement validation error messages
+    - Create validation utility functions
+    - _Requirements: 3.3, 8.4_
+  - [ ] 3.3 Build FormWizard container component
+    - Implement step navigation logic (next, back)
+    - Create progress indicator with step numbers
+    - Add smooth transitions between steps (fade/slide animations)
+    - Implement form submission handler
+    - _Requirements: 3.1, 3.2, 3.4, 3.6_
+  - [ ] 3.4 Implement individual form step components (Steps 1-4)
+    - Create Step1 component (basic information: name, email, phone)
+    - Create Step2 component (property interest and location)
+    - Create Step3 component (timeline selection)
+    - Create Step4 component (budget range)
+    - Add inline validation on blur for each field
+    - _Requirements: 3.1, 3.3, 5.1, 5.3_
+  - [ ] 3.5 Implement individual form step components (Steps 5-8)
+    - Create Step5 component (property details: bedrooms, bathrooms)
+    - Create Step6 component (financing status)
+    - Create Step7 component (additional requirements)
+    - Create Step8 component (contact preferences and terms)
+    - Add inline validation on blur for each field
+    - _Requirements: 3.1, 3.3, 5.1, 5.3_
+  - [ ] 3.6 Create form confirmation and thank you page
+    - Implement confirmation screen after successful submission
+    - Display thank you message and next steps
+    - Add option to download submission summary
+    - _Requirements: 3.5_
+
+- [ ] 4. API routes and backend integration
+  - [ ] 4.1 Create form submission API route
+    - Implement POST endpoint at /api/submit-lead
+    - Add server-side validation using Zod schemas
+    - Implement error handling with appropriate status codes
+    - Add request sanitization for security
+    - _Requirements: 8.1, 8.2, 8.5_
+  - [ ] 4.2 Implement backend service integration
+    - Create API client functions for backend communication
+    - Implement retry logic with exponential backoff
+    - Add error logging and monitoring hooks
+    - Handle network failures gracefully
+    - _Requirements: 8.2, 8.3_
+  - [ ] 4.3 Add rate limiting and security measures
+    - Implement rate limiting middleware (5 submissions per hour per IP)
+    - Add CSRF protection
+    - Configure security headers in next.config.js
+    - Implement input sanitization
+    - _Requirements: 8.5_
+
+- [ ] 5. Chatbot integration
+  - [ ] 5.1 Implement ChatWidget component
+    - Create floating chat button with positioning options
+    - Integrate Intercom or Tidio script injection
+    - Style chat widget to match site design
+    - Add loading and error states
+    - _Requirements: 4.1, 4.4, 4.5_
+  - [ ] 5.2 Create chatbot trigger system
+    - Implement time-based trigger (15 seconds on form step)
+    - Add form hesitation detection logic
+    - Create trigger configuration system
+    - Implement predefined conversation flows
+    - _Requirements: 4.2, 4.3_
+
+- [ ] 6. Content pages and sections
+  - [ ] 6.1 Create homepage with all sections
+    - Implement Hero section with CTA
+    - Add Services section with icons and descriptions
+    - Add Testimonials section
+    - Add Trust badges section
+    - Integrate all sections with smooth scrolling
+    - _Requirements: 1.1, 1.2, 1.3, 7.1, 7.2_
+  - [ ] 6.2 Build About/Services pages
+    - Create About page with team information
+    - Create Services page with detailed offerings
+    - Add visual storytelling elements
+    - Implement responsive layouts
+    - _Requirements: 5.1, 7.1_
+  - [ ] 6.3 Create Contact page
+    - Implement contact information display
+    - Add contact form (simple version)
+    - Integrate map if applicable
+    - Add social media links
+    - _Requirements: 6.4, 7.3_
+  - [ ] 6.4 Build supporting pages
+    - Create Privacy Policy page
+    - Create Terms of Service page
+    - Add 404 error page
+    - _Requirements: 7.4_
+
+- [ ] 7. Content migration from existing site
+  - [ ] 7.1 Extract and migrate content
+    - Scrape text content from existing site
+    - Download and optimize all images
+    - Create content JSON files for each page
+    - Organize images in public/images directory
+    - _Requirements: 5.1, 5.2_
+  - [ ] 7.2 Migrate form logic and field mappings
+    - Document existing form field names from cjmail/index.php
+    - Map old field names to new schema
+    - Preserve validation rules and conditional logic
+    - Test field mapping compatibility
+    - _Requirements: 5.3, 5.4_
+
+- [ ] 8. Performance optimization
+  - [ ] 8.1 Implement image optimization
+    - Convert all images to Next.js Image component
+    - Generate WebP versions with fallbacks
+    - Add lazy loading for below-fold images
+    - Implement blur placeholders
+    - _Requirements: 2.2, 2.3, 9.3_
+  - [ ] 8.2 Configure code splitting and bundling
+    - Implement dynamic imports for heavy components
+    - Split form steps into separate chunks
+    - Configure bundle analyzer
+    - Optimize third-party dependencies
+    - _Requirements: 2.1, 9.2_
+  - [ ] 8.3 Set up caching strategies
+    - Configure cache headers for static assets
+    - Implement ISR for static pages
+    - Set up API response caching
+    - _Requirements: 2.1, 9.4_
+
+- [ ] 9. SEO and metadata implementation
+  - [ ] 9.1 Add meta tags and Open Graph data
+    - Create metadata objects for all pages
+    - Implement Open Graph tags for social sharing
+    - Add Twitter Card tags
+    - Configure favicon and app icons
+    - _Requirements: 10.2, 10.5_
+  - [ ] 9.2 Implement structured data and sitemap
+    - Add JSON-LD structured data for RealEstateAgent
+    - Create dynamic sitemap.ts
+    - Generate robots.txt
+    - Add canonical URLs
+    - _Requirements: 10.1, 10.4_
+  - [ ] 9.3 Optimize for search engines
+    - Ensure semantic HTML5 structure
+    - Add alt text to all images
+    - Implement proper heading hierarchy
+    - Optimize page titles and descriptions
+    - _Requirements: 10.1, 10.3_
+
+- [ ] 10. Analytics and monitoring setup
+  - [ ] 10.1 Integrate Google Analytics 4
+    - Add GA4 tracking script
+    - Implement custom events for form interactions
+    - Track form start, step completion, and submission
+    - Add conversion tracking
+    - _Requirements: 2.1_
+  - [ ] 10.2 Set up error monitoring
+    - Integrate Sentry for error tracking
+    - Create custom error boundaries
+    - Implement API error logging
+    - Add user session context to errors
+    - _Requirements: 8.3_
+  - [ ] 10.3 Configure optional analytics tools
+    - Set up Hotjar for heatmaps and session replay
+    - Configure A/B testing framework
+    - Add performance monitoring
+    - _Requirements: 2.1_
+
+- [ ] 11. Accessibility and responsive design
+  - [ ] 11.1 Implement accessibility features
+    - Add ARIA labels to all interactive elements
+    - Ensure keyboard navigation works throughout
+    - Implement focus indicators with proper contrast
+    - Add skip-to-content link
+    - _Requirements: 2.5_
+  - [ ] 11.2 Test and fix responsive layouts
+    - Test all breakpoints (mobile, tablet, desktop)
+    - Fix any layout issues on different screen sizes
+    - Ensure touch targets are appropriately sized
+    - Test form usability on mobile devices
+    - _Requirements: 2.1_
+
+- [ ] 12. Testing implementation
+  - [ ] 12.1 Write unit tests for core functionality
+    - Test form validation schemas
+    - Test utility functions
+    - Test custom hooks (useFormWizard, useLocalStorage)
+    - _Requirements: 3.3, 8.4_
+  - [ ] 12.2 Create integration tests for form flow
+    - Test complete form submission flow
+    - Test step navigation and data persistence
+    - Test error handling scenarios
+    - Test chatbot trigger conditions
+    - _Requirements: 3.1, 3.4, 4.2, 8.3_
+  - [ ] 12.3 Perform accessibility and performance testing
+    - Run Lighthouse audits (target score ≥ 90)
+    - Run axe-core accessibility tests
+    - Test keyboard navigation manually
+    - Verify WCAG 2.1 Level AA compliance
+    - _Requirements: 2.5, 9.1_
+
+- [ ] 13. Deployment and launch preparation
+  - [ ] 13.1 Configure deployment environment
+    - Set up Vercel project
+    - Configure environment variables
+    - Set up custom domain
+    - Configure SSL certificate
+    - _Requirements: 2.1_
+  - [ ] 13.2 Create deployment pipeline
+    - Set up staging environment
+    - Configure CI/CD with GitHub Actions
+    - Implement preview deployments for PRs
+    - Set up production deployment workflow
+    - _Requirements: 2.1_
+  - [ ] 13.3 Final pre-launch checks
+    - Verify all forms submit correctly
+    - Test chatbot functionality
+    - Verify analytics tracking
+    - Check all links and navigation
+    - Test on multiple browsers and devices
+    - _Requirements: 3.5, 4.1, 8.2_
