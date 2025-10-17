@@ -1,7 +1,16 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    domains: ['cjrealestae.zedev.website'],
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'images.unsplash.com',
+      },
+      {
+        protocol: 'http',
+        hostname: 'cjrealestae.zedev.website',
+      },
+    ],
     formats: ['image/webp', 'image/avif'],
   },
   async headers() {

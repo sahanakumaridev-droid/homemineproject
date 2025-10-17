@@ -51,7 +51,7 @@ export const TopAgents: React.FC = () => {
       number: '03',
       title: 'Free. Fast. No Obligation.',
       description:
-        'Get matched with local agents in just minutes. Compare options, choose your best fit, or walk away anytime. CJ Real Estate\'s service is completely free — our agents only pay us once your home is sold.',
+        'Get matched with local agents in just minutes. Compare options, choose your best fit, or walk away anytime. HomeMine\'s service is completely free — our agents only pay us once your home is sold.',
       icon: '⚡',
       color: 'from-purple-500 to-purple-600',
       delay: '300ms',
@@ -61,7 +61,7 @@ export const TopAgents: React.FC = () => {
   return (
     <section
       ref={sectionRef}
-      className="py-20 bg-gradient-to-br from-neutral-50 via-white to-primary-50 relative overflow-hidden"
+      className="py-16 md:py-20 bg-gradient-to-br from-neutral-50 via-white to-primary-50 relative overflow-hidden"
     >
       {/* Animated background elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">

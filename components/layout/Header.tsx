@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
+import { Logo } from '@/components/ui/Logo';
 
 export const Header: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -32,9 +33,7 @@ export const Header: React.FC = () => {
     >
       <nav className="container-custom py-4">
         <div className="flex items-center justify-between">
-          <Link href="/" className="text-2xl font-display font-bold text-primary-700">
-            CJ Real Estate
-          </Link>
+          <Logo size="md" />
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-8">

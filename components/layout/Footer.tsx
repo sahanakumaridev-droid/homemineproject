@@ -9,10 +9,11 @@ export const Footer: React.FC = () => {
           {/* Company Info */}
           <div>
             <h3 className="text-white font-display font-bold text-xl mb-4">
-              CJ Real Estate
+              <span className="text-primary-400">Home</span>
+              <span className="text-accent-500">Mine</span>
             </h3>
             <p className="text-sm mb-4">
-              Your trusted partner in finding the perfect property. We're committed to making your real estate journey smooth and successful.
+              Your trusted partner in finding the perfect home. We're committed to making your real estate journey smooth and successful.
             </p>
           </div>
 

@@ -13,11 +13,11 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: 'CJ Real Estate - Your Trusted Real Estate Partner',
-  description: 'Find your dream property with CJ Real Estate. Expert guidance in buying, selling, renting, and investing in real estate.',
-  keywords: ['real estate', 'property', 'buy home', 'sell home', 'rent property', 'investment'],
+  title: 'HomeMine - Your Trusted Real Estate Partner',
+  description: 'Find your perfect home with HomeMine. Expert guidance in buying, selling, renting, and investing in real estate across America.',
+  keywords: ['real estate', 'property', 'buy home', 'sell home', 'rent property', 'investment', 'homemine'],
   openGraph: {
-    title: 'CJ Real Estate',
+    title: 'HomeMine Real Estate',
     description: 'Your trusted partner in real estate',
     type: 'website',
   },
@@ -32,7 +32,7 @@ export default function RootLayout({
     <html lang="en" className={`${inter.variable} ${poppins.variable}`}>
       <body className="font-sans">
         <Header />
-        <main className="pt-16">{children}</main>
+        <main>{children}</main>
         <Footer />
         <ChatWidget />
       </body>
