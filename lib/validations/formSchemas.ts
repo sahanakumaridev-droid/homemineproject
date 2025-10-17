@@ -1,5 +1,12 @@
 import { z } from 'zod';
 
+export const step0Schema = z.object({
+  zipCode: z.string()
+    .min(3, 'Please enter at least 3 characters')
+    .max(10, 'Postal code cannot exceed 10 characters')
+    .regex(/^[A-Za-z0-9\s-]+$/, 'Please enter a valid postal/ZIP code'),
+});
+
 export const step1Schema = z.object({
   firstName: z.string().min(2, 'First name must be at least 2 characters'),
   lastName: z.string().min(2, 'Last name must be at least 2 characters'),
@@ -56,6 +63,12 @@ export const step8Schema = z.object({
 });
 
 export const fullFormSchema = z.object({
+  // Step 0
+  zipCode: z.string()
+    .min(3, 'Please enter at least 3 characters')
+    .max(10, 'Postal code cannot exceed 10 characters')
+    .regex(/^[A-Za-z0-9\s-]+$/, 'Please enter a valid postal/ZIP code'),
+  
   // Step 1
   firstName: z.string().min(2, 'First name must be at least 2 characters'),
   lastName: z.string().min(2, 'Last name must be at least 2 characters'),

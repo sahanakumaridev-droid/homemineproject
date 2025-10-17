@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useFormContext } from '@/context/FormContext';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Card } from '@/components/ui/Card';
+import { Step0 } from './steps/Step0';
 import { Step1 } from './steps/Step1';
 import { Step2 } from './steps/Step2';
 import { Step3 } from './steps/Step3';
@@ -14,9 +15,10 @@ import { Step7 } from './steps/Step7';
 import { Step8 } from './steps/Step8';
 import { useRouter } from 'next/navigation';
 
-const TOTAL_STEPS = 8;
+const TOTAL_STEPS = 9;
 
 const stepLabels = [
+  'Location',
   'Info',
   'Property',
   'Timeline',
@@ -41,7 +43,7 @@ export const FormWizard: React.FC = () => {
   };
 
   const handleBack = () => {
-    if (currentStep > 1) {
+    if (currentStep > 0) {
       setCurrentStep(currentStep - 1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -77,8 +79,10 @@ export const FormWizard: React.FC = () => {
 
   const renderStep = () => {
     switch (currentStep) {
+      case 0:
+        return <Step0 data={formData} onNext={handleNext} />;
       case 1:
-        return <Step1 data={formData} onNext={handleNext} />;
+        return <Step1 data={formData} onNext={handleNext} onBack={handleBack} />;
       case 2:
         return <Step2 data={formData} onNext={handleNext} onBack={handleBack} />;
       case 3:

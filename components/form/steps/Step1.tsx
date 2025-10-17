@@ -13,9 +13,10 @@ type Step1Data = z.infer<typeof step1Schema>;
 interface Step1Props {
   data: Partial<Step1Data>;
   onNext: (data: Step1Data) => void;
+  onBack: () => void;
 }
 
-export const Step1: React.FC<Step1Props> = ({ data, onNext }) => {
+export const Step1: React.FC<Step1Props> = ({ data, onNext, onBack }) => {
   const {
     register,
     handleSubmit,
@@ -67,7 +68,10 @@ export const Step1: React.FC<Step1Props> = ({ data, onNext }) => {
         placeholder="5551234567"
       />
 
-      <div className="flex justify-end">
+      <div className="flex justify-between">
+        <Button type="button" variant="outline" size="lg" onClick={onBack}>
+          Back
+        </Button>
         <Button type="submit" variant="primary" size="lg">
           Next
         </Button>

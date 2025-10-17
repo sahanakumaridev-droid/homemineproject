@@ -20,11 +20,11 @@ export const Hero: React.FC = () => {
 
         {/* Premium Gradient Overlay for Text Readability */}
         <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/50 to-transparent" />
-        
+
         {/* Accent Elements */}
         <div className="absolute top-0 left-0 w-2 h-40 bg-gradient-to-b from-accent-500 via-accent-600 to-transparent" />
         <div className="absolute bottom-0 right-0 w-40 h-2 bg-gradient-to-l from-accent-500 via-accent-600 to-transparent" />
-        
+
         {/* Glowing Orbs */}
         <div className="absolute top-20 right-20 w-96 h-96 bg-accent-500/10 rounded-full blur-3xl animate-pulse" />
         <div className="absolute bottom-20 left-20 w-96 h-96 bg-primary-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
@@ -35,10 +35,10 @@ export const Hero: React.FC = () => {
         <div className="container-custom">
           <div className="max-w-4xl">
             {/* Premium Badge */}
-            <div className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-full mb-6 animate-fade-in">
+            {/* <div className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-full mb-6 animate-fade-in">
               <span className="w-2 h-2 bg-accent-500 rounded-full animate-pulse" />
               <span className="text-sm font-semibold text-white tracking-wide">🏡 Trusted Real Estate Services Across America</span>
-            </div>
+            </div> */}
 
             {/* Main Heading */}
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-display font-bold mb-6 leading-tight text-white drop-shadow-2xl">
@@ -51,16 +51,16 @@ export const Hero: React.FC = () => {
 
             {/* Subtitle */}
             <p className="text-xl md:text-2xl lg:text-3xl mb-10 text-gray-200 font-light max-w-3xl drop-shadow-lg">
-              Your trusted partner in buying, selling, and renting homes across the United States. 
+              Your trusted partner in buying, selling, and renting homes across the United States.
               We help families find the right place to call home.
             </p>
 
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 mb-12">
               <Link href="/lead-form">
-                <Button 
-                  variant="secondary" 
-                  size="lg" 
+                <Button
+                  variant="secondary"
+                  size="lg"
                   className="w-full sm:w-auto shadow-2xl hover:shadow-accent-500/50 hover:scale-105 transition-all duration-300 text-lg px-8 py-6"
                 >
                   <span className="flex items-center gap-2">
@@ -72,9 +72,9 @@ export const Hero: React.FC = () => {
                 </Button>
               </Link>
               <Link href="/#services">
-                <Button 
-                  variant="outline" 
-                  size="lg" 
+                <Button
+                  variant="outline"
+                  size="lg"
                   className="w-full sm:w-auto border-2 border-white text-white hover:bg-white hover:text-primary-900 transition-all duration-300 text-lg px-8 py-6"
                 >
                   Explore Properties

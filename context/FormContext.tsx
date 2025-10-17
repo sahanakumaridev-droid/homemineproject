@@ -15,7 +15,7 @@ const FormContext = createContext<FormContextType | undefined>(undefined);
 
 export const FormProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [formData, setFormData] = useState<Partial<LeadFormData>>({});
-  const [currentStep, setCurrentStep] = useState(1);
+  const [currentStep, setCurrentStep] = useState(0);
 
   // Load from localStorage on mount
   useEffect(() => {
@@ -42,7 +42,7 @@ export const FormProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const resetForm = () => {
     setFormData({});
-    setCurrentStep(1);
+    setCurrentStep(0);
     localStorage.removeItem('leadFormData');
   };
 

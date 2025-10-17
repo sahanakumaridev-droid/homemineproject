@@ -1,4 +1,7 @@
 export interface LeadFormData {
+  // Step 0: Location
+  zipCode: string;
+  
   // Step 1: Basic Information
   firstName: string;
   lastName: string;
