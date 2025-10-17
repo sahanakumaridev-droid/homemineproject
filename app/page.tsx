@@ -13,7 +13,7 @@ export default function Home() {
       <WhyUs />
       <Testimonials />
       
-      <section id="contact" className="py-20 bg-neutral-900 text-white">
+      <section id="contact" className="py-20 bg-neutral-900 text-white scroll-mt-[140px]">
         <div className="container-custom text-center">
           <h2 className="text-3xl md:text-4xl font-display font-bold mb-4">
             Ready to Get Started?

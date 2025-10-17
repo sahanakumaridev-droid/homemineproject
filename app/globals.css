@@ -5,6 +5,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 140px; /* Account for fixed header with top bar */
   }
   
   body {

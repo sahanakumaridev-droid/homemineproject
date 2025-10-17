@@ -61,7 +61,7 @@ export const TopAgents: React.FC = () => {
   return (
     <section
       ref={sectionRef}
-      className="py-16 md:py-20 bg-gradient-to-br from-neutral-50 via-white to-primary-50 relative overflow-hidden"
+      className="pt-16 pb-16 md:pt-20 md:pb-20 bg-gradient-to-br from-neutral-50 via-white to-primary-50 relative overflow-hidden"
     >
       {/* Animated background elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -74,25 +74,22 @@ export const TopAgents: React.FC = () => {
         {/* Section Header */}
         <div className="text-center mb-16">
           <div
-            className={`inline-block mb-4 transition-all duration-700 ${
-              isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
-            }`}
+            className={`inline-block mb-4 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
+              }`}
           >
             <span className="inline-block px-4 py-2 bg-primary-100 text-primary-700 rounded-full text-sm font-semibold">
               Why Choose Us
             </span>
           </div>
           <h2
-            className={`text-4xl md:text-5xl font-display font-bold text-neutral-900 mb-4 transition-all duration-700 delay-100 ${
-              isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
-            }`}
+            className={`text-4xl md:text-5xl font-display font-bold text-neutral-900 mb-4 transition-all duration-700 delay-100 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
+              }`}
           >
             Top Agents. Fair Rates. No Stress.
           </h2>
           <p
-            className={`text-xl text-neutral-600 max-w-3xl mx-auto transition-all duration-700 delay-200 ${
-              isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
-            }`}
+            className={`text-xl text-neutral-600 max-w-3xl mx-auto transition-all duration-700 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
+              }`}
           >
             Experience the difference with our carefully curated network of real estate professionals
           </p>
@@ -103,15 +100,14 @@ export const TopAgents: React.FC = () => {
           {features.map((feature, index) => (
             <div
               key={index}
-              className={`transition-all duration-700 ${
-                isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-              }`}
+              className={`transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+                }`}
               style={{ transitionDelay: feature.delay }}
             >
               <Card className="p-8 h-full hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 group relative overflow-hidden">
                 {/* Gradient overlay on hover */}
                 <div className={`absolute inset-0 bg-gradient-to-br ${feature.color} opacity-0 group-hover:opacity-5 transition-opacity duration-300`}></div>
-                
+
                 {/* Number badge */}
                 <div className="absolute top-4 right-4 w-12 h-12 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-400 font-bold text-sm group-hover:bg-primary-100 group-hover:text-primary-600 transition-all duration-300">
                   {feature.number}
@@ -147,9 +143,8 @@ export const TopAgents: React.FC = () => {
 
         {/* Stats Bar */}
         <div
-          className={`mt-16 bg-white rounded-2xl shadow-lg p-8 transition-all duration-700 delay-500 ${
-            isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-          }`}
+          className={`mt-16 bg-white rounded-2xl shadow-lg p-8 transition-all duration-700 delay-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+            }`}
         >
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             <div className="text-center">
@@ -179,27 +174,6 @@ export const TopAgents: React.FC = () => {
           </div>
         </div>
 
-        {/* CTA Button */}
-        <div
-          className={`text-center mt-12 transition-all duration-700 delay-600 ${
-            isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-          }`}
-        >
-          <a
-            href="/lead-form"
-            className="inline-flex items-center px-8 py-4 bg-gradient-to-r from-primary-600 to-primary-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 group"
-          >
-            <span>Get Matched with Top Agents</span>
-            <svg
-              className="w-5 h-5 ml-2 transform group-hover:translate-x-1 transition-transform duration-300"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-            </svg>
-          </a>
-        </div>
       </div>
     </section>
   );

@@ -32,7 +32,7 @@ export default function RootLayout({
     <html lang="en" className={`${inter.variable} ${poppins.variable}`}>
       <body className="font-sans">
         <Header />
-        <main>{children}</main>
+        <main className="pt-[140px]">{children}</main>
         <Footer />
         <ChatWidget />
       </body>

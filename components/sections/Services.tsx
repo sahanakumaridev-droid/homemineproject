@@ -26,7 +26,7 @@ export const Services: React.FC = () => {
   ];
 
   return (
-    <section id="services" className="py-20 bg-neutral-50">
+    <section id="services" className="pt-24 pb-20 bg-neutral-50 scroll-mt-[140px]">
       <div className="container-custom">
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-display font-bold text-neutral-900 mb-4">

@@ -8,14 +8,14 @@ export const Testimonials: React.FC = () => {
       id: '1',
       name: 'Sarah Johnson',
       role: 'Homebuyer',
-      content: 'CJ Real Estate made buying our first home a breeze. Their team was professional, knowledgeable, and always available to answer our questions.',
+      content: 'HomeMine made buying our first home a breeze. Their team was professional, knowledgeable, and always available to answer our questions.',
       rating: 5,
     },
     {
       id: '2',
       name: 'Michael Chen',
       role: 'Property Investor',
-      content: 'I\'ve worked with many real estate agencies, but CJ Real Estate stands out. Their market insights helped me make profitable investment decisions.',
+      content: 'I\'ve worked with many real estate agencies, but HomeMine stands out. Their market insights helped me make profitable investment decisions.',
       rating: 5,
     },
     {

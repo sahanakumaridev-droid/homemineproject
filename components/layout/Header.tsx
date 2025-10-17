@@ -20,7 +20,7 @@ export const Header: React.FC = () => {
     { href: '/', label: 'Home', icon: '🏠' },
     { href: '/#services', label: 'Services', icon: '⚡' },
     { href: '/#why-us', label: 'Why Us', icon: '⭐' },
-    { href: '/lead-form', label: 'Find Homes', icon: '🔍' },
+    { href: '/lead-form', label: 'Get Started', icon: '🚀' },
   ];
 
   const phoneNumber = '+1 (555) 123-4567'; // Replace with your actual USA number
