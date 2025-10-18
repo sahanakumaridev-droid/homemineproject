@@ -7,9 +7,10 @@ export interface LeadFormData {
   lastName: string;
   email: string;
   phone: string;
+  address: string;
   
   // Step 2: Property Interest
-  propertyType: 'buy' | 'sell' | 'rent' | 'invest';
+  propertyType: 'buy' | 'sell' | 'invest';
   propertyLocation: string;
   
   // Step 3: Timeline
