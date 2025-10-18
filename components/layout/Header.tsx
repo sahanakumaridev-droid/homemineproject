@@ -23,7 +23,7 @@ export const Header: React.FC = () => {
     { href: '/lead-form', label: 'Get Started', icon: '🚀' },
   ];
 
-  const phoneNumber = '+1 (555) 123-4567'; // Replace with your actual USA number
+  const phoneNumber = '(310) 658-7060';
   const phoneNumberClean = phoneNumber.replace(/\D/g, '');
 
   return (

@@ -10,6 +10,10 @@ const nextConfig = {
         protocol: 'http',
         hostname: 'cjrealestae.zedev.website',
       },
+      {
+        protocol: 'https',
+        hostname: 'upload.wikimedia.org',
+      },
     ],
     formats: ['image/webp', 'image/avif'],
   },

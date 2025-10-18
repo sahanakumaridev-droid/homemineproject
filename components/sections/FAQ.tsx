@@ -213,7 +213,7 @@ export const FAQ: React.FC = () => {
                 </svg>
               </a>
               <a
-                href="tel:+1234567890"
+                href="tel:+13106587060"
                 className="inline-flex items-center px-8 py-4 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white font-semibold rounded-xl border-2 border-white/20 hover:border-white/40 transition-all duration-300 group"
               >
                 <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">

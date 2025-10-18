@@ -12,6 +12,7 @@ export const step1Schema = z.object({
   lastName: z.string().min(2, 'Last name must be at least 2 characters'),
   email: z.string().email('Please enter a valid email address'),
   phone: z.string().regex(/^\d{10}$/, 'Please enter a valid 10-digit phone number'),
+  address: z.string().min(5, 'Please enter a valid address'),
 });
 
 export const step2Schema = z.object({
@@ -74,6 +75,7 @@ export const fullFormSchema = z.object({
   lastName: z.string().min(2, 'Last name must be at least 2 characters'),
   email: z.string().email('Please enter a valid email address'),
   phone: z.string().regex(/^\d{10}$/, 'Please enter a valid 10-digit phone number'),
+  address: z.string().min(5, 'Please enter a valid address'),
   
   // Step 2
   propertyType: z.enum(['buy', 'sell', 'rent', 'invest']),

@@ -68,6 +68,13 @@ export const Step1: React.FC<Step1Props> = ({ data, onNext, onBack }) => {
         placeholder="5551234567"
       />
 
+      <Input
+        label="Address"
+        {...register('address')}
+        error={errors.address?.message}
+        placeholder="123 Main St, City, State 12345"
+      />
+
       <div className="flex justify-between">
         <Button type="button" variant="outline" size="lg" onClick={onBack}>
           Back
