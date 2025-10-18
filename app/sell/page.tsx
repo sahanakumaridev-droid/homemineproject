@@ -1,0 +1,24 @@
+'use client';
+
+import { FormProvider } from '@/context/FormContext';
+import { SellerFormWizard } from '@/components/form/SellerFormWizard';
+
+export default function SellPage() {
+  return (
+    <FormProvider>
+      <div className="min-h-screen bg-gradient-to-br from-neutral-50 via-primary-50/30 to-accent-50/30">
+        <div className="container-custom py-12">
+          <div className="text-center mb-12 max-w-3xl mx-auto">
+            <h1 className="text-4xl md:text-5xl font-display font-bold text-neutral-900 mb-4">
+              Get Your Home's Value
+            </h1>
+            <p className="text-xl text-neutral-600">
+              Connect with top local agents and get a free home valuation in minutes.
+            </p>
+          </div>
+          <SellerFormWizard />
+        </div>
+      </div>
+    </FormProvider>
+  );
+}
