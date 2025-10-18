@@ -50,30 +50,30 @@ export const Step7: React.FC<Step7Props> = ({ data, onNext, onBack }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit(onNext)} className="space-y-6 animation-fade-in">
+    <form onSubmit={handleSubmit(onNext)} className="space-y-8 animation-fade-in">
       <div>
-        <h2 className="text-2xl font-display font-bold text-neutral-900 mb-2">
+        <h2 className="text-3xl md:text-4xl font-display font-bold text-neutral-900 mb-3">
           Additional Requirements
         </h2>
-        <p className="text-neutral-600">
+        <p className="text-lg text-neutral-600">
           Select any features that are important to you.
         </p>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-neutral-700 mb-3">
+        <label className="block text-sm font-semibold text-neutral-700 mb-4">
           Desired Features (Select all that apply)
         </label>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {requirements.map((req) => (
             <button
               key={req}
               type="button"
               onClick={() => toggleRequirement(req)}
-              className={`p-3 border-2 rounded-lg text-sm font-medium transition-all ${
+              className={`p-4 border-2 rounded-xl text-sm font-semibold transition-all duration-200 ${
                 selectedRequirements.includes(req)
-                  ? 'border-primary-600 bg-primary-50 text-primary-700'
-                  : 'border-neutral-300 hover:border-primary-300'
+                  ? 'border-primary-600 bg-primary-50 text-primary-700 shadow-md'
+                  : 'border-neutral-200 hover:border-primary-300 hover:shadow-sm'
               }`}
             >
               {req}
@@ -83,13 +83,13 @@ export const Step7: React.FC<Step7Props> = ({ data, onNext, onBack }) => {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-neutral-700 mb-1">
+        <label className="block text-sm font-semibold text-neutral-700 mb-2">
           Special Requests (Optional)
         </label>
         <textarea
           {...register('specialRequests')}
           rows={4}
-          className="w-full px-4 py-2 border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+          className="w-full px-4 py-3 border-2 border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
           placeholder="Any other specific requirements or preferences..."
         />
       </div>

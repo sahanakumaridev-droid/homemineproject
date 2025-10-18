@@ -7,6 +7,7 @@ import { step4Schema } from '@/lib/validations/formSchemas';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { z } from 'zod';
+import { useFormContext } from '@/context/FormContext';
 
 type Step4Data = z.infer<typeof step4Schema>;
 
@@ -17,6 +18,9 @@ interface Step4Props {
 }
 
 export const Step4: React.FC<Step4Props> = ({ data, onNext, onBack }) => {
+  const { formData } = useFormContext();
+  const isSelling = formData.propertyType === 'sell';
+
   const {
     register,
     handleSubmit,
@@ -27,30 +31,34 @@ export const Step4: React.FC<Step4Props> = ({ data, onNext, onBack }) => {
   });
 
   return (
-    <form onSubmit={handleSubmit(onNext)} className="space-y-6 animation-fade-in">
+    <form onSubmit={handleSubmit(onNext)} className="space-y-8 animation-fade-in">
       <div>
-        <h2 className="text-2xl font-display font-bold text-neutral-900 mb-2">
-          What's Your Budget?
+        <h2 className="text-3xl md:text-4xl font-display font-bold text-neutral-900 mb-3">
+          {isSelling
+            ? 'How much do you think your home will sell for?'
+            : "What's your budget?"}
         </h2>
-        <p className="text-neutral-600">
-          Help us find properties in your price range.
+        <p className="text-lg text-neutral-600">
+          {isSelling
+            ? "Give us an estimate of your home's value."
+            : 'Help us find properties in your price range.'}
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Input
-          label="Minimum Budget ($)"
+          label={isSelling ? 'Estimated Value ($)' : 'Minimum Budget ($)'}
           type="number"
           {...register('budgetMin', { valueAsNumber: true })}
           error={errors.budgetMin?.message}
-          placeholder="100000"
+          placeholder={isSelling ? '350000' : '100000'}
         />
         <Input
-          label="Maximum Budget ($)"
+          label={isSelling ? 'Maximum Value ($)' : 'Maximum Budget ($)'}
           type="number"
           {...register('budgetMax', { valueAsNumber: true })}
           error={errors.budgetMax?.message}
-          placeholder="500000"
+          placeholder={isSelling ? '450000' : '500000'}
         />
       </div>
 

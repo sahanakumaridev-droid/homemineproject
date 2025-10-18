@@ -16,7 +16,7 @@ export const step1Schema = z.object({
 });
 
 export const step2Schema = z.object({
-  propertyType: z.enum(['buy', 'sell', 'rent', 'invest'], {
+  propertyType: z.enum(['buy', 'sell', 'invest'], {
     errorMap: () => ({ message: 'Please select a property type' }),
   }),
   propertyLocation: z.string().min(3, 'Please enter a location'),
@@ -78,7 +78,7 @@ export const fullFormSchema = z.object({
   address: z.string().min(5, 'Please enter a valid address'),
   
   // Step 2
-  propertyType: z.enum(['buy', 'sell', 'rent', 'invest']),
+  propertyType: z.enum(['buy', 'sell', 'invest']),
   propertyLocation: z.string().min(3, 'Please enter a location'),
   
   // Step 3
