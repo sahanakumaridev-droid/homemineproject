@@ -50,8 +50,8 @@ export const Hero: React.FC = () => {
 
             {/* Subtitle */}
             <p className="text-xl md:text-2xl lg:text-3xl mb-10 text-gray-200 font-light max-w-3xl drop-shadow-lg">
- Sell with a top agent for just a 1.5% listing fee.
-Homemine’s service is free with no obligation. Get matched in minutes.
+              Sell with a top agent for just a 1.5% listing fee.
+Homemine’s service is free with no obligation.\nGet matched in minutes.
             </p>
 
             {/* CTA Buttons */}
