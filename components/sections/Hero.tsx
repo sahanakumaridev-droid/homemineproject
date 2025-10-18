@@ -50,8 +50,8 @@ export const Hero: React.FC = () => {
 
             {/* Subtitle */}
             <p className="text-xl md:text-2xl lg:text-3xl mb-10 text-gray-200 font-light max-w-3xl drop-shadow-lg">
-              Your trusted partner in buying, selling, and renting homes across the United States.
-              We help families find the right place to call home.
+ Sell with a top agent for just a 1.5% listing fee.
+Homemine’s service is free with no obligation. Get matched in minutes.
             </p>
 
             {/* CTA Buttons */}
