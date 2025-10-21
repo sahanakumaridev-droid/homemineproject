@@ -36,7 +36,7 @@ export const SellerStep1: React.FC<SellerStep1Props> = ({ data, onNext }) => {
   useEffect(() => {
     if (typeof window !== 'undefined' && (window as any).google) {
       const autocompleteService = new (window as any).google.maps.places.AutocompleteService();
-      
+
       if (inputValue.length > 2) {
         autocompleteService.getPlacePredictions(
           {
@@ -44,8 +44,8 @@ export const SellerStep1: React.FC<SellerStep1Props> = ({ data, onNext }) => {
             types: ['address'],
             componentRestrictions: { country: 'us' },
           },
-          (predictions, status) => {
-            if (status === window.google.maps.places.PlacesServiceStatus.OK && predictions) {
+          (predictions: any, status: any) => {
+            if (status === (window as any).google.maps.places.PlacesServiceStatus.OK && predictions) {
               setAddressSuggestions(predictions);
               setShowSuggestions(true);
             }
@@ -96,7 +96,7 @@ export const SellerStep1: React.FC<SellerStep1Props> = ({ data, onNext }) => {
           className="w-full px-4 py-4 text-lg border-2 border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
           placeholder="Start typing your address..."
         />
-        
+
         {/* Address Suggestions Dropdown */}
         {showSuggestions && addressSuggestions.length > 0 && (
           <div className="absolute z-10 w-full mt-2 bg-white border-2 border-neutral-200 rounded-xl shadow-xl max-h-60 overflow-y-auto">
@@ -121,7 +121,7 @@ export const SellerStep1: React.FC<SellerStep1Props> = ({ data, onNext }) => {
             ))}
           </div>
         )}
-        
+
         {errors.propertyAddress && (
           <p className="mt-2 text-sm text-red-600">{errors.propertyAddress.message}</p>
         )}
