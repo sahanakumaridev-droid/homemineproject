@@ -1,0 +1,523 @@
+'use client';
+
+import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
+
+type FormData = {
+  buyOrSell?: string;
+  propertyType?: string;
+  priceRange?: string;
+  timeline?: string;
+  searchStage?: string;
+  preapproved?: string;
+  mortgageProfessional?: string;
+  zipCode?: string;
+  fullName?: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+};
+
+export const BuyerFormWizard: React.FC = () => {
+  const [currentStep, setCurrentStep] = useState(0);
+  const [formData, setFormData] = useState<FormData>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const router = useRouter();
+
+  const updateData = (data: Partial<FormData>) => {
+    setFormData((prev) => ({ ...prev, ...data }));
+  };
+
+  const nextStep = () => {
+    setCurrentStep((prev) => prev + 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const prevStep = () => {
+    setCurrentStep((prev) => prev - 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSubmit = async () => {
+    setIsSubmitting(true);
+    try {
+      const response = await fetch('/api/submit-buyer-lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...formData, submittedAt: new Date() }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Submission failed');
+      }
+
+      router.push('/thank-you');
+    } catch (error) {
+      console.error('Submission error:', error);
+      alert('There was an error submitting your form. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const steps = [
+    // Step 1: Buy or Sell
+    <div key="buyOrSell" className="animate-fade-in">
+      <div className="text-center max-w-3xl mx-auto mb-16">
+        <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+          Find Top Agents In Your Area, Save Thousands!
+        </h1>
+        <p className="text-xl text-gray-600 mb-4">
+          Get personalized Agent Matches and special discounted rates. Answer a few questions to get
+          started.
+        </p>
+      </div>
+
+      <div className="text-center mb-12">
+        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+          Are you looking to buy or sell?
+        </h2>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
+        {[
+          { value: 'buy', label: 'Buy', icon: '🏠' },
+          { value: 'sell', label: 'Sell', icon: '🏡' },
+        ].map((option) => (
+          <button
+            key={option.value}
+            onClick={() => {
+              updateData({ buyOrSell: option.value });
+              nextStep();
+            }}
+            className="group relative p-12 bg-white border-2 border-gray-200 rounded-2xl hover:border-primary-500 hover:shadow-2xl transition-all duration-300"
+          >
+            <div className="text-center">
+              <div className="text-7xl mb-6 group-hover:scale-110 transition-transform">
+                {option.icon}
+              </div>
+              <div className="text-3xl font-bold text-gray-900">{option.label}</div>
+            </div>
+          </button>
+        ))}
+      </div>
+    </div>,
+
+    // Step 2: Property Type
+    <div key="propertyType" className="animate-fade-in">
+      <div className="text-center mb-12">
+        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+          What type of property are you looking to buy?
+        </h2>
+        <p className="text-lg text-gray-600">
+          Get instant notifications of new property listings first.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl mx-auto">
+        {[
+          { value: 'single-family', label: 'Single Family', icon: '🏠' },
+          { value: 'multifamily', label: 'Multifamily', icon: '🏘️' },
+          { value: 'commercial', label: 'Commercial', icon: '🏢' },
+          { value: 'condominium', label: 'Condominium', icon: '🏬' },
+          { value: 'townhouse', label: 'Town House', icon: '🏡' },
+          { value: 'land', label: 'Land', icon: '🌳' },
+        ].map((option) => (
+          <button
+            key={option.value}
+            onClick={() => updateData({ propertyType: option.value })}
+            className={`group p-8 border-2 rounded-xl hover:shadow-xl transition-all duration-300 ${
+              formData.propertyType === option.value
+                ? 'bg-primary-50 border-primary-500'
+                : 'bg-white border-gray-200 hover:border-primary-500'
+            }`}
+          >
+            <div className="text-center">
+              <div className="text-5xl mb-4 group-hover:scale-110 transition-transform">
+                {option.icon}
+              </div>
+              <div className="text-xl font-semibold text-gray-900">{option.label}</div>
+            </div>
+          </button>
+        ))}
+      </div>
+
+      <div className="flex justify-center gap-4 mt-16">
+        <button
+          onClick={prevStep}
+          className="px-12 py-4 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold text-lg rounded-xl transition-all"
+        >
+          ← Back
+        </button>
+        <button
+          onClick={nextStep}
+          disabled={!formData.propertyType}
+          className="px-12 py-4 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white font-bold text-lg rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
+        >
+          Next →
+        </button>
+      </div>
+    </div>,
+
+    // Step 3: Price Range
+    <div key="priceRange" className="animate-fade-in">
+      <div className="text-center mb-12">
+        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+          Approximately, how much are you looking to spend?
+        </h2>
+        <p className="text-lg text-gray-600">
+          We'll match you with top-rated agents with experience in your price range!
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl mx-auto">
+        {[
+          { value: '150k-less', label: '$150K or less' },
+          { value: '150k-350k', label: '$150K to $350K' },
+          { value: '350k-500k', label: '$350K to $500K' },
+          { value: '500k-750k', label: '$500K to $750K' },
+          { value: '750k-1m', label: '$750K to $1M' },
+          { value: '1m-more', label: '$1M or more' },
+        ].map((option) => (
+          <button
+            key={option.value}
+            onClick={() => updateData({ priceRange: option.value })}
+            className={`p-8 border-2 rounded-xl hover:shadow-xl transition-all duration-300 text-center ${
+              formData.priceRange === option.value
+                ? 'bg-primary-50 border-primary-500'
+                : 'bg-white border-gray-200 hover:border-primary-500'
+            }`}
+          >
+            <div className="text-xl font-semibold text-gray-900">{option.label}</div>
+          </button>
+        ))}
+      </div>
+
+      <div className="flex justify-center gap-4 mt-16">
+        <button
+          onClick={prevStep}
+          className="px-12 py-4 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold text-lg rounded-xl transition-all"
+        >
+          ← Back
+        </button>
+        <button
+          onClick={nextStep}
+          disabled={!formData.priceRange}
+          className="px-12 py-4 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white font-bold text-lg rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
+        >
+          Next →
+        </button>
+      </div>
+    </div>,
+
+    // Step 4: Timeline
+    <div key="timeline" className="animate-fade-in">
+      <div className="text-center mb-12">
+        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+          Approximately, how quickly do you want to buy?
+        </h2>
+        <p className="text-lg text-gray-600">
+          We'll match you with top-rated agents with experience in your price range!
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl mx-auto">
+        {[
+          { value: 'asap', label: 'ASAP' },
+          { value: '1-3months', label: '1 to 3 Months' },
+          { value: '3-6months', label: '3 to 6 Months' },
+          { value: '6-12months', label: '6 to 12 Months' },
+          { value: '12+months', label: 'More than 12 Months' },
+        ].map((option) => (
+          <button
+            key={option.value}
+            onClick={() => updateData({ timeline: option.value })}
+            className={`p-8 border-2 rounded-xl hover:shadow-xl transition-all duration-300 text-center ${
+              formData.timeline === option.value
+                ? 'bg-primary-50 border-primary-500'
+                : 'bg-white border-gray-200 hover:border-primary-500'
+            }`}
+          >
+            <div className="text-xl font-semibold text-gray-900">{option.label}</div>
+          </button>
+        ))}
+      </div>
+
+      <div className="flex justify-center gap-4 mt-16">
+        <button
+          onClick={prevStep}
+          className="px-12 py-4 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold text-lg rounded-xl transition-all"
+        >
+          ← Back
+        </button>
+        <button
+          onClick={nextStep}
+          disabled={!formData.timeline}
+          className="px-12 py-4 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white font-bold text-lg rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
+        >
+          Next →
+        </button>
+      </div>
+    </div>,
+
+    // Step 5: Search Stage
+    <div key="searchStage" className="animate-fade-in">
+      <div className="text-center mb-12">
+        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+          Where are you in your home search?
+        </h2>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl mx-auto">
+        {[
+          { value: 'researching', label: 'Just researching options' },
+          { value: 'looking', label: 'Looking at homes' },
+          { value: 'making-offers', label: 'Making offers' },
+          { value: 'under-contract', label: 'Under contract' },
+        ].map((option) => (
+          <button
+            key={option.value}
+            onClick={() => updateData({ searchStage: option.value })}
+            className={`p-8 border-2 rounded-xl hover:shadow-xl transition-all duration-300 text-center ${
+              formData.searchStage === option.value
+                ? 'bg-primary-50 border-primary-500'
+                : 'bg-white border-gray-200 hover:border-primary-500'
+            }`}
+          >
+            <div className="text-xl font-semibold text-gray-900">{option.label}</div>
+          </button>
+        ))}
+      </div>
+
+      <div className="flex justify-center gap-4 mt-16">
+        <button
+          onClick={prevStep}
+          className="px-12 py-4 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold text-lg rounded-xl transition-all"
+        >
+          ← Back
+        </button>
+        <button
+          onClick={nextStep}
+          disabled={!formData.searchStage}
+          className="px-12 py-4 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white font-bold text-lg rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
+        >
+          Next →
+        </button>
+      </div>
+    </div>,
+
+    // Step 6: Preapproved
+    <div key="preapproved" className="animate-fade-in">
+      <div className="text-center mb-12">
+        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+          Are you already preapproved or prequalified for a mortgage?
+        </h2>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
+        {[
+          { value: 'yes', label: 'Yes' },
+          { value: 'not-yet', label: 'Not yet' },
+        ].map((option) => (
+          <button
+            key={option.value}
+            onClick={() => updateData({ preapproved: option.value })}
+            className={`p-12 border-2 rounded-xl hover:shadow-xl transition-all duration-300 text-center ${
+              formData.preapproved === option.value
+                ? 'bg-primary-50 border-primary-500'
+                : 'bg-white border-gray-200 hover:border-primary-500'
+            }`}
+          >
+            <div className="text-3xl font-bold text-gray-900">{option.label}</div>
+          </button>
+        ))}
+      </div>
+
+      <div className="flex justify-center gap-4 mt-16">
+        <button
+          onClick={prevStep}
+          className="px-12 py-4 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold text-lg rounded-xl transition-all"
+        >
+          ← Back
+        </button>
+        <button
+          onClick={nextStep}
+          disabled={!formData.preapproved}
+          className="px-12 py-4 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white font-bold text-lg rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
+        >
+          Next →
+        </button>
+      </div>
+    </div>,
+
+    // Step 7: Mortgage Professional
+    <div key="mortgageProfessional" className="animate-fade-in">
+      <div className="text-center mb-12">
+        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+          Would you like to speak with a mortgage professional to discuss your options?
+        </h2>
+        <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-6 max-w-3xl mx-auto mt-8">
+          <p className="text-lg text-gray-700">
+            <strong>💡 Pro Tip:</strong> Different lenders offer different programs and solutions.
+            Taking a couple calls to learn what's out there could save you tens of thousands over
+            the life of your loan.
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
+        {[
+          { value: 'yes', label: 'Yes' },
+          { value: 'no', label: 'No' },
+        ].map((option) => (
+          <button
+            key={option.value}
+            onClick={() => updateData({ mortgageProfessional: option.value })}
+            className={`p-12 border-2 rounded-xl hover:shadow-xl transition-all duration-300 text-center ${
+              formData.mortgageProfessional === option.value
+                ? 'bg-primary-50 border-primary-500'
+                : 'bg-white border-gray-200 hover:border-primary-500'
+            }`}
+          >
+            <div className="text-3xl font-bold text-gray-900">{option.label}</div>
+          </button>
+        ))}
+      </div>
+
+      <div className="flex justify-center gap-4 mt-16">
+        <button
+          onClick={prevStep}
+          className="px-12 py-4 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold text-lg rounded-xl transition-all"
+        >
+          ← Back
+        </button>
+        <button
+          onClick={nextStep}
+          disabled={!formData.mortgageProfessional}
+          className="px-12 py-4 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white font-bold text-lg rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
+        >
+          Next →
+        </button>
+      </div>
+    </div>,
+
+    // Step 8: Final - Contact Info
+    <div key="contact" className="animate-fade-in">
+      <div className="text-center mb-12">
+        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+          Perfect! We will find agents in your area. 🎉
+        </h2>
+        <p className="text-lg text-gray-600">
+          Get the best agent matches sent straight to your inbox. Our service is 100% free. With no
+          obligation to move forward.
+        </p>
+      </div>
+
+      <div className="max-w-2xl mx-auto space-y-6">
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-2">
+            Enter Your Zip Code *
+          </label>
+          <input
+            type="text"
+            value={formData.zipCode || ''}
+            onChange={(e) => updateData({ zipCode: e.target.value })}
+            placeholder="12345"
+            className="w-full px-6 py-4 text-lg border-2 border-gray-300 rounded-xl focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all"
+            required
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-2">Full Name *</label>
+          <input
+            type="text"
+            value={formData.fullName || ''}
+            onChange={(e) => updateData({ fullName: e.target.value })}
+            placeholder="John Doe"
+            className="w-full px-6 py-4 text-lg border-2 border-gray-300 rounded-xl focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all"
+            required
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-2">
+            Enter Your Email *
+          </label>
+          <input
+            type="email"
+            value={formData.email || ''}
+            onChange={(e) => updateData({ email: e.target.value })}
+            placeholder="john@example.com"
+            className="w-full px-6 py-4 text-lg border-2 border-gray-300 rounded-xl focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all"
+            required
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-2">Phone *</label>
+          <input
+            type="tel"
+            value={formData.phone || ''}
+            onChange={(e) => updateData({ phone: e.target.value })}
+            placeholder="(555) 123-4567"
+            className="w-full px-6 py-4 text-lg border-2 border-gray-300 rounded-xl focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all"
+            required
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-2">Address *</label>
+          <textarea
+            value={formData.address || ''}
+            onChange={(e) => updateData({ address: e.target.value })}
+            placeholder="Enter your address"
+            rows={3}
+            className="w-full px-6 py-4 text-lg border-2 border-gray-300 rounded-xl focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all resize-none"
+            required
+          />
+        </div>
+
+        <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-6 mt-6">
+          <div className="flex items-start gap-3">
+            <input type="checkbox" className="mt-1 w-5 h-5 text-primary-600 rounded" />
+            <label className="text-sm text-gray-700">
+              I agree to receive calls, texts, and emails from HomeMine and partner agents. I
+              understand I can opt out anytime.
+            </label>
+          </div>
+        </div>
+
+        <div className="flex gap-4 mt-8">
+          <button
+            onClick={prevStep}
+            className="flex-1 px-8 py-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl transition-all text-lg"
+          >
+            ← Back
+          </button>
+          <button
+            onClick={handleSubmit}
+            disabled={
+              !formData.zipCode ||
+              !formData.fullName ||
+              !formData.email ||
+              !formData.phone ||
+              !formData.address ||
+              isSubmitting
+            }
+            className="flex-1 px-8 py-6 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white font-bold text-xl rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
+          >
+            {isSubmitting ? 'Submitting...' : 'Get Matched with Agents 🎉'}
+          </button>
+        </div>
+      </div>
+    </div>,
+  ];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 py-12 px-4">
+      <div className="max-w-6xl mx-auto">{steps[currentStep]}</div>
+    </div>
+  );
+};
