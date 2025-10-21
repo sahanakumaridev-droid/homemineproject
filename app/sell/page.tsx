@@ -3,5 +3,5 @@
 import { BuyerFormWizard } from '@/components/form/BuyerFormWizard';
 
 export default function SellPage() {
-  return <BuyerFormWizard />;
+  return <BuyerFormWizard initialBuyOrSell="sell" />;
 }

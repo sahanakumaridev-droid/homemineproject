@@ -31,20 +31,50 @@ export const Hero: React.FC = () => {
     return usaLocations[Math.floor(Math.random() * usaLocations.length)];
   };
 
+
+
+  // Auto-detect user location
   useEffect(() => {
-    if (activeTab === 'buy') {
-      setSearchValue(getRandomLocation());
-    } else {
-      setSearchValue('');
-    }
-  }, [activeTab]);
+    const getLocationByIP = async () => {
+      try {
+        // Use IP-based geolocation as primary method (no permission needed)
+        const response = await fetch('https://ipapi.co/json/');
+        const data = await response.json();
+        console.log('IP Location data:', data);
+        if (data.city && data.region_code) {
+          const locationString = `${data.city}, ${data.region_code}`;
+          console.log('Setting location:', locationString);
+          setSearchValue(locationString);
+        }
+      } catch (error) {
+        console.error('Could not fetch location by IP:', error);
+      }
+    };
+
+    // Start with IP-based location immediately
+    getLocationByIP();
+  }, []);
 
   const tabConfig = {
     sell: {
       buttonLink: '/sell',
+      subtitle: (
+        <>
+          Sell with a top agent for just a 1.5% listing fee.
+          <br />
+          HomeMine's service is free with no obligation. Get matched in minutes.
+        </>
+      ),
     },
     buy: {
       buttonLink: '/lead-form',
+      subtitle: (
+        <>
+          Discover your dream home with expert guidance and support.
+          <br />
+          Free service with no obligation. Start your home buying journey today.
+        </>
+      ),
     },
   };
 
@@ -80,20 +110,18 @@ export const Hero: React.FC = () => {
       <div className="relative h-full flex items-center z-10">
         <div className="container-custom">
           <div className="max-w-5xl">
-            {/* Main Heading */}
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-display font-bold mb-10 leading-tight text-white drop-shadow-2xl">
+            {/* Main Heading - Always the same */}
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-6 leading-tight text-white drop-shadow-2xl">
               Find Your Perfect Home with{' '}
-              <span className="inline-flex items-baseline gap-1">
+              <span className="inline-flex items-baseline gap-2">
                 <span className="text-primary-400">Home</span>
                 <span className="text-accent-500">Mine</span>
               </span>
             </h1>
 
-            {/* Subtitle */}
-            <p className="text-xl md:text-2xl lg:text-3xl mb-16 text-gray-200 font-light max-w-3xl drop-shadow-lg leading-relaxed">
-              Sell with a top agent for just a 1.5% listing fee.
-              <br />
-              Homemine's service is free with no obligation. Get matched in minutes.
+            {/* Subtitle - Dynamic based on active tab */}
+            <p className="text-lg md:text-xl lg:text-2xl mb-12 text-gray-200 font-light max-w-3xl drop-shadow-lg leading-relaxed transition-all duration-300">
+              {tabConfig[activeTab].subtitle}
             </p>
 
             {/* Search Bar with Tabs - Modern Design */}

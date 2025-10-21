@@ -162,7 +162,7 @@ export const HowItWorks: React.FC = () => {
                       {/* CTA for first step */}
                       {index === 0 && (
                         <a
-                          href="/lead-form"
+                          href="/get-started"
                           className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-accent-500 to-accent-600 hover:from-accent-600 hover:to-accent-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 group"
                         >
                           <span>Start Your Journey</span>

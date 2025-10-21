@@ -20,9 +20,15 @@ type FormData = {
   address?: string;
 };
 
-export const BuyerFormWizard: React.FC = () => {
-  const [currentStep, setCurrentStep] = useState(0);
-  const [formData, setFormData] = useState<FormData>({});
+interface BuyerFormWizardProps {
+  initialBuyOrSell?: 'buy' | 'sell';
+}
+
+export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSell }) => {
+  const [currentStep, setCurrentStep] = useState(initialBuyOrSell ? 1 : 0);
+  const [formData, setFormData] = useState<FormData>({
+    buyOrSell: initialBuyOrSell,
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
 
@@ -31,12 +37,22 @@ export const BuyerFormWizard: React.FC = () => {
   };
 
   const nextStep = () => {
-    setCurrentStep((prev) => prev + 1);
+    let next = currentStep + 1;
+    // Skip mortgage questions (steps 5 and 6) if selling
+    if (formData.buyOrSell === 'sell' && next === 5) {
+      next = 7; // Skip to contact info
+    }
+    setCurrentStep(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const prevStep = () => {
-    setCurrentStep((prev) => prev - 1);
+    let prev = currentStep - 1;
+    // Skip mortgage questions (steps 5 and 6) if selling
+    if (formData.buyOrSell === 'sell' && prev === 6) {
+      prev = 4; // Go back to search stage
+    }
+    setCurrentStep(prev);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -110,7 +126,9 @@ export const BuyerFormWizard: React.FC = () => {
     <div key="propertyType" className="animate-fade-in">
       <div className="text-center mb-12">
         <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-          What type of property are you looking to buy?
+          {formData.buyOrSell === 'sell'
+            ? 'What type of property are you looking to sell?'
+            : 'What type of property are you looking to buy?'}
         </h2>
         <p className="text-lg text-gray-600">
           Get instant notifications of new property listings first.
@@ -145,7 +163,7 @@ export const BuyerFormWizard: React.FC = () => {
         ))}
       </div>
 
-      <div className="flex justify-start gap-4 mt-16">
+      <div className="flex justify-between gap-4 mt-16">
         <button
           onClick={prevStep}
           className="px-12 py-4 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white font-bold text-lg rounded-xl transition-all shadow-lg"
@@ -166,7 +184,9 @@ export const BuyerFormWizard: React.FC = () => {
     <div key="priceRange" className="animate-fade-in">
       <div className="text-center mb-12">
         <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-          Approximately, how much are you looking to spend?
+          {formData.buyOrSell === 'sell'
+            ? 'What is your estimated property value?'
+            : 'Approximately, how much are you looking to spend?'}
         </h2>
         <p className="text-lg text-gray-600">
           We'll match you with top-rated agents with experience in your price range!
@@ -196,7 +216,7 @@ export const BuyerFormWizard: React.FC = () => {
         ))}
       </div>
 
-      <div className="flex justify-start gap-4 mt-16">
+      <div className="flex justify-between gap-4 mt-16">
         <button
           onClick={prevStep}
           className="px-12 py-4 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white shadow-lg font-bold text-lg rounded-xl transition-all"
@@ -217,7 +237,9 @@ export const BuyerFormWizard: React.FC = () => {
     <div key="timeline" className="animate-fade-in">
       <div className="text-center mb-12">
         <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-          Approximately, how quickly do you want to buy?
+          {formData.buyOrSell === 'sell'
+            ? 'Approximately, how quickly do you want to sell?'
+            : 'Approximately, how quickly do you want to buy?'}
         </h2>
         <p className="text-lg text-gray-600">
           We'll match you with top-rated agents with experience in your price range!
@@ -246,7 +268,7 @@ export const BuyerFormWizard: React.FC = () => {
         ))}
       </div>
 
-      <div className="flex justify-start gap-4 mt-16">
+      <div className="flex justify-between gap-4 mt-16">
         <button
           onClick={prevStep}
           className="px-12 py-4 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white shadow-lg font-bold text-lg rounded-xl transition-all"
@@ -267,7 +289,9 @@ export const BuyerFormWizard: React.FC = () => {
     <div key="searchStage" className="animate-fade-in">
       <div className="text-center mb-12">
         <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-          Where are you in your home search?
+          {formData.buyOrSell === 'sell'
+            ? 'Where are you in your selling process?'
+            : 'Where are you in your home search?'}
         </h2>
       </div>
 
@@ -292,7 +316,7 @@ export const BuyerFormWizard: React.FC = () => {
         ))}
       </div>
 
-      <div className="flex justify-start gap-4 mt-16">
+      <div className="flex justify-between gap-4 mt-16">
         <button
           onClick={prevStep}
           className="px-12 py-4 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white shadow-lg font-bold text-lg rounded-xl transition-all"
@@ -336,7 +360,7 @@ export const BuyerFormWizard: React.FC = () => {
         ))}
       </div>
 
-      <div className="flex justify-start gap-4 mt-16">
+      <div className="flex justify-between gap-4 mt-16">
         <button
           onClick={prevStep}
           className="px-12 py-4 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white shadow-lg font-bold text-lg rounded-xl transition-all"
@@ -387,7 +411,7 @@ export const BuyerFormWizard: React.FC = () => {
         ))}
       </div>
 
-      <div className="flex justify-start gap-4 mt-16">
+      <div className="flex justify-between gap-4 mt-16">
         <button
           onClick={prevStep}
           className="px-12 py-4 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white shadow-lg font-bold text-lg rounded-xl transition-all"

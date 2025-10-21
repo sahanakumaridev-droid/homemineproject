@@ -30,7 +30,7 @@ export const CallToAction: React.FC = () => {
 
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <Link href="/lead-form">
+            <Link href="/get-started">
               <button className="group relative w-full sm:w-auto px-8 py-4 bg-accent-500 hover:bg-accent-600 text-white rounded-xl font-bold text-lg shadow-2xl hover:shadow-accent-500/50 transform hover:scale-105 transition-all duration-300 overflow-hidden">
                 <div className="absolute inset-0 bg-white/20 transform -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-700"></div>
                 <span className="relative flex items-center justify-center gap-3">

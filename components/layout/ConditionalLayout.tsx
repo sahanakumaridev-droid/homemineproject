@@ -9,7 +9,7 @@ export function ConditionalLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   // Hide header/footer on form pages
-  const isFormPage = pathname === '/lead-form' || pathname === '/sell';
+  const isFormPage = pathname === '/lead-form' || pathname === '/sell' || pathname === '/get-started';
 
   return (
     <>

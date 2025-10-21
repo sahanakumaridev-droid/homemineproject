@@ -1,3 +1,7 @@
-export default function LeadFormLayout({ children }: { children: React.ReactNode }) {
+export default function LeadFormLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return <>{children}</>;
 }

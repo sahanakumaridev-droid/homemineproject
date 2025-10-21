@@ -20,7 +20,7 @@ export const Header: React.FC = () => {
     { href: '/', label: 'Home', icon: '🏠' },
     { href: '/#services', label: 'Services', icon: '⚡' },
     { href: '/#why-us', label: 'Why Us', icon: '⭐' },
-    { href: '/lead-form', label: 'Get Started', icon: '🚀' },
+    { href: '/get-started', label: 'Get Started', icon: '🚀' },
   ];
 
   const phoneNumber = '(310) 658-7060';
