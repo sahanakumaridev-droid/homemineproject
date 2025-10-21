@@ -44,6 +44,7 @@ export const SellerStep1: React.FC<SellerStep1Props> = ({ data, onNext }) => {
             types: ['address'],
             componentRestrictions: { country: 'us' },
           },
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (predictions: any, status: any) => {
             if (status === (window as any).google.maps.places.PlacesServiceStatus.OK && predictions) {
               setAddressSuggestions(predictions);
