@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { Logo } from '@/components/ui/Logo';
 
 type FormData = {
   buyOrSell?: string;
@@ -143,10 +145,10 @@ export const BuyerFormWizard: React.FC = () => {
         ))}
       </div>
 
-      <div className="flex justify-center gap-4 mt-16">
+      <div className="flex justify-start gap-4 mt-16">
         <button
           onClick={prevStep}
-          className="px-12 py-4 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold text-lg rounded-xl transition-all"
+          className="px-12 py-4 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white font-bold text-lg rounded-xl transition-all shadow-lg"
         >
           ← Back
         </button>
@@ -194,10 +196,10 @@ export const BuyerFormWizard: React.FC = () => {
         ))}
       </div>
 
-      <div className="flex justify-center gap-4 mt-16">
+      <div className="flex justify-start gap-4 mt-16">
         <button
           onClick={prevStep}
-          className="px-12 py-4 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold text-lg rounded-xl transition-all"
+          className="px-12 py-4 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white shadow-lg font-bold text-lg rounded-xl transition-all"
         >
           ← Back
         </button>
@@ -244,10 +246,10 @@ export const BuyerFormWizard: React.FC = () => {
         ))}
       </div>
 
-      <div className="flex justify-center gap-4 mt-16">
+      <div className="flex justify-start gap-4 mt-16">
         <button
           onClick={prevStep}
-          className="px-12 py-4 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold text-lg rounded-xl transition-all"
+          className="px-12 py-4 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white shadow-lg font-bold text-lg rounded-xl transition-all"
         >
           ← Back
         </button>
@@ -290,10 +292,10 @@ export const BuyerFormWizard: React.FC = () => {
         ))}
       </div>
 
-      <div className="flex justify-center gap-4 mt-16">
+      <div className="flex justify-start gap-4 mt-16">
         <button
           onClick={prevStep}
-          className="px-12 py-4 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold text-lg rounded-xl transition-all"
+          className="px-12 py-4 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white shadow-lg font-bold text-lg rounded-xl transition-all"
         >
           ← Back
         </button>
@@ -334,10 +336,10 @@ export const BuyerFormWizard: React.FC = () => {
         ))}
       </div>
 
-      <div className="flex justify-center gap-4 mt-16">
+      <div className="flex justify-start gap-4 mt-16">
         <button
           onClick={prevStep}
-          className="px-12 py-4 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold text-lg rounded-xl transition-all"
+          className="px-12 py-4 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white shadow-lg font-bold text-lg rounded-xl transition-all"
         >
           ← Back
         </button>
@@ -385,10 +387,10 @@ export const BuyerFormWizard: React.FC = () => {
         ))}
       </div>
 
-      <div className="flex justify-center gap-4 mt-16">
+      <div className="flex justify-start gap-4 mt-16">
         <button
           onClick={prevStep}
-          className="px-12 py-4 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold text-lg rounded-xl transition-all"
+          className="px-12 py-4 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white shadow-lg font-bold text-lg rounded-xl transition-all"
         >
           ← Back
         </button>
@@ -516,8 +518,50 @@ export const BuyerFormWizard: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 py-12 px-4">
-      <div className="max-w-6xl mx-auto">{steps[currentStep]}</div>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 flex">
+      {/* Left Side - Home Image (hidden on mobile) */}
+      <div className="hidden lg:block w-1/4 relative">
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{
+            backgroundImage:
+              'url(https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=600&q=80)',
+          }}
+        >
+          <div className="absolute inset-0 bg-gradient-to-r from-transparent to-gray-50/50" />
+        </div>
+      </div>
+
+      {/* Right Side - Form Content */}
+      <div className="flex-1 flex flex-col">
+        {/* Header with Logo and Back to Home button */}
+        <div className="p-6 flex items-center justify-between">
+          <Logo size="lg" />
+          <Link href="/">
+            <button className="px-6 py-3 bg-white hover:bg-gray-50 text-gray-700 font-semibold rounded-lg border-2 border-gray-200 hover:border-primary-500 transition-all flex items-center gap-2 shadow-sm">
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
+                />
+              </svg>
+              <span>Back to Home</span>
+            </button>
+          </Link>
+        </div>
+
+        {/* Form Content - Centered */}
+        <div className="flex-1 flex items-center justify-center px-4 py-8">
+          <div className="w-full max-w-4xl">{steps[currentStep]}</div>
+        </div>
+      </div>
     </div>
   );
 };
