@@ -518,22 +518,8 @@ export const BuyerFormWizard: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 flex">
-      {/* Left Side - Home Image (hidden on mobile) */}
-      <div className="hidden lg:block w-1/4 relative">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage:
-              'url(https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=600&q=80)',
-          }}
-        >
-          <div className="absolute inset-0 bg-gradient-to-r from-transparent to-gray-50/50" />
-        </div>
-      </div>
-
-      {/* Right Side - Form Content */}
-      <div className="flex-1 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
+      <div className="flex flex-col">
         {/* Header with Logo and Back to Home button */}
         <div className="p-6 flex items-center justify-between">
           <Logo size="lg" />
