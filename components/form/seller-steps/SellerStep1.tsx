@@ -34,8 +34,8 @@ export const SellerStep1: React.FC<SellerStep1Props> = ({ data, onNext }) => {
 
   // Google Places Autocomplete
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.google) {
-      const autocompleteService = new window.google.maps.places.AutocompleteService();
+    if (typeof window !== 'undefined' && (window as any).google) {
+      const autocompleteService = new (window as any).google.maps.places.AutocompleteService();
       
       if (inputValue.length > 2) {
         autocompleteService.getPlacePredictions(
