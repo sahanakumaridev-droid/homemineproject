@@ -81,7 +81,11 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
   const handleSubmit = async () => {
     setIsSubmitting(true);
     try {
-      const response = await fetch('/api/submit-buyer-lead', {
+      // Use PHP endpoint in production, Node.js API in development
+      const isProduction = typeof window !== 'undefined' && !window.location.hostname.includes('localhost');
+      const endpoint = isProduction ? '/sendmail.php' : '/api/submit-buyer-lead';
+      
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...formData, submittedAt: new Date() }),

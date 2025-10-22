@@ -56,7 +56,11 @@ export const FormWizard: React.FC = () => {
     try {
       const finalData = { ...formData, ...data, submittedAt: new Date() };
       
-      const response = await fetch('/api/submit-lead', {
+      // Use PHP endpoint in production, Node.js API in development
+      const isProduction = !window.location.hostname.includes('localhost');
+      const endpoint = isProduction ? '/sendmail.php' : '/api/submit-lead';
+      
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

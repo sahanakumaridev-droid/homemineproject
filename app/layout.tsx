@@ -34,6 +34,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${inter.variable} ${poppins.variable}`}>
       <head>
+        {/* Favicon */}
+        <link rel="icon" href="/images/Homeminelogo.png" type="image/png" />
+        <link rel="shortcut icon" href="/images/Homeminelogo.png" type="image/png" />
+        <link rel="apple-touch-icon" href="/images/Homeminelogo.png" />
+
+        {/* Google Maps */}
         <script
           src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&libraries=places`}
           async
