@@ -34,10 +34,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${inter.variable} ${poppins.variable}`}>
       <head>
-        {/* Favicon */}
-        <link rel="icon" href="/images/Homeminelogo.png" type="image/png" />
-        <link rel="shortcut icon" href="/images/Homeminelogo.png" type="image/png" />
-        <link rel="apple-touch-icon" href="/images/Homeminelogo.png" />
+        {/* Favicon - Create a square icon-only version and save as /favicon.png */}
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon.png" />
+        <link rel="shortcut icon" href="/favicon.ico" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
         {/* Google Maps */}
         <script

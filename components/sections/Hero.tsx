@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 
 export const Hero: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'sell' | 'buy'>('sell');
+  const [activeTab, setActiveTab] = useState<'sell' | 'buy' | 'both'>('sell');
   const [searchValue, setSearchValue] = useState('');
   const [addressSuggestions, setAddressSuggestions] = useState<any[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -29,7 +29,7 @@ export const Hero: React.FC = () => {
     };
 
     // Only auto-populate location for Buy tab
-    if (activeTab === 'buy') {
+    if (activeTab === 'buy' || activeTab === 'both') {
       getLocationByIP();
     } else {
       // Clear the search value when switching to Sell tab
@@ -92,6 +92,16 @@ export const Hero: React.FC = () => {
         </>
       ),
     },
+    both: {
+      buttonLink: '/lead-form',
+      subtitle: (
+        <>
+          Looking to sell and buy? Get matched with top agents who can help you with both.
+          <br />
+          Seamless transition from your current home to your dream home.
+        </>
+      ),
+    },
   };
 
   return (
@@ -142,12 +152,12 @@ export const Hero: React.FC = () => {
 
             {/* Search Bar with Tabs - Modern Design */}
             <div className="max-w-4xl mb-20">
-              {/* Tabs Container */}
-              <div className="inline-flex gap-2 mb-0 bg-white/10 backdrop-blur-md p-2 rounded-t-3xl">
+              {/* Tabs Container - Smaller size */}
+              <div className="inline-flex gap-1 mb-0 bg-white/10 backdrop-blur-md p-1.5 rounded-t-2xl">
                 <button
                   onClick={() => setActiveTab('sell')}
-                  className={`px-12 py-4 rounded-2xl font-bold text-base transition-all duration-300 ${activeTab === 'sell'
-                    ? 'bg-gradient-to-r from-primary-600 to-primary-700 text-white shadow-xl scale-105'
+                  className={`px-6 py-2.5 rounded-xl font-semibold text-sm transition-all duration-300 ${activeTab === 'sell'
+                    ? 'bg-gradient-to-r from-primary-600 to-primary-700 text-white shadow-lg scale-105'
                     : 'bg-transparent text-white/70 hover:text-white hover:bg-white/10'
                     }`}
                 >
@@ -155,12 +165,21 @@ export const Hero: React.FC = () => {
                 </button>
                 <button
                   onClick={() => setActiveTab('buy')}
-                  className={`px-12 py-4 rounded-2xl font-bold text-base transition-all duration-300 ${activeTab === 'buy'
-                    ? 'bg-gradient-to-r from-primary-600 to-primary-700 text-white shadow-xl scale-105'
+                  className={`px-6 py-2.5 rounded-xl font-semibold text-sm transition-all duration-300 ${activeTab === 'buy'
+                    ? 'bg-gradient-to-r from-primary-600 to-primary-700 text-white shadow-lg scale-105'
                     : 'bg-transparent text-white/70 hover:text-white hover:bg-white/10'
                     }`}
                 >
                   Buy
+                </button>
+                <button
+                  onClick={() => setActiveTab('both')}
+                  className={`px-6 py-2.5 rounded-xl font-semibold text-sm transition-all duration-300 whitespace-nowrap ${activeTab === 'both'
+                    ? 'bg-gradient-to-r from-primary-600 to-primary-700 text-white shadow-lg scale-105'
+                    : 'bg-transparent text-white/70 hover:text-white hover:bg-white/10'
+                    }`}
+                >
+                  Sell & Buy
                 </button>
               </div>
 
@@ -169,7 +188,7 @@ export const Hero: React.FC = () => {
                 <div className="bg-white rounded-b-3xl rounded-tr-3xl shadow-2xl overflow-hidden">
                   <div className="flex flex-col lg:flex-row items-stretch">
                     {/* Input Field */}
-                    <div className="flex-1 p-2">
+                    <div className="flex-1 p-1.5">
                       <input
                         type="text"
                         value={searchValue}
@@ -177,23 +196,25 @@ export const Hero: React.FC = () => {
                         placeholder={
                           activeTab === 'sell'
                             ? 'Enter the address you are selling'
-                            : 'Enter location to search homes'
+                            : activeTab === 'buy'
+                            ? 'Enter location to search homes'
+                            : 'Enter your location'
                         }
-                        className="w-full h-full px-8 py-6 text-gray-800 text-lg placeholder:text-gray-400 focus:outline-none bg-transparent"
+                        className="w-full h-full px-6 py-3 text-gray-800 text-base placeholder:text-gray-400 focus:outline-none bg-transparent"
                       />
                     </div>
 
                     {/* Divider - Hidden on mobile */}
-                    <div className="hidden lg:block w-px bg-gray-200 my-4"></div>
+                    <div className="hidden lg:block w-px bg-gray-200 my-2"></div>
 
                     {/* Button */}
-                    <div className="p-2">
+                    <div className="p-1.5">
                       <Link href={tabConfig[activeTab].buttonLink}>
-                        <button className="group relative w-full h-full px-12 py-6 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-2xl font-bold text-lg shadow-lg hover:shadow-orange-500/50 transform hover:scale-105 transition-all duration-300 whitespace-nowrap">
-                          <span className="flex items-center justify-center gap-3">
-                            <span>Find Your Match</span>
+                        <button className="group relative w-full h-full px-6 py-3 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-xl font-bold text-base shadow-lg hover:shadow-orange-500/50 transform hover:scale-105 transition-all duration-300 whitespace-nowrap">
+                          <span className="flex items-center justify-center gap-2">
+                            <span>Compare Agents</span>
                             <svg
-                              className="w-6 h-6 group-hover:translate-x-1 transition-transform"
+                              className="w-5 h-5 group-hover:translate-x-1 transition-transform"
                               fill="none"
                               stroke="currentColor"
                               viewBox="0 0 24 24"
