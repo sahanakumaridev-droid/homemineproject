@@ -109,7 +109,7 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
           Find Top Agents In Your Area, Save Thousands!
         </h1>
         <p className="text-xl text-gray-600 mb-4">
-          Get personalized Agent Matches and special discounted rates. Answer a few questions to get
+          Get personalized Professional Matches and special discounted rates. Answer a few questions to get
           started.
         </p>
       </div>
@@ -457,7 +457,7 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
           Perfect! We will find agents in your area. 🎉
         </h2>
         <p className="text-lg text-gray-600">
-          Get the best agent matches sent straight to your inbox. Our service is 100% free. With no
+          Get the best professional matches sent straight to your inbox. Our service is 100% free. With no
           obligation to move forward.
         </p>
       </div>

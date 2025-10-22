@@ -38,21 +38,21 @@ export const FAQ: React.FC = () => {
     {
       question: 'Is HomeMine Real Estate really free?',
       answer:
-        'Yes, 100% free! HomeMine Real Estate costs you nothing. We connect you with top-rated agents at no charge. For sellers, our partner agents offer a special 1.5% listing fee (with a $3,000 minimum) — about half the typical rate. Agents pay us only after your home closes, so there\'s zero risk or obligation to you.',
+        'Yes, 100% free! HomeMine Real Estate costs you nothing. We connect you with top-rated professionals at no charge. For sellers, our partner professionals offer a special 1.5% listing fee (with a $3,000 minimum) — about half the typical rate. Professionals pay us only after your home closes, so there\'s zero risk or obligation to you.',
       icon: '💰',
       gradient: 'from-green-400 to-emerald-600',
     },
     {
-      question: 'How fast can I connect with an agent?',
+      question: 'How fast can I connect with a professional?',
       answer:
-        'Lightning fast! Get matched with qualified local agents in minutes. After completing our quick form, our Concierge Team reaches out almost immediately. We\'re available 7 days a week, and most clients are speaking with their matched agent within 24 hours. Need to talk now? We\'re ready when you are.',
+        'Lightning fast! Get matched with qualified local professionals in minutes. After completing our quick form, our Concierge Team reaches out almost immediately. We\'re available 7 days a week, and most clients are speaking with their matched professional within 24 hours. Need to talk now? We\'re ready when you are.',
       icon: '⚡',
       gradient: 'from-blue-400 to-indigo-600',
     },
     {
-      question: 'What if I don\'t like my matched agent?',
+      question: 'What if I don\'t like my matched professional?',
       answer:
-        'No problem at all! Your satisfaction is our priority. If you\'re not completely happy with your matched agent, just let us know and we\'ll connect you with someone new at no cost. There\'s zero obligation to work with any agent we introduce. You can switch anytime before signing a contract — we want you to feel 100% confident.',
+        'No problem at all! Your satisfaction is our priority. If you\'re not completely happy with your matched professional, just let us know and we\'ll connect you with someone new at no cost. There\'s zero obligation to work with any professional we introduce. You can switch anytime before signing a contract — we want you to feel 100% confident.',
       icon: '🤝',
       gradient: 'from-purple-400 to-pink-600',
     },

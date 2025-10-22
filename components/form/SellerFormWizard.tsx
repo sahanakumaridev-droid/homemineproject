@@ -63,7 +63,7 @@ export const SellerFormWizard: React.FC = () => {
         <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
           When are you planning to sell?
         </h1>
-        <p className="text-xl text-gray-600">This helps us match you with the right agent</p>
+        <p className="text-xl text-gray-600">This helps us match you with the right professional</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl mx-auto mt-12">

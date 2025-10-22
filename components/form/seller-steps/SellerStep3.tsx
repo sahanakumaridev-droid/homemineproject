@@ -45,7 +45,7 @@ export const SellerStep3: React.FC<SellerStep3Props> = ({
           What do you estimate your home to be worth?
         </h2>
         <p className="text-lg text-neutral-600">
-          Give us your best estimate. Our agents will provide a professional valuation.
+          Give us your best estimate. Our professionals will provide a professional valuation.
         </p>
       </div>
 
@@ -95,7 +95,7 @@ export const SellerStep3: React.FC<SellerStep3Props> = ({
             <a href="/privacy" className="text-primary-600 hover:underline font-semibold">
               Privacy Policy
             </a>
-            . I consent to receive calls, texts, and emails from HomeMine Real Estate and partner agents.
+            . I consent to receive calls, texts, and emails from HomeMine Real Estate and partner professionals.
           </label>
         </div>
         {errors.agreeToTerms && (

@@ -49,7 +49,7 @@ export const HowItWorks: React.FC = () => {
       number: 3,
       title: 'Close the Deal with Confidence',
       description:
-        'Your agent will guide you through every step of the process, from viewing properties to negotiating the best deal. With expert support and transparent communication, you\'ll close with confidence and peace of mind.',
+        'Your professional will guide you through every step of the process, from viewing properties to negotiating the best deal. With expert support and transparent communication, you\'ll close with confidence and peace of mind.',
       image: 'http://cjrealestae.zedev.website/wp-content/uploads/2025/10/zsaq5.jpg',
       delay: '300ms',
     },

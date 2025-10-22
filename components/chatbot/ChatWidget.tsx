@@ -77,7 +77,7 @@ export const ChatWidget: React.FC = () => {
       {/* Chat Window - USA Standard Design */}
       {isOpen && (
         <div className="fixed bottom-24 right-6 z-40 bg-white rounded-2xl shadow-2xl w-80 md:w-96 h-[500px] flex flex-col animate-fade-in border border-neutral-200">
-          {/* Header with Agent Info */}
+          {/* Header with Professional Info */}
           <div className="bg-gradient-to-r from-primary-600 to-primary-700 text-white p-4 rounded-t-2xl">
             <div className="flex items-center gap-3">
               {/* Robot Avatar */}
@@ -96,7 +96,7 @@ export const ChatWidget: React.FC = () => {
           
           {/* Messages Area */}
           <div className="flex-1 p-4 overflow-y-auto bg-neutral-50">
-            {/* Agent Message with Robot Avatar */}
+            {/* Professional Message with Robot Avatar */}
             <div className="flex gap-2 mb-4">
               <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0">
                 <RobotAvatar size="sm" />
@@ -120,7 +120,7 @@ export const ChatWidget: React.FC = () => {
                 💰 I want to sell my property
               </button>
               <button className="w-full text-left px-4 py-3 bg-white hover:bg-primary-50 border border-primary-200 rounded-xl text-sm font-medium text-primary-700 transition-all hover:shadow-md">
-                📞 Speak with an agent
+                📞 Speak with a professional
               </button>
               <button className="w-full text-left px-4 py-3 bg-white hover:bg-primary-50 border border-primary-200 rounded-xl text-sm font-medium text-primary-700 transition-all hover:shadow-md">
                 ❓ I have a question

@@ -170,7 +170,7 @@ export const Step0: React.FC<Step0Props> = ({ data, onNext }) => {
           className="text-lg"
         />
         <p className="mt-2 text-xs text-neutral-500">
-          We'll use this to find the best properties and agents in your area.
+          We'll use this to find the best properties and professionals in your area.
         </p>
       </div>
 

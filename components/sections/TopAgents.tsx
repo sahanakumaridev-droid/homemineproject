@@ -33,7 +33,7 @@ export const TopAgents: React.FC = () => {
       number: '01',
       title: 'Work with Trusted Local Experts',
       description:
-        'Homemine Real Estate connects you with top-rated agents across the country from leading brands. Every agent is carefully vetted and must maintain strong reviews to remain part of our network.',
+        'Homemine Real Estate connects you with top-rated professionals across the country from leading brands. Every professional is carefully vetted and must maintain strong reviews to remain part of our network.',
       icon: '🏆',
       color: 'from-blue-500 to-blue-600',
       delay: '0ms',
@@ -42,7 +42,7 @@ export const TopAgents: React.FC = () => {
       number: '02',
       title: 'Save More When You Sell Home',
       description:
-        'These agents have agreed to offer Clever customers our special rate: just a 1.5% listing fee ($3,000 minimum). You get top-producers for half their typical fee. Clever sellers save $7,000 on average!',
+        'These professionals have agreed to offer Clever customers our special rate: just a 1.5% listing fee ($3,000 minimum). You get top-producers for half their typical fee. Clever sellers save $7,000 on average!',
       icon: '💰',
       color: 'from-green-500 to-green-600',
       delay: '150ms',
@@ -51,7 +51,7 @@ export const TopAgents: React.FC = () => {
       number: '03',
       title: 'Free. Fast. No Obligation.',
       description:
-        'Get matched with local agents in just minutes. Compare options, choose your best fit, or walk away anytime. HomeMine\'s service is completely free — our agents only pay us once your home is sold.',
+        'Get matched with local professionals in just minutes. Compare options, choose your best fit, or walk away anytime. HomeMine\'s service is completely free — our professionals only pay us once your home is sold.',
       icon: '⚡',
       color: 'from-purple-500 to-purple-600',
       delay: '300ms',
@@ -85,7 +85,7 @@ export const TopAgents: React.FC = () => {
             className={`text-4xl md:text-5xl font-display font-bold text-neutral-900 mb-4 transition-all duration-700 delay-100 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
               }`}
           >
-            Top Agents. Fair Rates. No Stress.
+            Top Professionals. Fair Rates. No Stress.
           </h2>
           <p
             className={`text-xl text-neutral-600 max-w-3xl mx-auto transition-all duration-700 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
@@ -151,7 +151,7 @@ export const TopAgents: React.FC = () => {
               <div className="text-4xl font-bold text-primary-600 mb-2">
                 <span className="counter" data-target="10000">10,000+</span>
               </div>
-              <div className="text-sm text-neutral-600 font-medium">Verified Agents</div>
+              <div className="text-sm text-neutral-600 font-medium">Verified Professionals</div>
             </div>
             <div className="text-center">
               <div className="text-4xl font-bold text-green-600 mb-2">

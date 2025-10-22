@@ -60,7 +60,7 @@ export const Hero: React.FC = () => {
       buttonLink: '/sell',
       subtitle: (
         <>
-          Sell with a top agent for just a 1.5% listing fee.
+          Sell with a top professional for just a 1.5% listing fee.
           <br />
           HomeMine's service is free with no obligation. Get matched in minutes.
         </>
