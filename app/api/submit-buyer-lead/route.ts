@@ -1,85 +1,115 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sendEmail } from '@/lib/email';
 
-// Email template for HomeMine
+// Email template for HomeMine with compact table format
 const createEmailHTML = (data: any) => {
+  // Helper function to capitalize first letter of each word
+  const capitalizeValue = (value: string): string => {
+    if (!value) return 'N/A';
+    // Special handling for specific fields
+    if (value === 'asap') return 'ASAP';
+    if (value.includes('-')) {
+      // Handle hyphenated values like "single-family" -> "Single-Family"
+      return value.split('-').map(word => 
+        word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+      ).join('-');
+    }
+    // Capitalize first letter of each word
+    return value.split(' ').map(word => 
+      word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+    ).join(' ');
+  };
+
   return `
 <!DOCTYPE html>
 <html>
 <head>
   <style>
-    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
-    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-    .header { background: linear-gradient(135deg, #2563eb 0%, #f97316 100%); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
-    .header h1 { margin: 0; font-size: 28px; }
-    .content { background: #f9fafb; padding: 30px; border: 1px solid #e5e7eb; }
-    .field { margin-bottom: 15px; padding: 12px; background: white; border-radius: 6px; border-left: 4px solid #2563eb; }
-    .field-label { font-weight: bold; color: #1f2937; margin-bottom: 5px; }
-    .field-value { color: #4b5563; }
-    .footer { background: #1f2937; color: white; padding: 20px; text-align: center; border-radius: 0 0 10px 10px; font-size: 14px; }
+    body { font-family: Arial, sans-serif; line-height: 1.4; color: #333; background-color: #f4f4f4; margin: 0; padding: 10px; }
+    .container { max-width: 600px; margin: 0 auto; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .header { background: linear-gradient(135deg, #2563eb 0%, #f97316 100%); color: white; padding: 20px; text-align: center; }
+    .header h1 { margin: 0; font-size: 22px; font-weight: bold; }
+    .header p { margin: 5px 0 0 0; font-size: 14px; opacity: 0.9; }
+    .content { padding: 15px; }
+    .info-table { width: 100%; border-collapse: collapse; border: 1px solid #e5e7eb; font-size: 14px; }
+    .info-table tr { border-bottom: 1px solid #e5e7eb; }
+    .info-table tr:last-child { border-bottom: none; }
+    .info-table td { padding: 8px 10px; vertical-align: top; }
+    .info-table td:first-child { font-weight: bold; color: #1f2937; width: 35%; background: #f9fafb; }
+    .info-table td:last-child { color: #4b5563; width: 65%; }
+    .footer { background: #1f2937; color: white; padding: 15px; text-align: center; font-size: 12px; }
+    .footer p { margin: 3px 0; }
+    .badge { display: inline-block; padding: 4px 12px; background: #10b981; color: white; border-radius: 15px; font-size: 11px; font-weight: bold; margin-top: 5px; }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
       <h1>🏠 HomeMine Real Estate</h1>
-      <p style="margin: 10px 0 0 0;">New Lead Submission</p>
+      <p>New Lead Submission</p>
+      <span class="badge">${data.buyOrSell === 'buy' ? 'BUYER LEAD' : 'SELLER LEAD'}</span>
     </div>
+    
     <div class="content">
-      <div class="field">
-        <div class="field-label">Full Name</div>
-        <div class="field-value">${data.fullName || 'N/A'}</div>
-      </div>
-      <div class="field">
-        <div class="field-label">Email</div>
-        <div class="field-value">${data.email || 'N/A'}</div>
-      </div>
-      <div class="field">
-        <div class="field-label">Phone Number</div>
-        <div class="field-value">${data.phone || 'N/A'}</div>
-      </div>
-      <div class="field">
-        <div class="field-label">Zip Code</div>
-        <div class="field-value">${data.zipCode || 'N/A'}</div>
-      </div>
-      <div class="field">
-        <div class="field-label">Address</div>
-        <div class="field-value">${data.address || 'N/A'}</div>
-      </div>
-      <div class="field">
-        <div class="field-label">Are you looking to buy or sell?</div>
-        <div class="field-value">${data.buyOrSell || 'N/A'}</div>
-      </div>
-      <div class="field">
-        <div class="field-label">What type of property are you looking to ${data.buyOrSell}?</div>
-        <div class="field-value">${data.propertyType || 'N/A'}</div>
-      </div>
-      <div class="field">
-        <div class="field-label">Approximately, how much are you looking to ${data.buyOrSell === 'sell' ? 'sell for' : 'spend'}?</div>
-        <div class="field-value">${data.priceRange || 'N/A'}</div>
-      </div>
-      <div class="field">
-        <div class="field-label">Approximately, how quickly do you want to ${data.buyOrSell}?</div>
-        <div class="field-value">${data.timeline || 'N/A'}</div>
-      </div>
-      <div class="field">
-        <div class="field-label">Where are you in your ${data.buyOrSell === 'sell' ? 'selling process' : 'home search'}?</div>
-        <div class="field-value">${data.searchStage || 'N/A'}</div>
-      </div>
-      ${data.buyOrSell === 'buy' ? `
-      <div class="field">
-        <div class="field-label">Are you already preapproved or prequalified for a mortgage?</div>
-        <div class="field-value">${data.preapproved || 'N/A'}</div>
-      </div>
-      <div class="field">
-        <div class="field-label">Would you like to speak with a mortgage professional to discuss your options?</div>
-        <div class="field-value">${data.mortgageProfessional || 'N/A'}</div>
-      </div>
-      ` : ''}
+      <table class="info-table">
+        <tr>
+          <td>Full Name</td>
+          <td>${capitalizeValue(data.fullName || '')}</td>
+        </tr>
+        <tr>
+          <td>Email</td>
+          <td><a href="mailto:${data.email}" style="color: #2563eb; text-decoration: none;">${data.email || 'N/A'}</a></td>
+        </tr>
+        <tr>
+          <td>Phone Number</td>
+          <td><a href="tel:${data.phone}" style="color: #2563eb; text-decoration: none;">${data.phone || 'N/A'}</a></td>
+        </tr>
+        <tr>
+          <td>Zip Code</td>
+          <td>${data.zipCode || 'N/A'}</td>
+        </tr>
+        <tr>
+          <td>Looking to</td>
+          <td><strong>${data.buyOrSell ? data.buyOrSell.toUpperCase() : 'N/A'}</strong></td>
+        </tr>
+        <tr>
+          <td>Property Type</td>
+          <td>${capitalizeValue(data.propertyType || '')}</td>
+        </tr>
+        <tr>
+          <td>Price Range</td>
+          <td>${capitalizeValue(data.priceRange || '')}</td>
+        </tr>
+        <tr>
+          <td>Timeline</td>
+          <td>${capitalizeValue(data.timeline || '')}</td>
+        </tr>
+        <tr>
+          <td>Current Stage</td>
+          <td>${capitalizeValue(data.searchStage || '')}</td>
+        </tr>
+        ${data.buyOrSell === 'buy' ? `
+        <tr>
+          <td>Pre-approved/Pre-qualified?</td>
+          <td>${capitalizeValue(data.preapproved || '')}</td>
+        </tr>
+        <tr>
+          <td>Wants Mortgage Professional?</td>
+          <td>${capitalizeValue(data.mortgageProfessional || '')}</td>
+        </tr>
+        ` : ''}
+      </table>
     </div>
+    
     <div class="footer">
-      <p style="margin: 0;">Thanks,<br><strong>HomeMine Real Estate</strong></p>
-      <p style="margin: 10px 0 0 0; font-size: 12px; opacity: 0.8;">Submitted at: ${new Date().toLocaleString()}</p>
+      <p style="margin: 0;"><strong>HomeMine Real Estate</strong></p>
+      <p style="margin: 3px 0; opacity: 0.8;">Submitted: ${new Date().toLocaleString('en-US', { 
+        month: 'short', 
+        day: 'numeric',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      })}</p>
     </div>
   </div>
 </body>

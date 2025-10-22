@@ -30,7 +30,29 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
     buyOrSell: initialBuyOrSell,
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const router = useRouter();
+
+  // Validation functions
+  const validateEmail = (email: string): boolean => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  };
+
+  const validatePhone = (phone: string): boolean => {
+    const phoneRegex = /^[\d\s\-\(\)]+$/;
+    const digitsOnly = phone.replace(/\D/g, '');
+    return digitsOnly.length >= 10;
+  };
+
+  const validateZipCode = (zip: string): boolean => {
+    const zipRegex = /^\d{5}(-\d{4})?$/;
+    return zipRegex.test(zip);
+  };
+
+  const validateFullName = (name: string): boolean => {
+    return name.trim().split(' ').length >= 2 && name.trim().length >= 3;
+  };
 
   const updateData = (data: Partial<FormData>) => {
     setFormData((prev) => ({ ...prev, ...data }));
@@ -448,11 +470,25 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
           <input
             type="text"
             value={formData.zipCode || ''}
-            onChange={(e) => updateData({ zipCode: e.target.value })}
+            onChange={(e) => {
+              const value = e.target.value;
+              updateData({ zipCode: value });
+              if (value && !validateZipCode(value)) {
+                setErrors({ ...errors, zipCode: 'Please enter a valid 5-digit ZIP code' });
+              } else {
+                const newErrors = { ...errors };
+                delete newErrors.zipCode;
+                setErrors(newErrors);
+              }
+            }}
             placeholder="12345"
-            className="w-full px-6 py-4 text-lg border-2 border-gray-300 rounded-xl focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all"
+            className={`w-full px-6 py-4 text-lg border-2 rounded-xl focus:outline-none focus:ring-2 transition-all ${
+              errors.zipCode ? 'border-red-500 focus:border-red-500 focus:ring-red-100' : 'border-gray-300 focus:border-primary-500 focus:ring-primary-100'
+            }`}
+            maxLength={5}
             required
           />
+          {errors.zipCode && <p className="mt-2 text-sm text-red-600">{errors.zipCode}</p>}
         </div>
 
         <div>
@@ -460,11 +496,26 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
           <input
             type="text"
             value={formData.fullName || ''}
-            onChange={(e) => updateData({ fullName: e.target.value })}
+            onChange={(e) => {
+              // Only allow letters, spaces, hyphens, and apostrophes
+              const value = e.target.value.replace(/[^a-zA-Z\s\-']/g, '').slice(0, 50);
+              updateData({ fullName: value });
+              if (value && !validateFullName(value)) {
+                setErrors({ ...errors, fullName: 'Please enter your first and last name' });
+              } else {
+                const newErrors = { ...errors };
+                delete newErrors.fullName;
+                setErrors(newErrors);
+              }
+            }}
             placeholder="John Doe"
-            className="w-full px-6 py-4 text-lg border-2 border-gray-300 rounded-xl focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all"
+            maxLength={50}
+            className={`w-full px-6 py-4 text-lg border-2 rounded-xl focus:outline-none focus:ring-2 transition-all ${
+              errors.fullName ? 'border-red-500 focus:border-red-500 focus:ring-red-100' : 'border-gray-300 focus:border-primary-500 focus:ring-primary-100'
+            }`}
             required
           />
+          {errors.fullName && <p className="mt-2 text-sm text-red-600">{errors.fullName}</p>}
         </div>
 
         <div>
@@ -474,11 +525,25 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
           <input
             type="email"
             value={formData.email || ''}
-            onChange={(e) => updateData({ email: e.target.value })}
+            onChange={(e) => {
+              const value = e.target.value.slice(0, 100); // Limit to 100 characters
+              updateData({ email: value });
+              if (value && !validateEmail(value)) {
+                setErrors({ ...errors, email: 'Please enter a valid email address' });
+              } else {
+                const newErrors = { ...errors };
+                delete newErrors.email;
+                setErrors(newErrors);
+              }
+            }}
             placeholder="john@example.com"
-            className="w-full px-6 py-4 text-lg border-2 border-gray-300 rounded-xl focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all"
+            maxLength={100}
+            className={`w-full px-6 py-4 text-lg border-2 rounded-xl focus:outline-none focus:ring-2 transition-all ${
+              errors.email ? 'border-red-500 focus:border-red-500 focus:ring-red-100' : 'border-gray-300 focus:border-primary-500 focus:ring-primary-100'
+            }`}
             required
           />
+          {errors.email && <p className="mt-2 text-sm text-red-600">{errors.email}</p>}
         </div>
 
         <div>
@@ -486,23 +551,26 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
           <input
             type="tel"
             value={formData.phone || ''}
-            onChange={(e) => updateData({ phone: e.target.value })}
+            onChange={(e) => {
+              // Only allow numbers, spaces, dashes, and parentheses
+              const value = e.target.value.replace(/[^\d\s\-\(\)]/g, '').slice(0, 20);
+              updateData({ phone: value });
+              if (value && !validatePhone(value)) {
+                setErrors({ ...errors, phone: 'Please enter a valid phone number (10 digits)' });
+              } else {
+                const newErrors = { ...errors };
+                delete newErrors.phone;
+                setErrors(newErrors);
+              }
+            }}
             placeholder="(555) 123-4567"
-            className="w-full px-6 py-4 text-lg border-2 border-gray-300 rounded-xl focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all"
+            maxLength={20}
+            className={`w-full px-6 py-4 text-lg border-2 rounded-xl focus:outline-none focus:ring-2 transition-all ${
+              errors.phone ? 'border-red-500 focus:border-red-500 focus:ring-red-100' : 'border-gray-300 focus:border-primary-500 focus:ring-primary-100'
+            }`}
             required
           />
-        </div>
-
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-2">Address *</label>
-          <textarea
-            value={formData.address || ''}
-            onChange={(e) => updateData({ address: e.target.value })}
-            placeholder="Enter your address"
-            rows={3}
-            className="w-full px-6 py-4 text-lg border-2 border-gray-300 rounded-xl focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-100 transition-all resize-none"
-            required
-          />
+          {errors.phone && <p className="mt-2 text-sm text-red-600">{errors.phone}</p>}
         </div>
 
         <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-6 mt-6">
@@ -529,7 +597,11 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
               !formData.fullName ||
               !formData.email ||
               !formData.phone ||
-              !formData.address ||
+              Object.keys(errors).length > 0 ||
+              !validateZipCode(formData.zipCode || '') ||
+              !validateFullName(formData.fullName || '') ||
+              !validateEmail(formData.email || '') ||
+              !validatePhone(formData.phone || '') ||
               isSubmitting
             }
             className="flex-1 px-8 py-6 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white font-bold text-xl rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"

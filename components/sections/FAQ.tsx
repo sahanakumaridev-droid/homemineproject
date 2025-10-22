@@ -11,7 +11,6 @@ interface FAQItem {
 
 export const FAQ: React.FC = () => {
   const [isVisible, setIsVisible] = useState(false);
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
   const sectionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -59,9 +58,7 @@ export const FAQ: React.FC = () => {
     },
   ];
 
-  const toggleFAQ = (index: number) => {
-    setOpenIndex(openIndex === index ? null : index);
-  };
+
 
   return (
     <section
@@ -116,14 +113,7 @@ export const FAQ: React.FC = () => {
               }`}
               style={{ transitionDelay: `${index * 150}ms` }}
             >
-              <div
-                onClick={() => toggleFAQ(index)}
-                className={`h-full bg-white/5 backdrop-blur-sm rounded-2xl p-8 cursor-pointer transition-all duration-500 border-2 group hover:scale-105 ${
-                  openIndex === index
-                    ? 'border-white/40 bg-white/10 shadow-2xl shadow-primary-500/20'
-                    : 'border-white/10 hover:border-white/30'
-                }`}
-              >
+              <div className="h-full bg-white/5 backdrop-blur-sm rounded-2xl p-8 transition-all duration-500 border-2 border-white/40 bg-white/10 shadow-2xl shadow-primary-500/20 group hover:scale-105">
                 {/* Icon with gradient background */}
                 <div className="mb-6">
                   <div
@@ -138,41 +128,11 @@ export const FAQ: React.FC = () => {
                   {faq.question}
                 </h3>
 
-                {/* Answer - Expandable */}
-                <div
-                  className={`overflow-hidden transition-all duration-500 ease-in-out ${
-                    openIndex === index ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
-                  }`}
-                >
-                  <p className="text-base text-neutral-300 leading-relaxed mb-4">
+                {/* Answer - Always Visible */}
+                <div className="mt-4">
+                  <p className="text-base text-neutral-300 leading-relaxed">
                     {faq.answer}
                   </p>
-                </div>
-
-                {/* Toggle indicator */}
-                <div className="flex items-center justify-between mt-4 pt-4 border-t border-white/10">
-                  <span className="text-sm text-neutral-400 font-medium">
-                    {openIndex === index ? 'Click to collapse' : 'Click to expand'}
-                  </span>
-                  <div
-                    className={`w-8 h-8 rounded-full bg-white/10 flex items-center justify-center transition-all duration-300 ${
-                      openIndex === index ? 'rotate-180 bg-primary-500' : 'group-hover:bg-white/20'
-                    }`}
-                  >
-                    <svg
-                      className="w-5 h-5 text-white"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M19 9l-7 7-7-7"
-                      />
-                    </svg>
-                  </div>
                 </div>
               </div>
             </div>
