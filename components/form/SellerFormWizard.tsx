@@ -18,10 +18,21 @@ type FormData = {
 };
 
 export const SellerFormWizard: React.FC = () => {
-  const [currentStep, setCurrentStep] = useState(0);
-  const [formData, setFormData] = useState<FormData>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
+  
+  // Read URL parameters for address
+  const [initialData] = useState<FormData>(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const address = params.get('address') || '';
+      return { address };
+    }
+    return {};
+  });
+
+  const [currentStep, setCurrentStep] = useState(0);
+  const [formData, setFormData] = useState<FormData>(initialData);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const updateData = (data: Partial<FormData>) => {
     setFormData((prev) => ({ ...prev, ...data }));

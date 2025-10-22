@@ -25,13 +25,35 @@ interface BuyerFormWizardProps {
 }
 
 export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSell }) => {
+  const router = useRouter();
+  
   const [currentStep, setCurrentStep] = useState(initialBuyOrSell ? 1 : 0);
   const [formData, setFormData] = useState<FormData>({
     buyOrSell: initialBuyOrSell,
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
-  const router = useRouter();
+
+  // Read URL parameters and set initial data after mount
+  React.useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const address = params.get('address') || '';
+      const type = params.get('type') || initialBuyOrSell;
+      
+      console.log('URL params - address:', address, 'type:', type);
+      
+      setFormData(prev => ({
+        ...prev,
+        buyOrSell: type === 'both' ? 'buy' : type,
+        address: address,
+      }));
+      
+      if (type) {
+        setCurrentStep(1);
+      }
+    }
+  }, [initialBuyOrSell]);
 
   // Validation functions
   const validateEmail = (email: string): boolean => {
@@ -81,6 +103,29 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
   const handleSubmit = async () => {
     setIsSubmitting(true);
     try {
+      // Re-read address from URL in case it was lost
+      let addressFromUrl = '';
+      if (typeof window !== 'undefined') {
+        const params = new URLSearchParams(window.location.search);
+        addressFromUrl = params.get('address') || '';
+      }
+      
+      // Use address from formData, or fall back to URL
+      const finalAddress = formData.address || addressFromUrl;
+      
+      const submitData = { 
+        ...formData, 
+        address: finalAddress, // Ensure address is included
+        submittedAt: new Date() 
+      };
+      
+      console.log('=== FORM SUBMISSION DEBUG ===');
+      console.log('Address from formData:', formData.address);
+      console.log('Address from URL:', addressFromUrl);
+      console.log('Final address:', finalAddress);
+      console.log('Submit data:', submitData);
+      console.log('===========================');
+      
       // Use PHP endpoint in production, Node.js API in development
       const isProduction = typeof window !== 'undefined' && !window.location.hostname.includes('localhost');
       const endpoint = isProduction ? '/sendmail.php' : '/api/submit-buyer-lead';
@@ -88,7 +133,7 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...formData, submittedAt: new Date() }),
+        body: JSON.stringify(submitData),
       });
 
       if (!response.ok) {

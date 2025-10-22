@@ -52,6 +52,12 @@ const createEmailHTML = (data: any) => {
     
     <div class="content">
       <table class="info-table">
+        ${data.address ? `
+        <tr>
+          <td>Property Address</td>
+          <td><strong>${data.address}</strong></td>
+        </tr>
+        ` : ''}
         <tr>
           <td>Full Name</td>
           <td>${capitalizeValue(data.fullName || '')}</td>

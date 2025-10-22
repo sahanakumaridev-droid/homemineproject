@@ -10,25 +10,34 @@ export const Hero: React.FC = () => {
   const [addressSuggestions, setAddressSuggestions] = useState<any[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
 
-  // Auto-detect user location only for Buy tab
+  // Auto-detect user location for Buy and Sell & Buy tabs
   useEffect(() => {
     const getLocationByIP = async () => {
       try {
-        // Use IP-based geolocation as primary method (no permission needed)
-        const response = await fetch('https://ipapi.co/json/');
+        // Try ip-api.com (more reliable, no rate limits for non-commercial use)
+        const response = await fetch('http://ip-api.com/json/?fields=city,regionName,status');
         const data = await response.json();
-        console.log('IP Location data:', data);
-        if (data.city && data.region_code) {
-          const locationString = `${data.city}, ${data.region_code}`;
-          console.log('Setting location:', locationString);
+        
+        if (data.status === 'success' && data.city && data.regionName) {
+          const locationString = `${data.city}, ${data.regionName}`;
+          setSearchValue(locationString);
+          return;
+        }
+        
+        // Fallback to ipapi.co
+        const response2 = await fetch('https://ipapi.co/json/');
+        const data2 = await response2.json();
+        if (data2.city && data2.region_code) {
+          const locationString = `${data2.city}, ${data2.region_code}`;
           setSearchValue(locationString);
         }
       } catch (error) {
-        console.error('Could not fetch location by IP:', error);
+        console.error('Could not fetch location:', error);
+        // Silently fail - user can enter location manually
       }
     };
 
-    // Only auto-populate location for Buy tab
+    // Auto-populate location for Buy and Sell & Buy tabs
     if (activeTab === 'buy' || activeTab === 'both') {
       getLocationByIP();
     } else {
@@ -37,26 +46,55 @@ export const Hero: React.FC = () => {
     }
   }, [activeTab]);
 
-  // Google Places Autocomplete for Sell tab
+  // Google Places Autocomplete for Sell tab - Supports ZIP codes and addresses
   useEffect(() => {
-    if (activeTab === 'sell' && typeof window !== 'undefined' && (window as any).google) {
-      const autocompleteService = new (window as any).google.maps.places.AutocompleteService();
+    if (
+      activeTab === 'sell' && 
+      typeof window !== 'undefined' && 
+      (window as any).google &&
+      process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY &&
+      process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY !== 'your_google_maps_api_key_here'
+    ) {
+      try {
+        const autocompleteService = new (window as any).google.maps.places.AutocompleteService();
 
-      if (searchValue.length > 2) {
-        autocompleteService.getPlacePredictions(
-          {
+        // Check if input is a ZIP code (5 digits for US, or other postal code patterns)
+        const isZipCode = /^\d{5}(-\d{4})?$/.test(searchValue.trim());
+        
+        if (searchValue.length > 2) {
+          // Different search strategy for ZIP codes vs addresses
+          // No country restriction = works worldwide
+          const searchOptions: any = {
             input: searchValue,
-            types: ['address'],
-            componentRestrictions: { country: 'us' },
-          },
-          (predictions: any, status: any) => {
-            if (status === (window as any).google.maps.places.PlacesServiceStatus.OK && predictions) {
-              setAddressSuggestions(predictions);
-              setShowSuggestions(true);
-            }
+            // Removed country restriction to support worldwide searches
+          };
+
+          // If it looks like a ZIP code, search for postal codes and addresses
+          if (isZipCode || /^\d+$/.test(searchValue)) {
+            searchOptions.types = ['postal_code', 'geocode', 'address'];
+          } else {
+            // For text input, search addresses
+            searchOptions.types = ['address', 'geocode'];
           }
-        );
-      } else {
+
+          autocompleteService.getPlacePredictions(
+            searchOptions,
+            (predictions: any, status: any) => {
+              if (status === (window as any).google.maps.places.PlacesServiceStatus.OK && predictions) {
+                setAddressSuggestions(predictions);
+                setShowSuggestions(true);
+              } else {
+                setAddressSuggestions([]);
+                setShowSuggestions(false);
+              }
+            }
+          );
+        } else {
+          setAddressSuggestions([]);
+          setShowSuggestions(false);
+        }
+      } catch (error) {
+        console.error('Google Maps autocomplete error:', error);
         setAddressSuggestions([]);
         setShowSuggestions(false);
       }
@@ -135,23 +173,23 @@ export const Hero: React.FC = () => {
       {/* Content */}
       <div className="relative h-full flex items-center z-10">
         <div className="container-custom">
-          <div className="max-w-5xl">
-            {/* Main Heading - Always the same */}
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-6 leading-tight text-white drop-shadow-2xl">
+          <div className="max-w-6xl">
+            {/* Main Heading - Single line, better contrast */}
+            <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-display font-bold mb-6 leading-tight text-white drop-shadow-2xl text-left whitespace-nowrap -ml-4">
               Find Your Perfect Home with{' '}
-              <span className="inline-flex items-baseline gap-2">
+              <span className="inline-flex items-baseline gap-2 bg-white/10 backdrop-blur-sm px-3 py-1 rounded-lg">
                 <span className="text-primary-400">Home</span>
                 <span className="text-accent-500">Mine</span>
               </span>
             </h1>
 
-            {/* Subtitle - Dynamic based on active tab */}
-            <p className="text-lg md:text-xl lg:text-2xl mb-12 text-gray-200 font-light max-w-3xl drop-shadow-lg leading-relaxed transition-all duration-300">
+            {/* Subtitle - Consistent left alignment */}
+            <p className="text-lg md:text-xl lg:text-2xl mb-8 text-gray-200 font-light max-w-3xl drop-shadow-lg leading-relaxed transition-all duration-300 text-left -ml-4">
               {tabConfig[activeTab].subtitle}
             </p>
 
-            {/* Search Bar with Tabs - Modern Design */}
-            <div className="max-w-4xl mb-20">
+            {/* Search Bar with Tabs - Consistent left alignment */}
+            <div className="max-w-4xl mb-20 -ml-4">
               {/* Tabs Container - Smaller size */}
               <div className="inline-flex gap-1 mb-0 bg-white/10 backdrop-blur-md p-1.5 rounded-t-2xl">
                 <button
@@ -209,10 +247,10 @@ export const Hero: React.FC = () => {
 
                     {/* Button */}
                     <div className="p-1.5">
-                      <Link href={tabConfig[activeTab].buttonLink}>
+                      <Link href={`${tabConfig[activeTab].buttonLink}?address=${encodeURIComponent(searchValue)}&type=${activeTab}`}>
                         <button className="group relative w-full h-full px-6 py-3 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-xl font-bold text-base shadow-lg hover:shadow-orange-500/50 transform hover:scale-105 transition-all duration-300 whitespace-nowrap">
                           <span className="flex items-center justify-center gap-2">
-                            <span>Compare Agents</span>
+                            <span>Find Your Match</span>
                             <svg
                               className="w-5 h-5 group-hover:translate-x-1 transition-transform"
                               fill="none"
@@ -260,8 +298,8 @@ export const Hero: React.FC = () => {
               </div>
             </div>
 
-            {/* Stats with Premium Glass Design */}
-            <div className="grid grid-cols-3 gap-4 md:gap-6 max-w-3xl">
+            {/* Stats with Premium Glass Design - Consistent alignment */}
+            <div className="grid grid-cols-3 gap-4 md:gap-6 max-w-3xl -ml-4">
               <div className="group text-center p-4 md:p-6 bg-white/5 backdrop-blur-md rounded-xl border border-white/10 hover:bg-white/10 hover:border-accent-500/50 transition-all duration-300 hover:scale-105">
                 <div className="text-3xl md:text-5xl font-bold text-accent-500 mb-2 group-hover:scale-110 transition-transform">
                   500+

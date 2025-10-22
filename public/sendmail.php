@@ -87,18 +87,19 @@ $emailHTML = '
     <div class="content">
       <table class="info-table">';
 
-// Add all form fields to the table
+// Add all form fields to the table - Show address prominently
 foreach ($data as $key => $value) {
     if ($key === 'submittedAt') continue;
     
-    $label = ucwords(preg_replace('/([A-Z])/', ' $1', $key));
+    // Make address label more prominent
+    $label = ($key === 'address') ? 'Property Address' : ucwords(preg_replace('/([A-Z])/', ' $1', $key));
     $formattedValue = '';
     
     if ($key === 'email' && !empty($value)) {
         $formattedValue = '<a href="mailto:' . htmlspecialchars($value) . '" style="color: #2563eb; text-decoration: none;">' . htmlspecialchars($value) . '</a>';
     } elseif ($key === 'phone' && !empty($value)) {
         $formattedValue = '<a href="tel:' . htmlspecialchars($value) . '" style="color: #2563eb; text-decoration: none;">' . htmlspecialchars($value) . '</a>';
-    } elseif ($key === 'zipCode') {
+    } elseif ($key === 'zipCode' || $key === 'address') {
         $formattedValue = htmlspecialchars($value ?: 'N/A');
     } else {
         $formattedValue = capitalizeValue($value);
