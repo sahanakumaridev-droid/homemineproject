@@ -7,33 +7,10 @@ import Image from 'next/image';
 export const Hero: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'sell' | 'buy'>('sell');
   const [searchValue, setSearchValue] = useState('');
+  const [addressSuggestions, setAddressSuggestions] = useState<any[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
 
-  // Random USA locations for Buy tab
-  const usaLocations = [
-    'Santa Clara, CA',
-    'Austin, TX',
-    'Miami, FL',
-    'Seattle, WA',
-    'Denver, CO',
-    'Boston, MA',
-    'Portland, OR',
-    'Phoenix, AZ',
-    'Chicago, IL',
-    'New York, NY',
-    'Los Angeles, CA',
-    'San Diego, CA',
-    'Dallas, TX',
-    'Atlanta, GA',
-    'Nashville, TN',
-  ];
-
-  const getRandomLocation = () => {
-    return usaLocations[Math.floor(Math.random() * usaLocations.length)];
-  };
-
-
-
-  // Auto-detect user location
+  // Auto-detect user location only for Buy tab
   useEffect(() => {
     const getLocationByIP = async () => {
       try {
@@ -51,9 +28,48 @@ export const Hero: React.FC = () => {
       }
     };
 
-    // Start with IP-based location immediately
-    getLocationByIP();
-  }, []);
+    // Only auto-populate location for Buy tab
+    if (activeTab === 'buy') {
+      getLocationByIP();
+    } else {
+      // Clear the search value when switching to Sell tab
+      setSearchValue('');
+    }
+  }, [activeTab]);
+
+  // Google Places Autocomplete for Sell tab
+  useEffect(() => {
+    if (activeTab === 'sell' && typeof window !== 'undefined' && (window as any).google) {
+      const autocompleteService = new (window as any).google.maps.places.AutocompleteService();
+
+      if (searchValue.length > 2) {
+        autocompleteService.getPlacePredictions(
+          {
+            input: searchValue,
+            types: ['address'],
+            componentRestrictions: { country: 'us' },
+          },
+          (predictions: any, status: any) => {
+            if (status === (window as any).google.maps.places.PlacesServiceStatus.OK && predictions) {
+              setAddressSuggestions(predictions);
+              setShowSuggestions(true);
+            }
+          }
+        );
+      } else {
+        setAddressSuggestions([]);
+        setShowSuggestions(false);
+      }
+    } else {
+      setAddressSuggestions([]);
+      setShowSuggestions(false);
+    }
+  }, [searchValue, activeTab]);
+
+  const handleAddressSelect = (address: string) => {
+    setSearchValue(address);
+    setShowSuggestions(false);
+  };
 
   const tabConfig = {
     sell: {
@@ -149,50 +165,77 @@ export const Hero: React.FC = () => {
               </div>
 
               {/* Search Input Container - Sleek Modern Design */}
-              <div className="bg-white rounded-b-3xl rounded-tr-3xl shadow-2xl overflow-hidden">
-                <div className="flex flex-col lg:flex-row items-stretch">
-                  {/* Input Field */}
-                  <div className="flex-1 p-2">
-                    <input
-                      type="text"
-                      value={searchValue}
-                      onChange={(e) => setSearchValue(e.target.value)}
-                      placeholder={
-                        activeTab === 'sell'
-                          ? 'Enter the address you are selling'
-                          : 'Enter location to search homes'
-                      }
-                      className="w-full h-full px-8 py-6 text-gray-800 text-lg placeholder:text-gray-400 focus:outline-none bg-transparent"
-                    />
-                  </div>
+              <div className="relative">
+                <div className="bg-white rounded-b-3xl rounded-tr-3xl shadow-2xl overflow-hidden">
+                  <div className="flex flex-col lg:flex-row items-stretch">
+                    {/* Input Field */}
+                    <div className="flex-1 p-2">
+                      <input
+                        type="text"
+                        value={searchValue}
+                        onChange={(e) => setSearchValue(e.target.value)}
+                        placeholder={
+                          activeTab === 'sell'
+                            ? 'Enter the address you are selling'
+                            : 'Enter location to search homes'
+                        }
+                        className="w-full h-full px-8 py-6 text-gray-800 text-lg placeholder:text-gray-400 focus:outline-none bg-transparent"
+                      />
+                    </div>
 
-                  {/* Divider - Hidden on mobile */}
-                  <div className="hidden lg:block w-px bg-gray-200 my-4"></div>
+                    {/* Divider - Hidden on mobile */}
+                    <div className="hidden lg:block w-px bg-gray-200 my-4"></div>
 
-                  {/* Button */}
-                  <div className="p-2">
-                    <Link href={tabConfig[activeTab].buttonLink}>
-                      <button className="group relative w-full h-full px-12 py-6 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-2xl font-bold text-lg shadow-lg hover:shadow-orange-500/50 transform hover:scale-105 transition-all duration-300 whitespace-nowrap">
-                        <span className="flex items-center justify-center gap-3">
-                          <span>Find Your Match</span>
-                          <svg
-                            className="w-6 h-6 group-hover:translate-x-1 transition-transform"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2.5}
-                              d="M13 7l5 5m0 0l-5 5m5-5H6"
-                            />
-                          </svg>
-                        </span>
-                      </button>
-                    </Link>
+                    {/* Button */}
+                    <div className="p-2">
+                      <Link href={tabConfig[activeTab].buttonLink}>
+                        <button className="group relative w-full h-full px-12 py-6 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-2xl font-bold text-lg shadow-lg hover:shadow-orange-500/50 transform hover:scale-105 transition-all duration-300 whitespace-nowrap">
+                          <span className="flex items-center justify-center gap-3">
+                            <span>Find Your Match</span>
+                            <svg
+                              className="w-6 h-6 group-hover:translate-x-1 transition-transform"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2.5}
+                                d="M13 7l5 5m0 0l-5 5m5-5H6"
+                              />
+                            </svg>
+                          </span>
+                        </button>
+                      </Link>
+                    </div>
                   </div>
                 </div>
+
+                {/* Address Suggestions Dropdown - Only for Sell tab */}
+                {activeTab === 'sell' && showSuggestions && addressSuggestions.length > 0 && (
+                  <div className="absolute z-50 w-full mt-2 bg-white border-2 border-gray-200 rounded-2xl shadow-2xl max-h-80 overflow-y-auto">
+                    {addressSuggestions.map((suggestion, index) => (
+                      <button
+                        key={index}
+                        type="button"
+                        onClick={() => handleAddressSelect(suggestion.description)}
+                        className="w-full text-left px-6 py-4 hover:bg-primary-50 transition-colors border-b border-gray-100 last:border-b-0 first:rounded-t-2xl last:rounded-b-2xl"
+                      >
+                        <div className="flex items-start gap-3">
+                          <svg className="w-5 h-5 text-primary-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path
+                              fillRule="evenodd"
+                              d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
+                              clipRule="evenodd"
+                            />
+                          </svg>
+                          <span className="text-base text-gray-700">{suggestion.description}</span>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 
