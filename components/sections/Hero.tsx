@@ -148,27 +148,27 @@ export const Hero: React.FC = () => {
       <div className="relative h-full flex items-center z-10">
         <div className="container-custom">
           <div className="max-w-6xl">
-            {/* Main Heading - Single line, better contrast */}
-            <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-display font-bold mb-6 leading-tight text-white drop-shadow-2xl text-left whitespace-nowrap -ml-4">
-              Find Your Perfect Home with{' '}
-              <span className="inline-flex items-baseline gap-2 bg-white/10 backdrop-blur-sm px-3 py-1 rounded-lg">
+            {/* Main Heading - Mobile responsive */}
+            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-display font-bold mb-4 md:mb-6 leading-tight text-white drop-shadow-2xl text-left">
+              <span className="block sm:inline">Find Your Perfect Home with</span>{' '}
+              <span className="inline-flex items-baseline gap-1 sm:gap-2 bg-white/10 backdrop-blur-sm px-2 sm:px-3 py-1 rounded-lg mt-2 sm:mt-0">
                 <span className="text-primary-400">Home</span>
                 <span className="text-accent-500">Mine</span>
               </span>
             </h1>
 
-            {/* Subtitle - Consistent left alignment */}
-            <p className="text-lg md:text-xl lg:text-2xl mb-8 text-gray-200 font-light max-w-3xl drop-shadow-lg leading-relaxed transition-all duration-300 text-left -ml-4">
+            {/* Subtitle - Mobile responsive */}
+            <p className="text-sm sm:text-base md:text-lg lg:text-xl mb-6 md:mb-8 text-gray-200 font-light max-w-3xl drop-shadow-lg leading-relaxed transition-all duration-300 text-left">
               {tabConfig[activeTab].subtitle}
             </p>
 
-            {/* Search Bar with Tabs - Consistent left alignment */}
-            <div className="max-w-4xl mb-20 -ml-4">
-              {/* Tabs Container - Smaller size */}
-              <div className="inline-flex gap-1 mb-0 bg-white/10 backdrop-blur-md p-1.5 rounded-t-2xl">
+            {/* Search Bar with Tabs - Mobile responsive */}
+            <div className="max-w-4xl mb-12 md:mb-20">
+              {/* Tabs Container - Mobile responsive */}
+              <div className="inline-flex gap-1 mb-0 bg-white/10 backdrop-blur-md p-1 sm:p-1.5 rounded-t-2xl w-full sm:w-auto">
                 <button
                   onClick={() => setActiveTab('sell')}
-                  className={`px-6 py-2.5 rounded-xl font-semibold text-sm transition-all duration-300 ${activeTab === 'sell'
+                  className={`flex-1 sm:flex-none px-3 sm:px-6 py-2 sm:py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition-all duration-300 ${activeTab === 'sell'
                     ? 'bg-gradient-to-r from-primary-600 to-primary-700 text-white shadow-lg scale-105'
                     : 'bg-transparent text-white/70 hover:text-white hover:bg-white/10'
                     }`}
@@ -177,7 +177,7 @@ export const Hero: React.FC = () => {
                 </button>
                 <button
                   onClick={() => setActiveTab('buy')}
-                  className={`px-6 py-2.5 rounded-xl font-semibold text-sm transition-all duration-300 ${activeTab === 'buy'
+                  className={`flex-1 sm:flex-none px-3 sm:px-6 py-2 sm:py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition-all duration-300 ${activeTab === 'buy'
                     ? 'bg-gradient-to-r from-primary-600 to-primary-700 text-white shadow-lg scale-105'
                     : 'bg-transparent text-white/70 hover:text-white hover:bg-white/10'
                     }`}
@@ -186,7 +186,7 @@ export const Hero: React.FC = () => {
                 </button>
                 <button
                   onClick={() => setActiveTab('both')}
-                  className={`px-6 py-2.5 rounded-xl font-semibold text-sm transition-all duration-300 whitespace-nowrap ${activeTab === 'both'
+                  className={`flex-1 sm:flex-none px-3 sm:px-6 py-2 sm:py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition-all duration-300 whitespace-nowrap ${activeTab === 'both'
                     ? 'bg-gradient-to-r from-primary-600 to-primary-700 text-white shadow-lg scale-105'
                     : 'bg-transparent text-white/70 hover:text-white hover:bg-white/10'
                     }`}
@@ -195,12 +195,12 @@ export const Hero: React.FC = () => {
                 </button>
               </div>
 
-              {/* Search Input Container - Sleek Modern Design */}
+              {/* Search Input Container - Mobile responsive */}
               <div className="relative">
                 <div className="bg-white rounded-b-3xl rounded-tr-3xl shadow-2xl overflow-hidden">
                   <div className="flex flex-col lg:flex-row items-stretch">
                     {/* Input Field */}
-                    <div className="flex-1 p-1.5">
+                    <div className="flex-1 p-1 sm:p-1.5">
                       <input
                         type="text"
                         value={searchValue}
@@ -212,7 +212,7 @@ export const Hero: React.FC = () => {
                             ? 'Enter location to search homes'
                             : 'Enter your location'
                         }
-                        className="w-full h-full px-6 py-3 text-gray-800 text-base placeholder:text-gray-400 focus:outline-none bg-transparent"
+                        className="w-full h-full px-3 sm:px-6 py-2 sm:py-3 text-gray-800 text-sm sm:text-base placeholder:text-gray-400 focus:outline-none bg-transparent"
                       />
                     </div>
 
@@ -220,13 +220,13 @@ export const Hero: React.FC = () => {
                     <div className="hidden lg:block w-px bg-gray-200 my-2"></div>
 
                     {/* Button */}
-                    <div className="p-1.5">
+                    <div className="p-1 sm:p-1.5">
                       <Link href={`${tabConfig[activeTab].buttonLink}?address=${encodeURIComponent(searchValue)}&type=${activeTab}`}>
-                        <button className="group relative w-full h-full px-6 py-3 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-xl font-bold text-base shadow-lg hover:shadow-orange-500/50 transform hover:scale-105 transition-all duration-300 whitespace-nowrap">
+                        <button className="group relative w-full h-full px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-xl font-bold text-sm sm:text-base shadow-lg hover:shadow-orange-500/50 transform hover:scale-105 transition-all duration-300">
                           <span className="flex items-center justify-center gap-2">
                             <span>Find Your Match</span>
                             <svg
-                              className="w-5 h-5 group-hover:translate-x-1 transition-transform"
+                              className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform"
                               fill="none"
                               stroke="currentColor"
                               viewBox="0 0 24 24"
@@ -278,25 +278,25 @@ export const Hero: React.FC = () => {
               </div>
             </div>
 
-            {/* Stats with Premium Glass Design - Consistent alignment */}
-            <div className="grid grid-cols-3 gap-4 md:gap-6 max-w-3xl -ml-4">
-              <div className="group text-center p-4 md:p-6 bg-white/5 backdrop-blur-md rounded-xl border border-white/10 hover:bg-white/10 hover:border-accent-500/50 transition-all duration-300 hover:scale-105">
-                <div className="text-3xl md:text-5xl font-bold text-accent-500 mb-2 group-hover:scale-110 transition-transform">
+            {/* Stats with Premium Glass Design - Mobile responsive */}
+            <div className="grid grid-cols-3 gap-2 sm:gap-4 md:gap-6 max-w-3xl">
+              <div className="group text-center p-2 sm:p-4 md:p-6 bg-white/5 backdrop-blur-md rounded-lg sm:rounded-xl border border-white/10 hover:bg-white/10 hover:border-accent-500/50 transition-all duration-300 hover:scale-105">
+                <div className="text-2xl sm:text-3xl md:text-5xl font-bold text-accent-500 mb-1 sm:mb-2 group-hover:scale-110 transition-transform">
                   500+
                 </div>
-                <div className="text-xs md:text-sm text-gray-300 font-medium">Happy Clients</div>
+                <div className="text-[10px] sm:text-xs md:text-sm text-gray-300 font-medium">Happy Clients</div>
               </div>
-              <div className="group text-center p-4 md:p-6 bg-white/5 backdrop-blur-md rounded-xl border border-white/10 hover:bg-white/10 hover:border-accent-500/50 transition-all duration-300 hover:scale-105">
-                <div className="text-3xl md:text-5xl font-bold text-accent-500 mb-2 group-hover:scale-110 transition-transform">
+              <div className="group text-center p-2 sm:p-4 md:p-6 bg-white/5 backdrop-blur-md rounded-lg sm:rounded-xl border border-white/10 hover:bg-white/10 hover:border-accent-500/50 transition-all duration-300 hover:scale-105">
+                <div className="text-2xl sm:text-3xl md:text-5xl font-bold text-accent-500 mb-1 sm:mb-2 group-hover:scale-110 transition-transform">
                   1000+
                 </div>
-                <div className="text-xs md:text-sm text-gray-300 font-medium">Properties Sold</div>
+                <div className="text-[10px] sm:text-xs md:text-sm text-gray-300 font-medium">Properties Sold</div>
               </div>
-              <div className="group text-center p-4 md:p-6 bg-white/5 backdrop-blur-md rounded-xl border border-white/10 hover:bg-white/10 hover:border-accent-500/50 transition-all duration-300 hover:scale-105">
-                <div className="text-3xl md:text-5xl font-bold text-accent-500 mb-2 group-hover:scale-110 transition-transform">
+              <div className="group text-center p-2 sm:p-4 md:p-6 bg-white/5 backdrop-blur-md rounded-lg sm:rounded-xl border border-white/10 hover:bg-white/10 hover:border-accent-500/50 transition-all duration-300 hover:scale-105">
+                <div className="text-2xl sm:text-3xl md:text-5xl font-bold text-accent-500 mb-1 sm:mb-2 group-hover:scale-110 transition-transform">
                   15+
                 </div>
-                <div className="text-xs md:text-sm text-gray-300 font-medium">Years Experience</div>
+                <div className="text-[10px] sm:text-xs md:text-sm text-gray-300 font-medium">Years Experience</div>
               </div>
             </div>
           </div>
