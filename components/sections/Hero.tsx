@@ -209,8 +209,8 @@ export const Hero: React.FC = () => {
                           activeTab === 'sell'
                             ? 'Enter the address you are selling'
                             : activeTab === 'buy'
-                            ? 'Enter location to search homes'
-                            : 'Enter your location'
+                            ? 'City, State or ZIP'
+                            : 'Enter the address you are selling'
                         }
                         className="w-full h-full px-3 sm:px-6 py-2 sm:py-3 text-gray-800 text-sm sm:text-base placeholder:text-gray-400 focus:outline-none bg-transparent"
                       />
