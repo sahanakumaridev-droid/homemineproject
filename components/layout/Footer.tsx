@@ -76,9 +76,9 @@ export const Footer: React.FC = () => {
           <div>
             <h4 className="text-white font-semibold mb-4">Contact Us</h4>
             <ul className="space-y-2 text-sm">
-              <li>Email: info@homemine.com</li>
+              <li>Email: chrisjonesdre@gmail.com</li>
               <li>Phone: (310) 658-7060</li>
-              <li>Address: 123 Main St, City, State 12345</li>
+              <li>Address: 303 North Glenoaks Boulevard #200, Burbank, CA, USA</li>
             </ul>
           </div>
         </div>
