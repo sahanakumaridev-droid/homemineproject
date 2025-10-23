@@ -19,8 +19,8 @@ export default function ThankYouPage() {
           </p>
           <p className="text-neutral-600 mb-8">
             In the meantime, feel free to explore our website or give us a call at{' '}
-            <a href="tel:+13106587060" className="text-primary-600 font-semibold">
-              (310) 658-7060
+            <a href="tel:+15551234567" className="text-primary-600 font-semibold">
+              (555) 123-4567
             </a>
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">

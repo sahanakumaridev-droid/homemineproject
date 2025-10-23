@@ -75,10 +75,7 @@ export const Step1: React.FC<Step1Props> = ({ data, onNext, onBack }) => {
         placeholder="123 Main St, City, State 12345"
       />
 
-      <div className="flex justify-between">
-        <Button type="button" variant="outline" size="lg" onClick={onBack}>
-          Back
-        </Button>
+      <div className="flex justify-end">
         <Button type="submit" variant="primary" size="lg">
           Next
         </Button>

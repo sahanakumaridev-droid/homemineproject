@@ -240,13 +240,7 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
         ))}
       </div>
 
-      <div className="flex justify-between gap-4 mt-16">
-        <button
-          onClick={prevStep}
-          className="px-12 py-4 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white font-bold text-lg rounded-xl transition-all shadow-lg"
-        >
-          ← Back
-        </button>
+      <div className="flex justify-end gap-4 mt-16">
         <button
           onClick={nextStep}
           disabled={!formData.propertyType}
@@ -293,13 +287,7 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
         ))}
       </div>
 
-      <div className="flex justify-between gap-4 mt-16">
-        <button
-          onClick={prevStep}
-          className="px-12 py-4 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white shadow-lg font-bold text-lg rounded-xl transition-all"
-        >
-          ← Back
-        </button>
+      <div className="flex justify-end gap-4 mt-16">
         <button
           onClick={nextStep}
           disabled={!formData.priceRange}
@@ -345,13 +333,7 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
         ))}
       </div>
 
-      <div className="flex justify-between gap-4 mt-16">
-        <button
-          onClick={prevStep}
-          className="px-12 py-4 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white shadow-lg font-bold text-lg rounded-xl transition-all"
-        >
-          ← Back
-        </button>
+      <div className="flex justify-end gap-4 mt-16">
         <button
           onClick={nextStep}
           disabled={!formData.timeline}
@@ -393,13 +375,7 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
         ))}
       </div>
 
-      <div className="flex justify-between gap-4 mt-16">
-        <button
-          onClick={prevStep}
-          className="px-12 py-4 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white shadow-lg font-bold text-lg rounded-xl transition-all"
-        >
-          ← Back
-        </button>
+      <div className="flex justify-end gap-4 mt-16">
         <button
           onClick={nextStep}
           disabled={!formData.searchStage}
@@ -437,13 +413,7 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
         ))}
       </div>
 
-      <div className="flex justify-between gap-4 mt-16">
-        <button
-          onClick={prevStep}
-          className="px-12 py-4 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white shadow-lg font-bold text-lg rounded-xl transition-all"
-        >
-          ← Back
-        </button>
+      <div className="flex justify-end gap-4 mt-16">
         <button
           onClick={nextStep}
           disabled={!formData.preapproved}
@@ -488,13 +458,7 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
         ))}
       </div>
 
-      <div className="flex justify-between gap-4 mt-16">
-        <button
-          onClick={prevStep}
-          className="px-12 py-4 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white shadow-lg font-bold text-lg rounded-xl transition-all"
-        >
-          ← Back
-        </button>
+      <div className="flex justify-end gap-4 mt-16">
         <button
           onClick={nextStep}
           disabled={!formData.mortgageProfessional}
@@ -639,12 +603,7 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
         </div>
 
         <div className="flex gap-4 mt-8">
-          <button
-            onClick={prevStep}
-            className="flex-1 px-8 py-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl transition-all text-lg"
-          >
-            ← Back
-          </button>
+
           <button
             onClick={handleSubmit}
             disabled={

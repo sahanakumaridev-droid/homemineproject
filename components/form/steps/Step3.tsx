@@ -146,10 +146,7 @@ export const Step3: React.FC<Step3Props> = ({ data, onNext, onBack }) => {
         )}
       </div>
 
-      <div className="flex justify-between">
-        <Button type="button" variant="outline" size="lg" onClick={onBack}>
-          Back
-        </Button>
+      <div className="flex justify-end">
         <Button type="submit" variant="primary" size="lg">
           Next
         </Button>

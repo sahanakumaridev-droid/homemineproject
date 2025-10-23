@@ -24,7 +24,7 @@ export const Header: React.FC = () => {
     { href: '/get-started', label: 'Get Started', icon: '🚀' },
   ];
 
-  const phoneNumber = '(310) 658-7060';
+  const phoneNumber = '(555) 123-4567';
   const phoneNumberClean = phoneNumber.replace(/\D/g, '');
 
   return (
@@ -33,12 +33,12 @@ export const Header: React.FC = () => {
       <TestingBanner />
       
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        className={`fixed left-0 right-0 z-40 transition-all duration-300 ${
           isScrolled 
             ? 'bg-white shadow-lg backdrop-blur-md' 
             : 'bg-white/95 backdrop-blur-sm shadow-md'
         }`}
-        style={{ top: '32px' }}
+        style={{ top: '40px' }}
       >
         {/* Top Bar - Contact Info */}
         <div className="bg-gradient-to-r from-primary-600 to-primary-700 text-white">

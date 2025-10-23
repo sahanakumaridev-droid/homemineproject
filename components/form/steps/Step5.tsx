@@ -91,10 +91,7 @@ export const Step5: React.FC<Step5Props> = ({ data, onNext, onBack }) => {
         />
       </div>
 
-      <div className="flex justify-between">
-        <Button type="button" variant="outline" size="lg" onClick={onBack}>
-          Back
-        </Button>
+      <div className="flex justify-end">
         <Button type="submit" variant="primary" size="lg">
           Next
         </Button>

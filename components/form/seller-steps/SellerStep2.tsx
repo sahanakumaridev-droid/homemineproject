@@ -74,10 +74,7 @@ export const SellerStep2: React.FC<SellerStep2Props> = ({ data, onNext, onBack }
         placeholder="5551234567"
       />
 
-      <div className="flex justify-between gap-4">
-        <Button type="button" variant="outline" size="lg" onClick={onBack}>
-          Back
-        </Button>
+      <div className="flex justify-end gap-4">
         <Button type="submit" variant="primary" size="lg" className="min-w-[200px]">
           Continue
         </Button>

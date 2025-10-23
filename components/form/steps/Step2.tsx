@@ -1,10 +1,10 @@
 'use client';
 
-import React from 'react';
-import { useForm } from 'react-hook-form';
+import React, { useState } from 'react';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { step2Schema } from '@/lib/validations/formSchemas';
-import { Input } from '@/components/ui/Input';
+import { AddressAutocomplete } from '@/components/ui/AddressAutocomplete';
 import { Button } from '@/components/ui/Button';
 import { z } from 'zod';
 
@@ -19,6 +19,7 @@ interface Step2Props {
 export const Step2: React.FC<Step2Props> = ({ data, onNext, onBack }) => {
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors },
   } = useForm<Step2Data>({
@@ -26,7 +27,8 @@ export const Step2: React.FC<Step2Props> = ({ data, onNext, onBack }) => {
     defaultValues: data,
   });
 
-  const [selectedType, setSelectedType] = React.useState(data.propertyType || '');
+  const [selectedType, setSelectedType] = useState(data.propertyType || '');
+  const [locationDetails, setLocationDetails] = useState<any>(null);
 
   const propertyTypes = [
     {
@@ -127,17 +129,35 @@ export const Step2: React.FC<Step2Props> = ({ data, onNext, onBack }) => {
         )}
       </div>
 
-      <Input
-        label="Property Location"
-        {...register('propertyLocation')}
-        error={errors.propertyLocation?.message}
-        placeholder="City, State or ZIP Code"
-      />
+      <div>
+        <label className="block text-sm font-semibold text-neutral-700 mb-2">
+          Property Location
+        </label>
+        <Controller
+          name="propertyLocation"
+          control={control}
+          render={({ field }) => (
+            <AddressAutocomplete
+              value={field.value || ''}
+              onChange={(value, details) => {
+                field.onChange(value);
+                if (details) {
+                  setLocationDetails(details);
+                }
+              }}
+              placeholder="City, State or ZIP Code (e.g., 999)"
+              error={errors.propertyLocation?.message}
+            />
+          )}
+        />
+        {locationDetails && (
+          <p className="mt-2 text-sm text-green-600">
+            ✓ Searching in {locationDetails.city}, {locationDetails.state}
+          </p>
+        )}
+      </div>
 
-      <div className="flex justify-between">
-        <Button type="button" variant="outline" size="lg" onClick={onBack}>
-          Back
-        </Button>
+      <div className="flex justify-end">
         <Button type="submit" variant="primary" size="lg">
           Next
         </Button>

@@ -179,10 +179,7 @@ export const Step8: React.FC<Step8Props> = ({ data, onSubmit, onBack, isSubmitti
         )}
       </div>
 
-      <div className="flex justify-between">
-        <Button type="button" variant="outline" size="lg" onClick={onBack}>
-          Back
-        </Button>
+      <div className="flex justify-end">
         <Button type="submit" variant="primary" size="lg" disabled={isSubmitting}>
           {isSubmitting ? 'Submitting...' : 'Submit'}
         </Button>

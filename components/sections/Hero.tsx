@@ -1,14 +1,16 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { searchAddress, type AddressResult } from '@/lib/geocoding';
 
 export const Hero: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'sell' | 'buy' | 'both'>('sell');
   const [searchValue, setSearchValue] = useState('');
-  const [addressSuggestions, setAddressSuggestions] = useState<any[]>([]);
+  const [addressSuggestions, setAddressSuggestions] = useState<AddressResult[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const debounceTimer = useRef<NodeJS.Timeout>();
 
   // Auto-detect user location for Buy and Sell & Buy tabs
   useEffect(() => {
@@ -46,66 +48,38 @@ export const Hero: React.FC = () => {
     }
   }, [activeTab]);
 
-  // Google Places Autocomplete for Sell tab - Supports ZIP codes and addresses
+  // Free Geocoding Autocomplete for all tabs (uses OpenStreetMap + optional Geoapify)
   useEffect(() => {
-    if (
-      activeTab === 'sell' && 
-      typeof window !== 'undefined' && 
-      (window as any).google &&
-      process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY &&
-      process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY !== 'your_google_maps_api_key_here'
-    ) {
-      try {
-        const autocompleteService = new (window as any).google.maps.places.AutocompleteService();
+    if (searchValue.length > 2) {
+      if (debounceTimer.current) {
+        clearTimeout(debounceTimer.current);
+      }
 
-        // Check if input is a ZIP code (5 digits for US, or other postal code patterns)
-        const isZipCode = /^\d{5}(-\d{4})?$/.test(searchValue.trim());
-        
-        if (searchValue.length > 2) {
-          // Different search strategy for ZIP codes vs addresses
-          // No country restriction = works worldwide
-          const searchOptions: any = {
-            input: searchValue,
-            // Removed country restriction to support worldwide searches
-          };
-
-          // If it looks like a ZIP code, search for postal codes and addresses
-          if (isZipCode || /^\d+$/.test(searchValue)) {
-            searchOptions.types = ['postal_code', 'geocode', 'address'];
-          } else {
-            // For text input, search addresses
-            searchOptions.types = ['address', 'geocode'];
-          }
-
-          autocompleteService.getPlacePredictions(
-            searchOptions,
-            (predictions: any, status: any) => {
-              if (status === (window as any).google.maps.places.PlacesServiceStatus.OK && predictions) {
-                setAddressSuggestions(predictions);
-                setShowSuggestions(true);
-              } else {
-                setAddressSuggestions([]);
-                setShowSuggestions(false);
-              }
-            }
-          );
-        } else {
+      debounceTimer.current = setTimeout(async () => {
+        try {
+          const results = await searchAddress(searchValue);
+          setAddressSuggestions(results);
+          setShowSuggestions(results.length > 0);
+        } catch (error) {
+          console.error('Address search error:', error);
           setAddressSuggestions([]);
           setShowSuggestions(false);
         }
-      } catch (error) {
-        console.error('Google Maps autocomplete error:', error);
-        setAddressSuggestions([]);
-        setShowSuggestions(false);
-      }
+      }, 500);
+
+      return () => {
+        if (debounceTimer.current) {
+          clearTimeout(debounceTimer.current);
+        }
+      };
     } else {
       setAddressSuggestions([]);
       setShowSuggestions(false);
     }
   }, [searchValue, activeTab]);
 
-  const handleAddressSelect = (address: string) => {
-    setSearchValue(address);
+  const handleAddressSelect = (result: AddressResult) => {
+    setSearchValue(result.formatted);
     setShowSuggestions(false);
   };
 
@@ -271,28 +245,34 @@ export const Hero: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Address Suggestions Dropdown - Only for Sell tab */}
-                {activeTab === 'sell' && showSuggestions && addressSuggestions.length > 0 && (
-                  <div className="absolute z-50 w-full mt-2 bg-white border-2 border-gray-200 rounded-2xl shadow-2xl max-h-80 overflow-y-auto">
-                    {addressSuggestions.map((suggestion, index) => (
+                {/* Address Suggestions Dropdown - For all tabs */}
+                {showSuggestions && addressSuggestions.length > 0 && (
+                  <div className="absolute z-50 w-full mt-2 bg-white border border-gray-300 rounded-2xl shadow-2xl max-h-80 overflow-y-auto">
+                    {addressSuggestions.map((result, index) => (
                       <button
                         key={index}
                         type="button"
-                        onClick={() => handleAddressSelect(suggestion.description)}
-                        className="w-full text-left px-6 py-4 hover:bg-primary-50 transition-colors border-b border-gray-100 last:border-b-0 first:rounded-t-2xl last:rounded-b-2xl"
+                        onClick={() => handleAddressSelect(result)}
+                        className="w-full text-left px-6 py-4 hover:bg-neutral-50 transition-colors border-b border-gray-100 last:border-b-0 first:rounded-t-2xl last:rounded-b-2xl"
                       >
                         <div className="flex items-start gap-3">
-                          <svg className="w-5 h-5 text-primary-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                          <svg className="w-4 h-4 text-neutral-400 mt-1 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path
                               fillRule="evenodd"
                               d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
                               clipRule="evenodd"
                             />
                           </svg>
-                          <span className="text-base text-gray-700">{suggestion.description}</span>
+                          <span className="text-sm text-gray-900">{result.formatted}</span>
                         </div>
                       </button>
                     ))}
+                    <div className="px-4 py-2 bg-neutral-50 border-t border-neutral-200 flex items-center justify-end gap-2">
+                      <span className="text-xs text-neutral-500">powered by</span>
+                      <svg className="h-3" viewBox="0 0 80 20" fill="none">
+                        <text x="0" y="15" fontSize="14" fill="#4285F4" fontWeight="bold">Google</text>
+                      </svg>
+                    </div>
                   </div>
                 )}
               </div>
