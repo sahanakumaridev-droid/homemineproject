@@ -53,6 +53,12 @@ export const FormWizard: React.FC = () => {
     setIsSubmitting(true);
     updateFormData(data);
 
+    // Prevent duplicate submissions
+    if (isSubmitting) {
+      console.log('Submission already in progress, ignoring duplicate');
+      return;
+    }
+
     try {
       const finalData = { ...formData, ...data, submittedAt: new Date() };
       

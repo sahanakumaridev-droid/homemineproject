@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Logo } from '@/components/ui/Logo';
+import { TestingBanner } from '@/components/ui/TestingBanner';
 
 export const Header: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -27,15 +28,20 @@ export const Header: React.FC = () => {
   const phoneNumberClean = phoneNumber.replace(/\D/g, '');
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled 
-          ? 'bg-white shadow-lg backdrop-blur-md' 
-          : 'bg-white/95 backdrop-blur-sm shadow-md'
-      }`}
-    >
-      {/* Top Bar - Contact Info */}
-      <div className="bg-gradient-to-r from-primary-600 to-primary-700 text-white">
+    <>
+      {/* Testing Banner */}
+      <TestingBanner />
+      
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          isScrolled 
+            ? 'bg-white shadow-lg backdrop-blur-md' 
+            : 'bg-white/95 backdrop-blur-sm shadow-md'
+        }`}
+        style={{ top: '32px' }}
+      >
+        {/* Top Bar - Contact Info */}
+        <div className="bg-gradient-to-r from-primary-600 to-primary-700 text-white">
         <div className="container-custom">
           <div className="flex items-center justify-between py-2 text-sm">
             <div className="flex items-center gap-4">
@@ -168,5 +174,6 @@ export const Header: React.FC = () => {
         )}
       </nav>
     </header>
+    </>
   );
 };

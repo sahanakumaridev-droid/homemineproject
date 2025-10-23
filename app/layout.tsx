@@ -23,6 +23,11 @@ export const metadata: Metadata = {
     'investment',
     'homemine',
   ],
+  viewport: {
+    width: 'device-width',
+    initialScale: 1,
+    maximumScale: 5,
+  },
   openGraph: {
     title: 'HomeMine Real Estate',
     description: 'Your trusted partner in real estate',

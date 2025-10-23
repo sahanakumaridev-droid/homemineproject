@@ -49,6 +49,12 @@ export const SellerFormWizard: React.FC = () => {
   };
 
   const handleSubmit = async () => {
+    // Prevent duplicate submissions
+    if (isSubmitting) {
+      console.log('Submission already in progress, ignoring duplicate');
+      return;
+    }
+    
     setIsSubmitting(true);
     try {
       // Use PHP endpoint in production, Node.js API in development

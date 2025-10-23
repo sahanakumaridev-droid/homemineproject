@@ -102,6 +102,12 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
+    // Prevent duplicate submissions
+    if (isSubmitting) {
+      console.log('Submission already in progress, ignoring duplicate');
+      return;
+    }
+
     try {
       // Re-read address from URL in case it was lost
       let addressFromUrl = '';

@@ -17,7 +17,7 @@ export const Logo: React.FC<LogoProps> = ({ className = '', size = 'md' }) => {
   return (
     <Link href="/" className={`flex items-center ${className}`}>
       <Image
-        src="http://cjrealestae.zedev.website/wp-content/uploads/2023/09/Homeminelogo.png"
+        src="/images/Homeminelogo.png"
         alt="HomeMine Real Estate"
         width={200}
         height={40}

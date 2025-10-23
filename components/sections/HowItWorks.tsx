@@ -34,7 +34,7 @@ export const HowItWorks: React.FC = () => {
       title: 'Get Started in Minutes',
       description:
         'Tell us a little about your home or what you\'re looking for. Our HomeMine Real Estate Concierge Team will reach out almost immediately to answer your questions, offer guidance, and understand exactly what matters most to you. Prefer to talk now? We\'re ready 7 days a week.',
-      image: 'http://cjrealestae.zedev.website/wp-content/uploads/2025/10/zlaow.jpg',
+      image: '/images/step1.jpg',
       delay: '0ms',
     },
     {
@@ -42,7 +42,7 @@ export const HowItWorks: React.FC = () => {
       title: 'Get Matched with Top Agents',
       description:
         'We\'ll connect you with experienced local agents from top brokerages who know your market inside and out. Review their profiles, ratings, and past performance to find the perfect match for your needs.',
-      image: 'http://cjrealestae.zedev.website/wp-content/uploads/2025/10/zlaow2.jpg',
+      image: '/images/step2.jpg',
       delay: '150ms',
     },
     {
@@ -50,7 +50,7 @@ export const HowItWorks: React.FC = () => {
       title: 'Close the Deal with Confidence',
       description:
         'Your professional will guide you through every step of the process, from viewing properties to negotiating the best deal. With expert support and transparent communication, you\'ll close with confidence and peace of mind.',
-      image: 'http://cjrealestae.zedev.website/wp-content/uploads/2025/10/zsaq5.jpg',
+      image: '/images/step3.jpg',
       delay: '300ms',
     },
   ];

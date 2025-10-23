@@ -14,7 +14,7 @@ export function ConditionalLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       {!isFormPage && <Header />}
-      <main className={isFormPage ? '' : 'pt-[140px]'}>{children}</main>
+      <main className={isFormPage ? '' : 'pt-[172px]'}>{children}</main>
       {!isFormPage && <Footer />}
       {!isFormPage && <ChatWidget />}
     </>
