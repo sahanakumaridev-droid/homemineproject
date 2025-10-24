@@ -3,14 +3,30 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { searchAddress, type AddressResult } from '@/lib/geocoding';
+import { searchAddress, detectUserLocation, type AddressResult } from '@/lib/geocoding';
 
 export const Hero: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'sell' | 'buy' | 'both'>('sell');
   const [searchValue, setSearchValue] = useState('');
   const [addressSuggestions, setAddressSuggestions] = useState<AddressResult[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [userLocation, setUserLocation] = useState<{ lat?: number; lon?: number; country?: string } | null>(null);
   const debounceTimer = useRef<NodeJS.Timeout>();
+
+  // Detect user location on mount
+  useEffect(() => {
+    const detectLocation = async () => {
+      const location = await detectUserLocation();
+      if (location) {
+        setUserLocation({
+          lat: location.lat,
+          lon: location.lon,
+          country: location.country,
+        });
+      }
+    };
+    detectLocation();
+  }, []);
 
   // Auto-detect user location for Buy and Sell & Buy tabs
   useEffect(() => {
@@ -39,16 +55,18 @@ export const Hero: React.FC = () => {
       }
     };
 
-    // Auto-populate location for Buy and Sell & Buy tabs
+    // Clear search value and close suggestions when switching tabs
+    setSearchValue('');
+    setShowSuggestions(false);
+    setAddressSuggestions([]);
+
+    // Auto-populate location for Buy and Sell & Buy tabs only
     if (activeTab === 'buy' || activeTab === 'both') {
       getLocationByIP();
-    } else {
-      // Clear the search value when switching to Sell tab
-      setSearchValue('');
     }
   }, [activeTab]);
 
-  // Free Geocoding Autocomplete for all tabs (uses OpenStreetMap + optional Geoapify)
+  // Free Geocoding Autocomplete for all tabs with location bias
   useEffect(() => {
     if (searchValue.length > 2) {
       if (debounceTimer.current) {
@@ -57,7 +75,8 @@ export const Hero: React.FC = () => {
 
       debounceTimer.current = setTimeout(async () => {
         try {
-          const results = await searchAddress(searchValue);
+          // Pass user location for biased results
+          const results = await searchAddress(searchValue, userLocation || undefined);
           setAddressSuggestions(results);
           setShowSuggestions(results.length > 0);
         } catch (error) {
@@ -76,7 +95,7 @@ export const Hero: React.FC = () => {
       setAddressSuggestions([]);
       setShowSuggestions(false);
     }
-  }, [searchValue, activeTab]);
+  }, [searchValue, activeTab, userLocation]);
 
   const handleAddressSelect = (result: AddressResult) => {
     setSearchValue(result.formatted);
@@ -148,12 +167,26 @@ export const Hero: React.FC = () => {
       <div className="relative h-full flex items-center z-10">
         <div className="container-custom">
           <div className="max-w-6xl">
-            {/* Main Heading - Mobile responsive */}
+            {/* Main Heading - Responsive */}
             <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-display font-bold mb-4 md:mb-6 leading-tight text-white drop-shadow-2xl text-left">
-              <span className="block sm:inline">Find Your Perfect Home with</span>{' '}
-              <span className="inline-flex items-baseline gap-1 sm:gap-2 bg-white/10 backdrop-blur-sm px-2 sm:px-3 py-1 rounded-lg mt-2 sm:mt-0">
-                <span className="text-primary-400">Home</span>
-                <span className="text-accent-500">Mine</span>
+              {/* Desktop: Single line */}
+              <span className="hidden md:inline whitespace-nowrap">
+                Find Your Perfect Home with{' '}
+                <span className="inline-flex items-baseline gap-0 bg-white/10 backdrop-blur-sm px-2 sm:px-3 py-1 rounded-lg">
+                  <span className="text-primary-400">Home</span>
+                  <span className="text-accent-500">Mine</span>
+                </span>
+              </span>
+              
+              {/* Mobile: Wrapped for readability */}
+              <span className="md:hidden">
+                <span className="block">Find Your Perfect</span>
+                <span className="block">Home with{' '}
+                  <span className="inline-flex items-baseline gap-0 bg-white/10 backdrop-blur-sm px-2 py-1 rounded-lg">
+                    <span className="text-primary-400">Home</span>
+                    <span className="text-accent-500">Mine</span>
+                  </span>
+                </span>
               </span>
             </h1>
 

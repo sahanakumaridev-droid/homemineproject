@@ -15,11 +15,15 @@ export interface AddressResult {
 }
 
 /**
- * Search for addresses using free geocoding APIs
+ * Search for addresses using free geocoding APIs with location bias
  * @param query - Address or ZIP code to search
+ * @param userLocation - Optional user location for biasing results {lat, lon, country}
  * @returns Array of matching addresses
  */
-export async function searchAddress(query: string): Promise<AddressResult[]> {
+export async function searchAddress(
+  query: string,
+  userLocation?: { lat?: number; lon?: number; country?: string }
+): Promise<AddressResult[]> {
   if (!query || query.length < 3) {
     return [];
   }
@@ -29,7 +33,7 @@ export async function searchAddress(query: string): Promise<AddressResult[]> {
   
   if (geoapifyKey && geoapifyKey !== 'your_geoapify_api_key_here') {
     try {
-      const results = await searchWithGeoapify(query, geoapifyKey);
+      const results = await searchWithGeoapify(query, geoapifyKey, userLocation);
       if (results.length > 0) return results;
     } catch (error) {
       // Silently fall through to Nominatim
@@ -39,7 +43,7 @@ export async function searchAddress(query: string): Promise<AddressResult[]> {
 
   // Use OpenStreetMap Nominatim (free, no API key needed)
   try {
-    return await searchWithNominatim(query);
+    return await searchWithNominatim(query, userLocation);
   } catch (error) {
     console.error('Geocoding error:', error);
     return [];
@@ -48,16 +52,27 @@ export async function searchAddress(query: string): Promise<AddressResult[]> {
 
 /**
  * Geoapify Geocoding API
- * Supports worldwide address search
+ * Supports worldwide address search with location bias
  */
 async function searchWithGeoapify(
   query: string,
-  apiKey: string
+  apiKey: string,
+  userLocation?: { lat?: number; lon?: number; country?: string }
 ): Promise<AddressResult[]> {
-  // Worldwide search - no country restrictions
-  const url = `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(
+  // Build URL with location bias if available
+  let url = `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(
     query
   )}&apiKey=${apiKey}&limit=8&type=street,postcode,city`;
+
+  // Add location bias for better results
+  if (userLocation?.lat && userLocation?.lon) {
+    url += `&bias=proximity:${userLocation.lon},${userLocation.lat}`;
+  }
+  
+  // Filter by country if known
+  if (userLocation?.country) {
+    url += `&filter=countrycode:${userLocation.country.toLowerCase()}`;
+  }
 
   const response = await fetch(url);
   if (!response.ok) throw new Error('Geoapify request failed');
@@ -97,13 +112,30 @@ async function searchWithGeoapify(
 /**
  * OpenStreetMap Nominatim API (Free, no API key required)
  * Rate limit: 1 request per second
- * Supports worldwide address search
+ * Supports worldwide address search with location bias
  */
-async function searchWithNominatim(query: string): Promise<AddressResult[]> {
-  // Worldwide search - no country restrictions
-  const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
+async function searchWithNominatim(
+  query: string,
+  userLocation?: { lat?: number; lon?: number; country?: string }
+): Promise<AddressResult[]> {
+  // Build URL with location bias
+  let url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
     query
   )}&format=json&addressdetails=1&limit=8`;
+
+  // Add viewbox for location bias (prioritize nearby results)
+  if (userLocation?.lat && userLocation?.lon) {
+    const lat = userLocation.lat;
+    const lon = userLocation.lon;
+    // Create a bounding box around user location (roughly 100km radius)
+    const delta = 1; // approximately 111km per degree
+    url += `&viewbox=${lon - delta},${lat + delta},${lon + delta},${lat - delta}&bounded=0`;
+  }
+
+  // Filter by country if known
+  if (userLocation?.country) {
+    url += `&countrycodes=${userLocation.country.toLowerCase()}`;
+  }
 
   const response = await fetch(url, {
     headers: {
@@ -155,4 +187,46 @@ export async function getLocationFromZip(zipCode: string): Promise<AddressResult
 
   const results = await searchAddress(zipCode);
   return results[0] || null;
+}
+
+/**
+ * Detect user's location from IP
+ */
+export async function detectUserLocation(): Promise<{
+  lat?: number;
+  lon?: number;
+  country?: string;
+  city?: string;
+  region?: string;
+} | null> {
+  try {
+    // Try ip-api.com first
+    const response = await fetch('http://ip-api.com/json/?fields=lat,lon,countryCode,city,regionName,status');
+    const data = await response.json();
+    
+    if (data.status === 'success') {
+      return {
+        lat: data.lat,
+        lon: data.lon,
+        country: data.countryCode,
+        city: data.city,
+        region: data.regionName,
+      };
+    }
+    
+    // Fallback to ipapi.co
+    const response2 = await fetch('https://ipapi.co/json/');
+    const data2 = await response2.json();
+    
+    return {
+      lat: data2.latitude,
+      lon: data2.longitude,
+      country: data2.country_code,
+      city: data2.city,
+      region: data2.region,
+    };
+  } catch (error) {
+    console.error('Could not detect location:', error);
+    return null;
+  }
 }

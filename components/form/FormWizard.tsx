@@ -62,9 +62,10 @@ export const FormWizard: React.FC = () => {
     try {
       const finalData = { ...formData, ...data, submittedAt: new Date() };
       
-      // Use PHP endpoint in production, Node.js API in development
-      const isProduction = !window.location.hostname.includes('localhost');
-      const endpoint = isProduction ? '/sendmail.php' : '/api/submit-lead';
+      // Use Next.js API for local testing, PHP for production (GoDaddy)
+      const isLocalhost = typeof window !== 'undefined' && 
+        (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+      const endpoint = isLocalhost ? '/api/submit-lead' : '/sendmail.php';
       
       const response = await fetch(endpoint, {
         method: 'POST',

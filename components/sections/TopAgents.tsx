@@ -42,7 +42,7 @@ export const TopAgents: React.FC = () => {
       number: '02',
       title: 'Save More When You Sell Home',
       description:
-        'These professionals have agreed to offer Clever customers our special rate: just a 1.5% listing fee ($3,000 minimum). You get top-producers for half their typical fee. Clever sellers save $7,000 on average!',
+        'These professionals have agreed to offer HomeMine customers our special rate: just a 1.5% listing fee ($3,000 minimum). You get top-producers for half their typical fee. HomeMine sellers save $7,000 on average!',
       icon: '💰',
       color: 'from-green-500 to-green-600',
       delay: '150ms',

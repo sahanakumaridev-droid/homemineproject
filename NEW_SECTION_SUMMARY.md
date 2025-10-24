@@ -86,7 +86,7 @@ A stunning new section has been added to the homepage, positioned right below th
 "Homemine Real Estate connects you with top-rated agents across the country from leading brands. Every agent is carefully vetted and must maintain strong reviews to remain part of our network."
 
 ### Card 2: Save More When You Sell Home
-"These agents have agreed to offer Clever customers our special rate: just a 1.5% listing fee ($3,000 minimum). You get top-producers for half their typical fee. Clever sellers save $7,000 on average!"
+"These agents have agreed to offer HomeMine customers our special rate: just a 1.5% listing fee ($3,000 minimum). You get top-producers for half their typical fee. HomeMine sellers save $7,000 on average!"
 
 ### Card 3: Free. Fast. No Obligation.
 "Get matched with local agents in just minutes. Compare options, choose your best fit, or walk away anytime. CJ Real Estate's service is completely free — our agents only pay us once your home is sold."
