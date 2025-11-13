@@ -46,8 +46,8 @@ export default function PrivacyPage() {
             </h2>
             <p className="text-neutral-700">
               If you have any questions about this Privacy Policy, please contact us at{' '}
-              <a href="mailto:privacy@cjrealestate.com" className="text-primary-600 hover:underline">
-                privacy@cjrealestate.com
+              <a href="mailto:chris@homemine.com" className="text-primary-600 hover:underline">
+                chris@homemine.com
               </a>
             </p>
           </div>

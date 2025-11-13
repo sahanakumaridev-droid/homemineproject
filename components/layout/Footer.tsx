@@ -68,7 +68,6 @@ export const Footer: React.FC = () => {
             <ul className="space-y-2 text-sm">
               <li>Buy Property</li>
               <li>Sell Property</li>
-              <li>Investment Consulting</li>
             </ul>
           </div>
 

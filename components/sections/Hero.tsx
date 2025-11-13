@@ -311,25 +311,25 @@ export const Hero: React.FC = () => {
               </div>
             </div>
 
-            {/* Stats with Premium Glass Design - Mobile responsive */}
-            <div className="grid grid-cols-3 gap-2 sm:gap-4 md:gap-6 max-w-3xl">
-              <div className="group text-center p-2 sm:p-4 md:p-6 bg-white/5 backdrop-blur-md rounded-lg sm:rounded-xl border border-white/10 hover:bg-white/10 hover:border-accent-500/50 transition-all duration-300 hover:scale-105">
-                <div className="text-2xl sm:text-3xl md:text-5xl font-bold text-accent-500 mb-1 sm:mb-2 group-hover:scale-110 transition-transform">
+            {/* Stats with Premium Glass Design - Horizontal Compact */}
+            <div className="flex flex-wrap justify-center gap-3 sm:gap-6 md:gap-8 max-w-4xl">
+              <div className="group flex items-center gap-3 px-4 sm:px-6 py-3 sm:py-4 bg-white/5 backdrop-blur-md rounded-lg border border-white/10 hover:bg-white/10 hover:border-accent-500/50 transition-all duration-300 hover:scale-105">
+                <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-accent-500 group-hover:scale-110 transition-transform">
                   500+
                 </div>
-                <div className="text-[10px] sm:text-xs md:text-sm text-gray-300 font-medium">Happy Clients</div>
+                <div className="text-xs sm:text-sm text-gray-300 font-medium">Happy Clients</div>
               </div>
-              <div className="group text-center p-2 sm:p-4 md:p-6 bg-white/5 backdrop-blur-md rounded-lg sm:rounded-xl border border-white/10 hover:bg-white/10 hover:border-accent-500/50 transition-all duration-300 hover:scale-105">
-                <div className="text-2xl sm:text-3xl md:text-5xl font-bold text-accent-500 mb-1 sm:mb-2 group-hover:scale-110 transition-transform">
+              <div className="group flex items-center gap-3 px-4 sm:px-6 py-3 sm:py-4 bg-white/5 backdrop-blur-md rounded-lg border border-white/10 hover:bg-white/10 hover:border-accent-500/50 transition-all duration-300 hover:scale-105">
+                <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-accent-500 group-hover:scale-110 transition-transform">
                   1000+
                 </div>
-                <div className="text-[10px] sm:text-xs md:text-sm text-gray-300 font-medium">Properties Sold</div>
+                <div className="text-xs sm:text-sm text-gray-300 font-medium">Properties Sold</div>
               </div>
-              <div className="group text-center p-2 sm:p-4 md:p-6 bg-white/5 backdrop-blur-md rounded-lg sm:rounded-xl border border-white/10 hover:bg-white/10 hover:border-accent-500/50 transition-all duration-300 hover:scale-105">
-                <div className="text-2xl sm:text-3xl md:text-5xl font-bold text-accent-500 mb-1 sm:mb-2 group-hover:scale-110 transition-transform">
+              <div className="group flex items-center gap-3 px-4 sm:px-6 py-3 sm:py-4 bg-white/5 backdrop-blur-md rounded-lg border border-white/10 hover:bg-white/10 hover:border-accent-500/50 transition-all duration-300 hover:scale-105">
+                <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-accent-500 group-hover:scale-110 transition-transform">
                   15+
                 </div>
-                <div className="text-[10px] sm:text-xs md:text-sm text-gray-300 font-medium">Years Experience</div>
+                <div className="text-xs sm:text-sm text-gray-300 font-medium">Years Experience</div>
               </div>
             </div>
           </div>

@@ -106,11 +106,11 @@ export async function POST(request: NextRequest) {
     
     console.log('Lead submitted:', validatedData);
     
-    // Send email notification to sana@zeorbit.com
+    // Send email notification to chris@homemine.com
     try {
       const emailHTML = createEmailHTML(validatedData);
       const subject = `New HomeMine Lead Submission`;
-      const recipientEmail = process.env.EMAIL_TO || 'sana@zeorbit.com';
+      const recipientEmail = process.env.EMAIL_TO || 'chris@homemine.com';
       
       await sendEmail(recipientEmail, subject, emailHTML);
       console.log(`Email sent successfully to ${recipientEmail}`);

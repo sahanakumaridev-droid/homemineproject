@@ -1,4 +1,4 @@
-# CJ Real Estate - Lead Generation Platform
+# HomeMine Real Estate - Lead Generation Platform
 
 A modern, conversion-optimized real estate website built with Next.js 14, React 18, TypeScript, and Tailwind CSS.
 
@@ -48,7 +48,7 @@ npm run dev
 ## Project Structure
 
 ```
-cj-real-estate/
+homemine-real-estate/
 ├── app/                      # Next.js App Router pages
 │   ├── api/                  # API routes
 │   ├── lead-form/            # Multi-step form page
@@ -137,4 +137,4 @@ npm start
 
 ## License
 
-Copyright © 2024 CJ Real Estate. All rights reserved.
+Copyright © 2024 HomeMine Real Estate. All rights reserved.

@@ -16,7 +16,7 @@ export default function TermsPage() {
               Acceptance of Terms
             </h2>
             <p className="text-neutral-700 mb-4">
-              By accessing and using CJ Real Estate's services, you accept and agree to be bound 
+              By accessing and using HomeMine's services, you accept and agree to be bound 
               by the terms and provision of this agreement.
             </p>
 
@@ -33,14 +33,14 @@ export default function TermsPage() {
             </h2>
             <p className="text-neutral-700 mb-4">
               All content on this website, including text, graphics, logos, and images, is the 
-              property of CJ Real Estate and protected by copyright laws.
+              property of HomeMine and protected by copyright laws.
             </p>
 
             <h2 className="text-2xl font-bold text-neutral-900 mt-8 mb-4">
               Limitation of Liability
             </h2>
             <p className="text-neutral-700 mb-4">
-              CJ Real Estate shall not be liable for any indirect, incidental, special, consequential, 
+              HomeMine shall not be liable for any indirect, incidental, special, consequential, 
               or punitive damages resulting from your use of our services.
             </p>
 
@@ -49,8 +49,8 @@ export default function TermsPage() {
             </h2>
             <p className="text-neutral-700">
               For questions about these Terms of Service, please contact us at{' '}
-              <a href="mailto:legal@cjrealestate.com" className="text-primary-600 hover:underline">
-                legal@cjrealestate.com
+              <a href="mailto:chris@homemine.com" className="text-primary-600 hover:underline">
+                chris@homemine.com
               </a>
             </p>
           </div>

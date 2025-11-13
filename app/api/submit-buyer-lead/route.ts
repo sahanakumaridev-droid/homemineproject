@@ -145,7 +145,7 @@ export async function POST(request: NextRequest) {
     try {
       const emailHTML = createEmailHTML(body);
       const subject = `New HomeMine Lead: ${body.fullName} - ${body.buyOrSell === 'buy' ? 'Buyer' : 'Seller'}`;
-      const recipientEmail = process.env.EMAIL_TO || 'sana@zeorbit.com';
+      const recipientEmail = process.env.EMAIL_TO || 'chris@homemine.com';
 
       await sendEmail(recipientEmail, subject, emailHTML);
       console.log(`Email sent successfully to ${recipientEmail}`);

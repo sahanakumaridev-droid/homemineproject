@@ -148,20 +148,26 @@ export const TopAgents: React.FC = () => {
         >
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             <div className="text-center">
-              <div className="text-4xl font-bold text-primary-600 mb-2">
-                <span className="counter" data-target="10000">10,000+</span>
+              <div className="text-4xl font-bold text-primary-600 mb-2 flex items-center justify-center">
+                <svg className="w-12 h-12" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
               </div>
               <div className="text-sm text-neutral-600 font-medium">Verified Professionals</div>
             </div>
             <div className="text-center">
-              <div className="text-4xl font-bold text-green-600 mb-2">
-                <span className="counter" data-target="7000">$7,000</span>
+              <div className="text-4xl font-bold text-green-600 mb-2 flex items-center justify-center">
+                <svg className="w-12 h-12" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
               </div>
-              <div className="text-sm text-neutral-600 font-medium">Average Savings</div>
+              <div className="text-sm text-neutral-600 font-medium">Savings</div>
             </div>
             <div className="text-center">
-              <div className="text-4xl font-bold text-purple-600 mb-2">
-                <span className="counter" data-target="98">98%</span>
+              <div className="text-4xl font-bold text-purple-600 mb-2 flex items-center justify-center">
+                <svg className="w-12 h-12" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
               </div>
               <div className="text-sm text-neutral-600 font-medium">Client Satisfaction</div>
             </div>

@@ -2,17 +2,26 @@ import nodemailer from 'nodemailer';
 
 // Create reusable transporter
 const transporter = nodemailer.createTransport({
-  service: 'gmail',
+  host: process.env.SMTP_HOST || 'smtp.office365.com',
+  port: parseInt(process.env.SMTP_PORT || '587'),
+  secure: false, // Use STARTTLS
   auth: {
-    user: process.env.GMAIL_USER, // Your Gmail address
-    pass: process.env.GMAIL_APP_PASSWORD, // Your Gmail App Password
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS,
   },
+  tls: {
+    ciphers: 'SSLv3',
+    rejectUnauthorized: false,
+  },
+  // Enable debug for troubleshooting
+  debug: true,
+  logger: true,
 });
 
 export async function sendEmail(to: string, subject: string, html: string) {
   try {
     const info = await transporter.sendMail({
-      from: `"HomeMine Real Estate" <${process.env.GMAIL_USER}>`,
+      from: `"HomeMine Real Estate" <${process.env.SMTP_USER || 'chris@homemine.com'}>`,
       to,
       subject,
       html,

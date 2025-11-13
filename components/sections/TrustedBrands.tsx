@@ -30,9 +30,17 @@ export const TrustedBrands: React.FC = () => {
 
   const brands = [
     {
+      name: 'eXp',
+      subtitle: 'REALTY',
+      hasIcon: true,
+      style: 'font-bold text-[#0066B2]',
+      size: 'text-3xl',
+      featured: true,
+    },
+    {
       name: 'COMPASS',
       style: 'tracking-[0.3em] font-light text-[#4A90E2]',
-      size: 'text-lg',
+      size: 'text-sm',
     },
     {
       name: 'BERKSHIRE\nHATHAWAY',
@@ -44,18 +52,12 @@ export const TrustedBrands: React.FC = () => {
       name: 'KW',
       subtitle: 'KELLER WILLIAMS',
       style: 'font-bold text-[#D4002A]',
-      size: 'text-2xl',
+      size: 'text-lg',
     },
     {
       name: 'Long & Foster',
       style: 'font-serif text-[#1B4B8C]',
-      size: 'text-sm',
-    },
-    {
-      name: 'eXp',
-      hasIcon: true,
-      style: 'font-bold text-[#0066B2]',
-      size: 'text-lg',
+      size: 'text-xs',
     },
     {
       name: 'Douglas Elliman',
@@ -125,14 +127,14 @@ export const TrustedBrands: React.FC = () => {
                   }`}
                   style={{ transitionDelay: `${index * 100}ms` }}
                 >
-                  <div className="group relative w-full h-20 flex items-center justify-center px-4 py-3 bg-white rounded-lg hover:shadow-lg transition-all duration-300 border border-neutral-100 hover:border-neutral-200">
+                  <div className={`group relative w-full ${brand.featured ? 'h-28' : 'h-20'} flex items-center justify-center px-4 py-3 bg-white rounded-lg hover:shadow-lg transition-all duration-300 border border-neutral-100 hover:border-neutral-200 ${brand.featured ? 'md:col-span-2 lg:col-span-1' : ''}`}>
                     {/* Brand Logo */}
                     <div className="relative w-full h-full flex items-center justify-center gap-2 opacity-50 group-hover:opacity-100 transition-all duration-300">
                       {brand.hasIcon && (
                         <div className="flex-shrink-0">
                           {brand.name === 'eXp' ? (
-                            <div className="w-8 h-8 rounded-full bg-[#0066B2] flex items-center justify-center">
-                              <div className="w-2 h-2 bg-white rounded-full"></div>
+                            <div className={`${brand.featured ? 'w-12 h-12' : 'w-8 h-8'} rounded-full bg-[#0066B2] flex items-center justify-center`}>
+                              <div className={`${brand.featured ? 'w-3 h-3' : 'w-2 h-2'} bg-white rounded-full`}></div>
                             </div>
                           ) : (
                             <div className="w-8 h-8 rounded-full border-2 border-[#1C5C8E]"></div>
@@ -157,7 +159,7 @@ export const TrustedBrands: React.FC = () => {
                               {brand.name}
                             </div>
                             {brand.subtitle && (
-                              <div className="text-[8px] text-[#D4002A] tracking-wider mt-0.5">
+                              <div className={`${brand.featured ? 'text-sm' : 'text-[8px]'} ${brand.name === 'eXp' ? 'text-[#0066B2]' : 'text-[#D4002A]'} tracking-wider mt-0.5 ${brand.featured ? 'font-semibold' : ''}`}>
                                 {brand.subtitle}
                               </div>
                             )}
@@ -178,18 +180,6 @@ export const TrustedBrands: React.FC = () => {
             isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
           }`}
         >
-          <div className="flex items-center gap-2 text-sm text-neutral-600">
-            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-            <span className="font-semibold">10,000+ Verified Agents</span>
-          </div>
-          <div className="hidden md:block w-px h-4 bg-neutral-300"></div>
-          <div className="flex items-center gap-2 text-sm text-neutral-600">
-            <svg className="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-            </svg>
-            <span className="font-semibold">4.9/5 Average Rating</span>
-          </div>
-          <div className="hidden md:block w-px h-4 bg-neutral-300"></div>
           <div className="flex items-center gap-2 text-sm text-neutral-600">
             <svg className="w-5 h-5 text-primary-600" fill="currentColor" viewBox="0 0 20 20">
               <path d="M10 2a8 8 0 100 16 8 8 0 000-16zM8 9a1 1 0 000 2h4a1 1 0 100-2H8z" />
