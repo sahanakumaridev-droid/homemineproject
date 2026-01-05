@@ -102,18 +102,18 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     
     // Basic validation for new streamlined form
-    if (!body.email || (!body.fullName && (!body.firstName || !body.lastName)) || !body.phone) {
+    if (!body.email || (!body.firstName || !body.lastName) || !body.phone) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Missing required fields: email, name, or phone',
+          error: 'Missing required fields: firstName, lastName, email, and phone are required',
         },
         { status: 400 }
       );
     }
 
-    // Combine firstName and lastName if fullName is not provided
-    const fullName = body.fullName || `${body.firstName || ''} ${body.lastName || ''}`.trim();
+    // Combine firstName and lastName
+    const fullName = `${body.firstName || ''} ${body.lastName || ''}`.trim();
     const validatedData = { ...body, fullName };
     
     console.log('Lead submitted:', validatedData);

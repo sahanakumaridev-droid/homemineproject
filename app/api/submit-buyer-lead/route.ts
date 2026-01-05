@@ -60,7 +60,7 @@ const createEmailHTML = (data: any) => {
         ` : ''}
         <tr>
           <td>Full Name</td>
-          <td>${capitalizeValue(fullName || '')}</td>
+          <td>${capitalizeValue((data.firstName || '') + ' ' + (data.lastName || ''))}</td>
         </tr>
         <tr>
           <td>Email</td>
