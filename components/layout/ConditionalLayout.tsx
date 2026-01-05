@@ -3,7 +3,6 @@
 import { usePathname } from 'next/navigation';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
-import { ChatWidget } from '@/components/chatbot/ChatWidget';
 
 export function ConditionalLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -16,7 +15,6 @@ export function ConditionalLayout({ children }: { children: React.ReactNode }) {
       {!isFormPage && <Header />}
       <main className={isFormPage ? '' : 'pt-[212px]'}>{children}</main>
       {!isFormPage && <Footer />}
-      {!isFormPage && <ChatWidget />}
     </>
   );
 }

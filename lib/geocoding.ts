@@ -22,7 +22,7 @@ export interface AddressResult {
  */
 export async function searchAddress(
   query: string,
-  userLocation?: { lat?: number; lon?: number; country?: string }
+  userLocation?: { lat?: number; lon?: number; country?: string; pincode?: string; area?: string }
 ): Promise<AddressResult[]> {
   if (!query || query.length < 3) {
     return [];
@@ -116,25 +116,31 @@ async function searchWithGeoapify(
  */
 async function searchWithNominatim(
   query: string,
-  userLocation?: { lat?: number; lon?: number; country?: string }
+  userLocation?: { lat?: number; lon?: number; country?: string; pincode?: string; area?: string }
 ): Promise<AddressResult[]> {
-  // Build URL with location bias
+  // Build URL with enhanced location bias for more accurate results
   let url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
     query
-  )}&format=json&addressdetails=1&limit=8`;
+  )}&format=json&addressdetails=1&limit=5`; // Reduced limit for better quality
 
-  // Add viewbox for location bias (prioritize nearby results)
+  // Add precise viewbox for location bias if coordinates available
   if (userLocation?.lat && userLocation?.lon) {
     const lat = userLocation.lat;
     const lon = userLocation.lon;
-    // Create a bounding box around user location (roughly 100km radius)
-    const delta = 1; // approximately 111km per degree
-    url += `&viewbox=${lon - delta},${lat + delta},${lon + delta},${lat - delta}&bounded=0`;
+    // Create a smaller, more precise bounding box (roughly 10km radius)
+    const delta = 0.1; // approximately 11km per degree, so 0.1 = ~1.1km
+    url += `&viewbox=${lon - delta},${lat + delta},${lon + delta},${lat - delta}&bounded=1`; // bounded=1 for strict filtering
   }
 
   // Filter by country if known
   if (userLocation?.country) {
     url += `&countrycodes=${userLocation.country.toLowerCase()}`;
+  }
+
+  // Add specific area filtering if we have pincode info
+  if (userLocation?.pincode) {
+    // Include pincode in search for better accuracy
+    url += `&q=${encodeURIComponent(query + ' ' + userLocation.pincode)}`;
   }
 
   const response = await fetch(url, {
@@ -150,14 +156,60 @@ async function searchWithNominatim(
   return data.map((item: any) => {
     const addr = item.address || {};
     
-    // Build a cleaner formatted address
-    const parts = [
-      addr.house_number && addr.road ? `${addr.house_number} ${addr.road}` : addr.road,
-      addr.city || addr.town || addr.village || addr.suburb,
-      addr.state || addr.state_district,
-      addr.postcode,
-      addr.country
-    ].filter(Boolean);
+    // Filter out administrative/municipal terms
+    const adminTermsToFilter = [
+      'corporation', 'municipal', 'city corporation', 'east city corporation',
+      'municipal corporation', 'ward', 'zone', 'district', 'taluk', 'tehsil'
+    ];
+    
+    const isAdminTerm = (text: string) => {
+      if (!text) return false;
+      const lowerText = text.toLowerCase();
+      return adminTermsToFilter.some(term => lowerText.includes(term));
+    };
+    
+    // Build a cleaner formatted address, filtering admin terms
+    const parts = [];
+    
+    // Add road/street
+    if (addr.house_number && addr.road) {
+      parts.push(`${addr.house_number} ${addr.road}`);
+    } else if (addr.road) {
+      parts.push(addr.road);
+    }
+    
+    // Add area/locality (filter out admin terms)
+    let areaAdded = false;
+    if (addr.suburb && !isAdminTerm(addr.suburb)) {
+      parts.push(addr.suburb);
+      areaAdded = true;
+    } else if (addr.neighbourhood && !isAdminTerm(addr.neighbourhood)) {
+      parts.push(addr.neighbourhood);
+      areaAdded = true;
+    } else if (addr.locality && !isAdminTerm(addr.locality)) {
+      parts.push(addr.locality);
+      areaAdded = true;
+    }
+    
+    // Add city
+    if (addr.city || addr.town || addr.village) {
+      parts.push(addr.city || addr.town || addr.village);
+    }
+    
+    // Add state
+    if (addr.state || addr.state_district) {
+      parts.push(addr.state || addr.state_district);
+    }
+    
+    // Add postcode
+    if (addr.postcode) {
+      parts.push(addr.postcode);
+    }
+    
+    // Add country
+    if (addr.country) {
+      parts.push(addr.country);
+    }
 
     return {
       formatted: parts.join(', '),

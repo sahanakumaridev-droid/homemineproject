@@ -83,7 +83,7 @@ export const HowItWorks: React.FC = () => {
               isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
             }`}
           >
-            How HomeMine Real Estate Works
+            How <span className="font-inter font-bold">HomeMine</span> Real Estate Works
           </h2>
           <p
             className={`text-xl text-neutral-600 max-w-3xl mx-auto transition-all duration-700 delay-200 ${

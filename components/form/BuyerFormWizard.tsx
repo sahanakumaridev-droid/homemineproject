@@ -4,20 +4,19 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Logo } from '@/components/ui/Logo';
+import { AddressAutocompleteUS } from '@/components/ui/AddressAutocompleteUS';
 
 type FormData = {
   buyOrSell?: string;
   propertyType?: string;
   priceRange?: string;
   timeline?: string;
-  searchStage?: string;
-  preapproved?: string;
-  mortgageProfessional?: string;
-  zipCode?: string;
-  fullName?: string;
+  firstName?: string;
+  lastName?: string;
   email?: string;
   phone?: string;
   address?: string;
+  agreeToTerms?: boolean;
 };
 
 interface BuyerFormWizardProps {
@@ -62,18 +61,16 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
   };
 
   const validatePhone = (phone: string): boolean => {
-    const phoneRegex = /^[\d\s\-\(\)]+$/;
     const digitsOnly = phone.replace(/\D/g, '');
     return digitsOnly.length >= 10;
   };
 
-  const validateZipCode = (zip: string): boolean => {
-    const zipRegex = /^\d{5}(-\d{4})?$/;
-    return zipRegex.test(zip);
+  const validateFirstName = (name: string): boolean => {
+    return name.trim().length >= 2;
   };
 
-  const validateFullName = (name: string): boolean => {
-    return name.trim().split(' ').length >= 2 && name.trim().length >= 3;
+  const validateLastName = (name: string): boolean => {
+    return name.trim().length >= 2;
   };
 
   const updateData = (data: Partial<FormData>) => {
@@ -224,12 +221,11 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
         ].map((option) => (
           <button
             key={option.value}
-            onClick={() => updateData({ propertyType: option.value })}
-            className={`group p-8 border-2 rounded-xl hover:shadow-xl transition-all duration-300 ${
-              formData.propertyType === option.value
-                ? 'bg-primary-50 border-primary-500'
-                : 'bg-white border-gray-200 hover:border-primary-500'
-            }`}
+            onClick={() => {
+              updateData({ propertyType: option.value });
+              setTimeout(() => nextStep(), 300);
+            }}
+            className="group p-8 border-2 rounded-xl hover:shadow-xl transition-all duration-300 bg-white border-gray-200 hover:border-primary-500"
           >
             <div className="text-center">
               <div className="text-5xl mb-4 group-hover:scale-110 transition-transform">
@@ -239,16 +235,6 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
             </div>
           </button>
         ))}
-      </div>
-
-      <div className="flex justify-end gap-4 mt-16">
-        <button
-          onClick={nextStep}
-          disabled={!formData.propertyType}
-          className="px-12 py-4 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white font-bold text-lg rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
-        >
-          Next →
-        </button>
       </div>
     </div>,
 
@@ -276,7 +262,10 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
         ].map((option) => (
           <button
             key={option.value}
-            onClick={() => updateData({ priceRange: option.value })}
+            onClick={() => {
+              updateData({ priceRange: option.value });
+              setTimeout(() => nextStep(), 300);
+            }}
             className={`p-8 border-2 rounded-xl hover:shadow-xl transition-all duration-300 text-center ${
               formData.priceRange === option.value
                 ? 'bg-primary-50 border-primary-500'
@@ -288,18 +277,10 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
         ))}
       </div>
 
-      <div className="flex justify-end gap-4 mt-16">
-        <button
-          onClick={nextStep}
-          disabled={!formData.priceRange}
-          className="px-12 py-4 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white font-bold text-lg rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
-        >
-          Next →
-        </button>
-      </div>
+
     </div>,
 
-    // Step 4: Timeline
+    // Step 4: Timeline (Auto-advance) - REMOVED "Where are you in search" step
     <div key="timeline" className="animate-fade-in">
       <div className="text-center mb-12">
         <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
@@ -314,163 +295,32 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl mx-auto">
         {[
-          { value: 'asap', label: 'ASAP' },
-          { value: '1-3months', label: '1 to 3 Months' },
-          { value: '3-6months', label: '3 to 6 Months' },
-          { value: '6-12months', label: '6 to 12 Months' },
-          { value: '12+months', label: 'More than 12 Months' },
+          { value: 'asap', label: 'ASAP', icon: '🚀' },
+          { value: '1-3months', label: '1 to 3 Months', icon: '📅' },
+          { value: '3-6months', label: '3 to 6 Months', icon: '🗓️' },
+          { value: '6-12months', label: '6 to 12 Months', icon: '⏰' },
+          { value: '12+months', label: 'More than 12 Months', icon: '📆' },
         ].map((option) => (
           <button
             key={option.value}
-            onClick={() => updateData({ timeline: option.value })}
-            className={`p-8 border-2 rounded-xl hover:shadow-xl transition-all duration-300 text-center ${
-              formData.timeline === option.value
-                ? 'bg-primary-50 border-primary-500'
-                : 'bg-white border-gray-200 hover:border-primary-500'
-            }`}
+            onClick={() => {
+              updateData({ timeline: option.value });
+              setTimeout(() => nextStep(), 300);
+            }}
+            className="group p-8 bg-white border-3 border-gray-200 rounded-2xl hover:border-primary-500 hover:shadow-xl transition-all duration-300 text-left"
           >
-            <div className="text-xl font-semibold text-gray-900">{option.label}</div>
+            <div className="flex items-center gap-4">
+              <span className="text-5xl group-hover:scale-110 transition-transform">
+                {option.icon}
+              </span>
+              <span className="text-2xl font-semibold text-gray-900">{option.label}</span>
+            </div>
           </button>
         ))}
       </div>
-
-      <div className="flex justify-end gap-4 mt-16">
-        <button
-          onClick={nextStep}
-          disabled={!formData.timeline}
-          className="px-12 py-4 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white font-bold text-lg rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
-        >
-          Next →
-        </button>
-      </div>
     </div>,
 
-    // Step 5: Search Stage
-    <div key="searchStage" className="animate-fade-in">
-      <div className="text-center mb-12">
-        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-          {formData.buyOrSell === 'sell'
-            ? 'Where are you in your selling process?'
-            : 'Where are you in your home search?'}
-        </h2>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl mx-auto">
-        {[
-          { value: 'researching', label: 'Just researching options' },
-          { value: 'looking', label: 'Looking at homes' },
-          { value: 'making-offers', label: 'Making offers' },
-          { value: 'under-contract', label: 'Under contract' },
-        ].map((option) => (
-          <button
-            key={option.value}
-            onClick={() => updateData({ searchStage: option.value })}
-            className={`p-8 border-2 rounded-xl hover:shadow-xl transition-all duration-300 text-center ${
-              formData.searchStage === option.value
-                ? 'bg-primary-50 border-primary-500'
-                : 'bg-white border-gray-200 hover:border-primary-500'
-            }`}
-          >
-            <div className="text-xl font-semibold text-gray-900">{option.label}</div>
-          </button>
-        ))}
-      </div>
-
-      <div className="flex justify-end gap-4 mt-16">
-        <button
-          onClick={nextStep}
-          disabled={!formData.searchStage}
-          className="px-12 py-4 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white font-bold text-lg rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
-        >
-          Next →
-        </button>
-      </div>
-    </div>,
-
-    // Step 6: Preapproved
-    <div key="preapproved" className="animate-fade-in">
-      <div className="text-center mb-12">
-        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-          Are you already preapproved or prequalified for a mortgage?
-        </h2>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
-        {[
-          { value: 'yes', label: 'Yes' },
-          { value: 'not-yet', label: 'Not yet' },
-        ].map((option) => (
-          <button
-            key={option.value}
-            onClick={() => updateData({ preapproved: option.value })}
-            className={`p-12 border-2 rounded-xl hover:shadow-xl transition-all duration-300 text-center ${
-              formData.preapproved === option.value
-                ? 'bg-primary-50 border-primary-500'
-                : 'bg-white border-gray-200 hover:border-primary-500'
-            }`}
-          >
-            <div className="text-3xl font-bold text-gray-900">{option.label}</div>
-          </button>
-        ))}
-      </div>
-
-      <div className="flex justify-end gap-4 mt-16">
-        <button
-          onClick={nextStep}
-          disabled={!formData.preapproved}
-          className="px-12 py-4 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white font-bold text-lg rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
-        >
-          Next →
-        </button>
-      </div>
-    </div>,
-
-    // Step 7: Mortgage Professional
-    <div key="mortgageProfessional" className="animate-fade-in">
-      <div className="text-center mb-12">
-        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-          Would you like to speak with a mortgage professional to discuss your options?
-        </h2>
-        <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-6 max-w-3xl mx-auto mt-8">
-          <p className="text-lg text-gray-700">
-            <strong>💡 Pro Tip:</strong> Different lenders offer different programs and solutions.
-            Taking a couple calls to learn what's out there could save you tens of thousands over
-            the life of your loan.
-          </p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
-        {[
-          { value: 'yes', label: 'Yes' },
-          { value: 'no', label: 'No' },
-        ].map((option) => (
-          <button
-            key={option.value}
-            onClick={() => updateData({ mortgageProfessional: option.value })}
-            className={`p-12 border-2 rounded-xl hover:shadow-xl transition-all duration-300 text-center ${
-              formData.mortgageProfessional === option.value
-                ? 'bg-primary-50 border-primary-500'
-                : 'bg-white border-gray-200 hover:border-primary-500'
-            }`}
-          >
-            <div className="text-3xl font-bold text-gray-900">{option.label}</div>
-          </button>
-        ))}
-      </div>
-
-      <div className="flex justify-end gap-4 mt-16">
-        <button
-          onClick={nextStep}
-          disabled={!formData.mortgageProfessional}
-          className="px-12 py-4 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white font-bold text-lg rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
-        >
-          Next →
-        </button>
-      </div>
-    </div>,
-
-    // Step 8: Final - Contact Info
+    // Step 5: Final - Contact Info (First Name, Last Name separate, No ZIP code)
     <div key="contact" className="animate-fade-in">
       <div className="text-center mb-12">
         <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
@@ -483,59 +333,62 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
       </div>
 
       <div className="max-w-2xl mx-auto space-y-6">
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-2">
-            Enter Your Zip Code *
-          </label>
-          <input
-            type="text"
-            value={formData.zipCode || ''}
-            onChange={(e) => {
-              const value = e.target.value;
-              updateData({ zipCode: value });
-              if (value && !validateZipCode(value)) {
-                setErrors({ ...errors, zipCode: 'Please enter a valid 5-digit ZIP code' });
-              } else {
-                const newErrors = { ...errors };
-                delete newErrors.zipCode;
-                setErrors(newErrors);
-              }
-            }}
-            placeholder="12345"
-            className={`w-full px-6 py-4 text-lg border-2 rounded-xl focus:outline-none focus:ring-2 transition-all ${
-              errors.zipCode ? 'border-red-500 focus:border-red-500 focus:ring-red-100' : 'border-gray-300 focus:border-primary-500 focus:ring-primary-100'
-            }`}
-            maxLength={5}
-            required
-          />
-          {errors.zipCode && <p className="mt-2 text-sm text-red-600">{errors.zipCode}</p>}
-        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              First Name *
+            </label>
+            <input
+              type="text"
+              value={formData.firstName || ''}
+              onChange={(e) => {
+                const value = e.target.value.replace(/[^a-zA-Z\s\-']/g, '').slice(0, 25);
+                updateData({ firstName: value });
+                if (value && value.length < 2) {
+                  setErrors({ ...errors, firstName: 'Please enter your first name' });
+                } else {
+                  const newErrors = { ...errors };
+                  delete newErrors.firstName;
+                  setErrors(newErrors);
+                }
+              }}
+              placeholder="John"
+              maxLength={25}
+              className={`w-full px-6 py-4 text-lg border-2 rounded-xl focus:outline-none focus:ring-2 transition-all ${
+                errors.firstName ? 'border-red-500 focus:border-red-500 focus:ring-red-100' : 'border-gray-300 focus:border-primary-500 focus:ring-primary-100'
+              }`}
+              required
+            />
+            {errors.firstName && <p className="mt-2 text-sm text-red-600">{errors.firstName}</p>}
+          </div>
 
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-2">Full Name *</label>
-          <input
-            type="text"
-            value={formData.fullName || ''}
-            onChange={(e) => {
-              // Only allow letters, spaces, hyphens, and apostrophes
-              const value = e.target.value.replace(/[^a-zA-Z\s\-']/g, '').slice(0, 50);
-              updateData({ fullName: value });
-              if (value && !validateFullName(value)) {
-                setErrors({ ...errors, fullName: 'Please enter your first and last name' });
-              } else {
-                const newErrors = { ...errors };
-                delete newErrors.fullName;
-                setErrors(newErrors);
-              }
-            }}
-            placeholder="John Doe"
-            maxLength={50}
-            className={`w-full px-6 py-4 text-lg border-2 rounded-xl focus:outline-none focus:ring-2 transition-all ${
-              errors.fullName ? 'border-red-500 focus:border-red-500 focus:ring-red-100' : 'border-gray-300 focus:border-primary-500 focus:ring-primary-100'
-            }`}
-            required
-          />
-          {errors.fullName && <p className="mt-2 text-sm text-red-600">{errors.fullName}</p>}
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Last Name *
+            </label>
+            <input
+              type="text"
+              value={formData.lastName || ''}
+              onChange={(e) => {
+                const value = e.target.value.replace(/[^a-zA-Z\s\-']/g, '').slice(0, 25);
+                updateData({ lastName: value });
+                if (value && value.length < 2) {
+                  setErrors({ ...errors, lastName: 'Please enter your last name' });
+                } else {
+                  const newErrors = { ...errors };
+                  delete newErrors.lastName;
+                  setErrors(newErrors);
+                }
+              }}
+              placeholder="Doe"
+              maxLength={25}
+              className={`w-full px-6 py-4 text-lg border-2 rounded-xl focus:outline-none focus:ring-2 transition-all ${
+                errors.lastName ? 'border-red-500 focus:border-red-500 focus:ring-red-100' : 'border-gray-300 focus:border-primary-500 focus:ring-primary-100'
+              }`}
+              required
+            />
+            {errors.lastName && <p className="mt-2 text-sm text-red-600">{errors.lastName}</p>}
+          </div>
         </div>
 
         <div>
@@ -546,7 +399,7 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
             type="email"
             value={formData.email || ''}
             onChange={(e) => {
-              const value = e.target.value.slice(0, 100); // Limit to 100 characters
+              const value = e.target.value.slice(0, 100);
               updateData({ email: value });
               if (value && !validateEmail(value)) {
                 setErrors({ ...errors, email: 'Please enter a valid email address' });
@@ -572,7 +425,6 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
             type="tel"
             value={formData.phone || ''}
             onChange={(e) => {
-              // Only allow numbers, spaces, dashes, and parentheses
               const value = e.target.value.replace(/[^\d\s\-\(\)]/g, '').slice(0, 20);
               updateData({ phone: value });
               if (value && !validatePhone(value)) {
@@ -595,26 +447,30 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
 
         <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-6 mt-6">
           <div className="flex items-start gap-3">
-            <input type="checkbox" className="mt-1 w-5 h-5 text-primary-600 rounded" />
+            <input 
+              type="checkbox" 
+              checked={formData.agreeToTerms || false}
+              onChange={(e) => updateData({ agreeToTerms: e.target.checked })}
+              className="mt-1 w-5 h-5 text-primary-600 rounded" 
+              required
+            />
             <label className="text-sm text-gray-700">
-              I agree to receive calls, texts, and emails from HomeMine and partner agents. I
+              <strong>I Agree</strong> to receive calls, texts, and emails from HomeMine and partner agents. I
               understand I can opt out anytime.
             </label>
           </div>
         </div>
 
         <div className="flex gap-4 mt-8">
-
           <button
             onClick={handleSubmit}
             disabled={
-              !formData.zipCode ||
-              !formData.fullName ||
+              !formData.firstName ||
+              !formData.lastName ||
               !formData.email ||
               !formData.phone ||
+              !formData.agreeToTerms ||
               Object.keys(errors).length > 0 ||
-              !validateZipCode(formData.zipCode || '') ||
-              !validateFullName(formData.fullName || '') ||
               !validateEmail(formData.email || '') ||
               !validatePhone(formData.phone || '') ||
               isSubmitting

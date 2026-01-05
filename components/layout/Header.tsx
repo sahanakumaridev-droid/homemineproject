@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Logo } from '@/components/ui/Logo';
-import { TestingBanner } from '@/components/ui/TestingBanner';
 
 export const Header: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -24,21 +23,14 @@ export const Header: React.FC = () => {
     { href: '/get-started', label: 'Get Started', icon: '🚀' },
   ];
 
-  const phoneNumber = '(555) 123-4567';
-  const phoneNumberClean = phoneNumber.replace(/\D/g, '');
-
   return (
-    <>
-      {/* Testing Banner */}
-      <TestingBanner />
-      
+    <>      
       <header
         className={`fixed left-0 right-0 z-40 transition-all duration-300 ${
           isScrolled 
             ? 'bg-white shadow-lg backdrop-blur-md' 
             : 'bg-white/95 backdrop-blur-sm shadow-md'
         }`}
-        style={{ top: '40px' }}
       >
         {/* Top Bar - Contact Info */}
         <div className="bg-gradient-to-r from-primary-600 to-primary-700 text-white">
@@ -100,24 +92,6 @@ export const Header: React.FC = () => {
             ))}
           </div>
 
-          {/* Call to Action - Phone Number */}
-          <div className="hidden lg:flex items-center gap-3">
-            <a
-              href={`tel:${phoneNumberClean}`}
-              className="flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-accent-500 to-accent-600 hover:from-accent-600 hover:to-accent-700 text-white rounded-lg font-semibold shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 group"
-            >
-              <div className="flex items-center justify-center w-10 h-10 bg-white/20 rounded-full group-hover:bg-white/30 transition-colors">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                </svg>
-              </div>
-              <div className="text-left">
-                <div className="text-xs opacity-90">Call Us Now</div>
-                <div className="text-base font-bold">{phoneNumber}</div>
-              </div>
-            </a>
-          </div>
-
           {/* Mobile Menu Button */}
           <button
             className="lg:hidden p-2 hover:bg-neutral-100 rounded-lg transition-colors"
@@ -156,20 +130,6 @@ export const Header: React.FC = () => {
                 {link.label}
               </Link>
             ))}
-            
-            {/* Mobile Phone CTA */}
-            <a
-              href={`tel:${phoneNumberClean}`}
-              className="flex items-center justify-center gap-3 px-6 py-4 bg-gradient-to-r from-accent-500 to-accent-600 text-white rounded-lg font-semibold shadow-lg mt-4"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-              </svg>
-              <div>
-                <div className="text-xs opacity-90">Call Us Now</div>
-                <div className="font-bold">{phoneNumber}</div>
-              </div>
-            </a>
           </div>
         )}
       </nav>

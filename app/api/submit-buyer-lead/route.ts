@@ -60,7 +60,7 @@ const createEmailHTML = (data: any) => {
         ` : ''}
         <tr>
           <td>Full Name</td>
-          <td>${capitalizeValue(data.fullName || '')}</td>
+          <td>${capitalizeValue(fullName || '')}</td>
         </tr>
         <tr>
           <td>Email</td>
@@ -69,10 +69,6 @@ const createEmailHTML = (data: any) => {
         <tr>
           <td>Phone Number</td>
           <td><a href="tel:${data.phone}" style="color: #2563eb; text-decoration: none;">${data.phone || 'N/A'}</a></td>
-        </tr>
-        <tr>
-          <td>Zip Code</td>
-          <td>${data.zipCode || 'N/A'}</td>
         </tr>
         <tr>
           <td>Looking to</td>
@@ -127,16 +123,19 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
 
-    // Basic validation
-    if (!body.email || !body.fullName || !body.phone) {
+    // Basic validation - updated for new form structure
+    if (!body.email || (!body.fullName && (!body.firstName || !body.lastName)) || !body.phone) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Missing required fields: email, fullName, or phone',
+          error: 'Missing required fields: email, name, or phone',
         },
         { status: 400 }
       );
     }
+
+    // Combine firstName and lastName if fullName is not provided
+    const fullName = body.fullName || `${body.firstName || ''} ${body.lastName || ''}`.trim();
 
     // Log the submission
     console.log('Buyer lead submitted:', body);
@@ -144,7 +143,7 @@ export async function POST(request: NextRequest) {
     // Send email notification
     try {
       const emailHTML = createEmailHTML(body);
-      const subject = `New HomeMine Lead: ${body.fullName} - ${body.buyOrSell === 'buy' ? 'Buyer' : 'Seller'}`;
+      const subject = `New HomeMine Lead: ${fullName} - ${body.buyOrSell === 'buy' ? 'Buyer' : 'Seller'}`;
       const recipientEmail = process.env.EMAIL_TO || 'chris@homemine.com';
 
       await sendEmail(recipientEmail, subject, emailHTML);

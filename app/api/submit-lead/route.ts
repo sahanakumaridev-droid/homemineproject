@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { fullFormSchema } from '@/lib/validations/formSchemas';
+import { simpleLeadSchema } from '@/lib/validations/formSchemas';
 import { z } from 'zod';
 import { sendEmail } from '@/lib/email';
 
@@ -101,15 +101,27 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     
-    // Validate the request body
-    const validatedData = fullFormSchema.parse(body);
+    // Basic validation for new streamlined form
+    if (!body.email || (!body.fullName && (!body.firstName || !body.lastName)) || !body.phone) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Missing required fields: email, name, or phone',
+        },
+        { status: 400 }
+      );
+    }
+
+    // Combine firstName and lastName if fullName is not provided
+    const fullName = body.fullName || `${body.firstName || ''} ${body.lastName || ''}`.trim();
+    const validatedData = { ...body, fullName };
     
     console.log('Lead submitted:', validatedData);
     
     // Send email notification to chris@homemine.com
     try {
       const emailHTML = createEmailHTML(validatedData);
-      const subject = `New HomeMine Lead Submission`;
+      const subject = `New HomeMine Lead: ${fullName} - ${body.buyOrSell === 'buy' ? 'Buyer' : 'Seller'}`;
       const recipientEmail = process.env.EMAIL_TO || 'chris@homemine.com';
       
       await sendEmail(recipientEmail, subject, emailHTML);
@@ -117,9 +129,6 @@ export async function POST(request: NextRequest) {
     } catch (emailError) {
       console.error('Email sending failed:', emailError);
     }
-    
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
     
     return NextResponse.json(
       { 
@@ -131,17 +140,6 @@ export async function POST(request: NextRequest) {
     );
     
   } catch (error) {
-    if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        { 
-          success: false, 
-          error: 'Validation failed', 
-          details: error.errors 
-        },
-        { status: 400 }
-      );
-    }
-    
     console.error('Submission error:', error);
     return NextResponse.json(
       { 

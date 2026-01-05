@@ -76,14 +76,13 @@ export const Footer: React.FC = () => {
             <h4 className="text-white font-semibold mb-4">Contact Us</h4>
             <ul className="space-y-2 text-sm">
               <li>Email: info@homemine.com</li>
-              <li>Phone: (555) 123-4567</li>
               <li>Address: 303 North Glenoaks Boulevard #200, Burbank, CA, USA</li>
             </ul>
           </div>
         </div>
 
         <div className="border-t border-neutral-700 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center text-sm">
-          <p>&copy; {new Date().getFullYear()} HomeMine. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} <span className="font-inter font-semibold">HomeMine</span>. All rights reserved.</p>
           <div className="flex space-x-6 mt-4 md:mt-0">
             <Link href="/privacy" className="hover:text-primary-400 transition-colors">
               Privacy Policy

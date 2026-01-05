@@ -42,11 +42,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Favicon */}
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-        {/* Google Maps - Only load if valid API key exists */}
+        {/* Google Maps - Load asynchronously to avoid blocking page render */}
         {process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY && 
          process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY !== 'your_google_maps_api_key_here' && (
           <script
-            src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&libraries=places`}
+            src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&libraries=places&loading=async`}
             async
             defer
           />

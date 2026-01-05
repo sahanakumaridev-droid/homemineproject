@@ -63,6 +63,36 @@ export const step8Schema = z.object({
   }),
 });
 
+// Simple validation schema for streamlined forms
+export const simpleLeadSchema = z.object({
+  // Basic contact info
+  firstName: z.string().min(2, 'First name must be at least 2 characters').optional(),
+  lastName: z.string().min(2, 'Last name must be at least 2 characters').optional(),
+  fullName: z.string().min(3, 'Full name must be at least 3 characters').optional(),
+  email: z.string().email('Please enter a valid email address'),
+  phone: z.string().min(10, 'Please enter a valid phone number'),
+  
+  // Property details
+  address: z.string().min(5, 'Please enter a valid address').optional(),
+  propertyType: z.string().optional(),
+  priceRange: z.string().optional(),
+  timeline: z.string().optional(),
+  
+  // Form type
+  buyOrSell: z.string().optional(),
+  
+  // Agreement
+  agreeToTerms: z.boolean().refine((val) => val === true, {
+    message: 'You must agree to the terms and conditions',
+  }).optional(),
+}).refine((data) => {
+  // Either fullName OR both firstName and lastName must be provided
+  return data.fullName || (data.firstName && data.lastName);
+}, {
+  message: 'Please provide either full name or both first and last name',
+  path: ['fullName'],
+});
+
 export const fullFormSchema = z.object({
   // Step 0
   zipCode: z.string()

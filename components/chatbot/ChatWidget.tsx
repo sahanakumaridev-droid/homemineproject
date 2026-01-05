@@ -65,7 +65,7 @@ export const ChatWidget: React.FC = () => {
               </div>
             </div>
             <div className="flex-1">
-              <p className="font-semibold text-neutral-900 text-sm mb-1">HomeMine Support</p>
+              <p className="font-semibold text-neutral-900 text-sm mb-1"><span className="font-inter font-bold">HomeMine</span> Support</p>
               <p className="text-sm text-neutral-700">
                 👋 Hi! Need help finding your perfect home? I'm here to assist you!
               </p>
@@ -85,7 +85,7 @@ export const ChatWidget: React.FC = () => {
                 <RobotAvatar size="md" />
               </div>
               <div className="flex-1">
-                <h3 className="font-bold text-lg">HomeMine Support</h3>
+                <h3 className="font-bold text-lg"><span className="font-inter font-bold">HomeMine</span> Support</h3>
                 <div className="flex items-center gap-1 text-sm">
                   <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
                   <span className="text-primary-100">Online • Typically replies instantly</span>
@@ -104,7 +104,7 @@ export const ChatWidget: React.FC = () => {
               <div className="flex-1">
                 <div className="bg-white rounded-2xl rounded-tl-none p-3 shadow-sm">
                   <p className="text-sm text-neutral-800">
-                    👋 Hello! Welcome to HomeMine. How can I help you find your perfect home today?
+                    👋 Hello! Welcome to <span className="font-inter font-semibold">HomeMine</span>. How can I help you find your perfect home today?
                   </p>
                 </div>
                 <p className="text-xs text-neutral-500 mt-1 ml-2">Just now</p>
@@ -143,7 +143,7 @@ export const ChatWidget: React.FC = () => {
               </button>
             </div>
             <p className="text-xs text-neutral-500 mt-2 text-center">
-              Powered by HomeMine • We respect your privacy
+              Powered by <span className="font-inter font-semibold">HomeMine</span> • We respect your privacy
             </p>
           </div>
         </div>

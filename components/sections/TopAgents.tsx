@@ -141,12 +141,12 @@ export const TopAgents: React.FC = () => {
           ))}
         </div>
 
-        {/* Stats Bar */}
+        {/* Clean Stats Bar */}
         <div
           className={`mt-16 bg-white rounded-2xl shadow-lg p-8 transition-all duration-700 delay-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
             }`}
         >
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="text-center">
               <div className="text-4xl font-bold text-primary-600 mb-2 flex items-center justify-center">
                 <svg className="w-12 h-12" fill="currentColor" viewBox="0 0 20 20">
@@ -161,15 +161,7 @@ export const TopAgents: React.FC = () => {
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                 </svg>
               </div>
-              <div className="text-sm text-neutral-600 font-medium">Savings</div>
-            </div>
-            <div className="text-center">
-              <div className="text-4xl font-bold text-purple-600 mb-2 flex items-center justify-center">
-                <svg className="w-12 h-12" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                </svg>
-              </div>
-              <div className="text-sm text-neutral-600 font-medium">Client Satisfaction</div>
+              <div className="text-sm text-neutral-600 font-medium">No Upfront Costs</div>
             </div>
             <div className="text-center">
               <div className="text-4xl font-bold text-accent-600 mb-2">

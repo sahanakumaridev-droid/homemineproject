@@ -36,9 +36,9 @@ export const FAQ: React.FC = () => {
 
   const faqs: FAQItem[] = [
     {
-      question: 'Is HomeMine Real Estate really free?',
+      question: 'Is <span className="font-inter font-semibold">HomeMine</span> Real Estate really free?',
       answer:
-        'Yes, 100% free! HomeMine Real Estate costs you nothing. We connect you with top-rated professionals at no charge. For sellers, our partner professionals offer a special 1.5% listing fee (with a $3,000 minimum) — about half the typical rate. Professionals pay us only after your home closes, so there\'s zero risk or obligation to you.',
+        'Yes, 100% free! <span className="font-inter font-semibold">HomeMine</span> Real Estate costs you nothing. We connect you with top-rated professionals at no charge. For sellers, our partner professionals offer a special 1.5% listing fee (with a $3,000 minimum) — about half the typical rate. Professionals pay us only after your home closes, so there\'s zero risk or obligation to you.',
       icon: '💰',
       gradient: 'from-green-400 to-emerald-600',
     },
@@ -99,7 +99,7 @@ export const FAQ: React.FC = () => {
               isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
             }`}
           >
-            Everything you need to know about working with HomeMine Real Estate
+            Everything you need to know about working with <span className="font-inter font-semibold">HomeMine</span> Real Estate
           </p>
         </div>
 
