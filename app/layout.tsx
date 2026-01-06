@@ -39,8 +39,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${inter.variable} ${poppins.variable}`}>
       <head>
-        {/* Favicon */}
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        {/* Favicon - PNG format */}
+        <link rel="icon" type="image/png" href="/favicoon.png" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicoon.png" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicoon.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/favicoon.png" />
+        <link rel="shortcut icon" href="/favicoon.png" />
 
         {/* Google Maps - Load asynchronously to avoid blocking page render */}
         {process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY && 

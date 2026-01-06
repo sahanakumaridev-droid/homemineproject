@@ -3,6 +3,9 @@ const nextConfig = {
   // Enable static export for GoDaddy cPanel
   output: 'export',
   
+  // Required for proper routing on Apache servers (GoDaddy)
+  trailingSlash: true,
+  
   // Performance optimizations
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production',

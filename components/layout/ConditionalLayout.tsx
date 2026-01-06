@@ -7,8 +7,14 @@ import { Footer } from '@/components/layout/Footer';
 export function ConditionalLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
+  // Normalize pathname by removing trailing slash for comparison
+  const normalizedPath = pathname.endsWith('/') && pathname !== '/' 
+    ? pathname.slice(0, -1) 
+    : pathname;
+
   // Hide header/footer on form pages
-  const isFormPage = pathname === '/lead-form' || pathname === '/sell' || pathname === '/get-started';
+  const formPages = ['/lead-form', '/sell', '/get-started'];
+  const isFormPage = formPages.includes(normalizedPath);
 
   return (
     <>

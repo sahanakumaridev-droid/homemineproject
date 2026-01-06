@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 
 interface FAQItem {
   question: string;
@@ -36,9 +37,9 @@ export const FAQ: React.FC = () => {
 
   const faqs: FAQItem[] = [
     {
-      question: 'Is <span className="font-inter font-semibold">HomeMine</span> Real Estate really free?',
+      question: 'Is HomeMine Real Estate really free?',
       answer:
-        'Yes, 100% free! <span className="font-inter font-semibold">HomeMine</span> Real Estate costs you nothing. We connect you with top-rated professionals at no charge. For sellers, our partner professionals offer a special 1.5% listing fee (with a $3,000 minimum) — about half the typical rate. Professionals pay us only after your home closes, so there\'s zero risk or obligation to you.',
+        'Yes, 100% free! HomeMine Real Estate costs you nothing. We connect you with top-rated professionals at no charge. For sellers, our partner professionals offer a special 1.5% listing fee (with a $3,000 minimum) — about half the typical rate. Professionals pay us only after your home closes, so there\'s zero risk or obligation to you.',
       icon: '💰',
       gradient: 'from-green-400 to-emerald-600',
     },
@@ -125,13 +126,25 @@ export const FAQ: React.FC = () => {
 
                 {/* Question */}
                 <h3 className="text-xl md:text-2xl font-bold text-white mb-4 group-hover:text-primary-300 transition-colors duration-300">
-                  {faq.question}
+                  {index === 0 ? (
+                    <>
+                      Is <span className="font-inter font-semibold">HomeMine</span> Real Estate really free?
+                    </>
+                  ) : (
+                    faq.question
+                  )}
                 </h3>
 
                 {/* Answer - Always Visible */}
                 <div className="mt-4">
                   <p className="text-base text-neutral-300 leading-relaxed">
-                    {faq.answer}
+                    {index === 0 ? (
+                      <>
+                        Yes, 100% free! <span className="font-inter font-semibold">HomeMine</span> Real Estate costs you nothing. We connect you with top-rated professionals at no charge. For sellers, our partner professionals offer a special 1.5% listing fee (with a $3,000 minimum) — about half the typical rate. Professionals pay us only after your home closes, so there's zero risk or obligation to you.
+                      </>
+                    ) : (
+                      faq.answer
+                    )}
                   </p>
                 </div>
               </div>
@@ -153,7 +166,7 @@ export const FAQ: React.FC = () => {
               Our team is ready to help you 7 days a week. Get personalized answers and start your journey today.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <a
+              <Link
                 href="/get-started"
                 className="inline-flex items-center px-8 py-4 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-bold rounded-xl shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-300 group"
               >
@@ -171,7 +184,7 @@ export const FAQ: React.FC = () => {
                     d="M13 7l5 5m0 0l-5 5m5-5H6"
                   />
                 </svg>
-              </a>
+              </Link>
               <a
                 href="tel:+15551234567"
                 className="inline-flex items-center px-8 py-4 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white font-semibold rounded-xl border-2 border-white/20 hover:border-white/40 transition-all duration-300 group"
