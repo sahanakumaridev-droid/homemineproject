@@ -27,6 +27,14 @@ export const metadata: Metadata = {
     'home selling',
     'concierge service',
   ],
+  icons: {
+    icon: [
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/favicoon.png', sizes: '32x32', type: 'image/png' },
+    ],
+    apple: '/favicoon.png',
+    shortcut: '/favicon.svg',
+  },
   openGraph: {
     title: 'HomeMine | Trusted Real Estate Partner – Sell & Buy Homes with Top Agents',
     description: 'Find your perfect home or sell with confidence using HomeMine\'s free concierge matching service. Connect with top local agents, save on commission, and close faster.',
@@ -46,13 +54,31 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Google Search Console Verification */}
         <meta name="google-site-verification" content="_-nikc_YLUBwSbftJw1rj8gP7fnH4xkwRVZPT17vPEo" />
-        
-        {/* Favicon - SVG with PNG fallback */}
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <link rel="icon" type="image/png" sizes="32x32" href="/favicoon.png" />
-        <link rel="icon" type="image/png" sizes="16x16" href="/favicoon.png" />
-        <link rel="apple-touch-icon" sizes="180x180" href="/favicoon.png" />
-        <link rel="shortcut icon" href="/favicon.svg" />
+
+        {/* Structured Data for Logo in Google Search */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'Organization',
+              name: 'HomeMine',
+              url: 'https://www.homemine.com',
+              logo: 'https://www.homemine.com/images/Homeminelogo.png',
+              description: 'Trusted Real Estate Partner – Connect with top local agents to buy or sell homes',
+              contactPoint: {
+                '@type': 'ContactPoint',
+                contactType: 'Customer Service',
+                email: 'info@homemine.com',
+              },
+              sameAs: [
+                'https://www.facebook.com/homemine',
+                'https://twitter.com/homemine',
+                'https://www.instagram.com/homemine',
+              ],
+            }),
+          }}
+        />
 
         {/* Google Maps - Load asynchronously to avoid blocking page render */}
         {process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY && 

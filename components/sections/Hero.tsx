@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 
 export const Hero: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'sell' | 'buy' | 'both'>('buy'); // Default to 'buy' to show location detection
+  const [activeTab, setActiveTab] = useState<'sell' | 'buy' | 'both'>('sell'); // Default to 'sell' - Sell button highlighted first
   const [searchValue, setSearchValue] = useState('');
   const [addressSuggestions, setAddressSuggestions] = useState<any[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
