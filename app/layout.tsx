@@ -136,6 +136,30 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
             `,
           }}
         />
+
+        {/* Google Ads Conversion Tracking - Enhanced for Campaign Optimization */}
+        <Script
+          id="google-ads-base"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              
+              // Enhanced conversion tracking for Google Ads
+              gtag('config', 'G-VFBE6MSGMN', {
+                'enhanced_conversions': true,
+                'allow_enhanced_conversions': true
+              });
+              
+              // Track page views for Google Ads optimization
+              gtag('event', 'page_view', {
+                'send_to': 'G-VFBE6MSGMN'
+              });
+            `,
+          }}
+        />
         
         <ConditionalLayout>{children}</ConditionalLayout>
       </body>
