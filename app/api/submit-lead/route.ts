@@ -5,11 +5,9 @@ import { sendEmail } from '@/lib/email';
 
 // Email template for HomeMine with compact table format
 const createEmailHTML = (data: any) => {
-  const entries = Object.entries(data).filter(([key]) => key !== 'submittedAt');
-  
   // Helper function to capitalize first letter of each word
   const capitalizeValue = (value: string): string => {
-    if (!value) return 'N/A';
+    if (!value || value === 'undefined' || value === 'null') return '';
     const strValue = String(value);
     // Special handling for specific values
     if (strValue === 'asap') return 'ASAP';
@@ -22,6 +20,41 @@ const createEmailHTML = (data: any) => {
       word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
     ).join(' ');
   };
+  
+  // Create field list with proper formatting
+  const fieldMapping: { [key: string]: { label: string; isLink?: boolean; linkType?: string } } = {
+    firstName: { label: 'First Name' },
+    lastName: { label: 'Last Name' },
+    fullName: { label: 'Full Name' },
+    email: { label: 'Email', isLink: true, linkType: 'email' },
+    phone: { label: 'Phone Number', isLink: true, linkType: 'tel' },
+    buyOrSell: { label: 'Looking to' },
+    propertyType: { label: 'Property Type' },
+    priceRange: { label: 'Price Range' },
+    timeline: { label: 'Timeline' },
+    zipCode: { label: 'Zip Code' },
+  };
+
+  const entries = Object.entries(data)
+    .filter(([key]) => key !== 'submittedAt' && fieldMapping[key])
+    .filter(([_, value]) => value && String(value).trim() !== '')
+    .map(([key, value]) => {
+      const field = fieldMapping[key];
+      const strValue = String(value || '');
+      
+      let formattedValue;
+      if (field.isLink && field.linkType === 'email') {
+        formattedValue = `<a href="mailto:${strValue}" style="color: #2563eb; text-decoration: none;">${strValue}</a>`;
+      } else if (field.isLink && field.linkType === 'tel') {
+        formattedValue = `<a href="tel:${strValue}" style="color: #2563eb; text-decoration: none;">${strValue}</a>`;
+      } else if (key === 'buyOrSell') {
+        formattedValue = `<strong>${strValue.toUpperCase()}</strong>`;
+      } else {
+        formattedValue = capitalizeValue(strValue);
+      }
+      
+      return { label: field.label, value: formattedValue };
+    });
   
   return `
 <!DOCTYPE html>
@@ -55,29 +88,12 @@ const createEmailHTML = (data: any) => {
     
     <div class="content">
       <table class="info-table">
-        ${entries.map(([key, value]) => {
-          const label = key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
-          const strValue = String(value || '');
-          
-          // Make email and phone clickable, capitalize others
-          let formattedValue;
-          if (key === 'email' && value) {
-            formattedValue = `<a href="mailto:${value}" style="color: #2563eb; text-decoration: none;">${value}</a>`;
-          } else if (key === 'phone' && value) {
-            formattedValue = `<a href="tel:${value}" style="color: #2563eb; text-decoration: none;">${value}</a>`;
-          } else if (key === 'zipCode') {
-            formattedValue = strValue || 'N/A';
-          } else {
-            formattedValue = capitalizeValue(strValue);
-          }
-          
-          return `
+        ${entries.map(entry => `
             <tr>
-              <td>${label}</td>
-              <td>${formattedValue}</td>
+              <td>${entry.label}</td>
+              <td>${entry.value}</td>
             </tr>
-          `;
-        }).join('')}
+          `).join('')}
       </table>
     </div>
     

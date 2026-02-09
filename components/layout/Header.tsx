@@ -35,15 +35,7 @@ export const Header: React.FC = () => {
         {/* Top Bar - Contact Info */}
         <div className="bg-gradient-to-r from-primary-600 to-primary-700 text-white">
         <div className="container-custom">
-          <div className="flex items-center justify-between py-2 text-sm">
-            <div className="flex items-center gap-4">
-              <span className="hidden sm:flex items-center gap-1">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-                info@homemine.com
-              </span>
-            </div>
+          <div className="flex items-center justify-end py-2 text-sm">
             <div className="flex items-center gap-3">
               <span className="text-xs hidden md:inline">Follow us:</span>
               <a href="#" className="hover:text-accent-400 transition-colors" aria-label="Facebook">

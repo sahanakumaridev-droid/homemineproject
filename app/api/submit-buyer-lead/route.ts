@@ -5,7 +5,7 @@ import { sendEmail } from '@/lib/email';
 const createEmailHTML = (data: any) => {
   // Helper function to capitalize first letter of each word
   const capitalizeValue = (value: string): string => {
-    if (!value) return 'N/A';
+    if (!value || value === 'undefined' || value === 'null') return '';
     // Special handling for specific fields
     if (value === 'asap') return 'ASAP';
     if (value.includes('-')) {
@@ -19,6 +19,25 @@ const createEmailHTML = (data: any) => {
       word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
     ).join(' ');
   };
+
+  // Filter out empty fields
+  const fields = [
+    { label: 'Property Address', value: data.address },
+    { label: 'Full Name', value: (data.firstName || '') + ' ' + (data.lastName || '') },
+    { label: 'Email', value: data.email, isLink: true, linkType: 'email' },
+    { label: 'Phone Number', value: data.phone, isLink: true, linkType: 'tel' },
+    { label: 'Looking to', value: data.buyOrSell?.toUpperCase() },
+    { label: 'Property Type', value: capitalizeValue(data.propertyType || '') },
+    { label: 'Price Range', value: capitalizeValue(data.priceRange || '') },
+    { label: 'Timeline', value: capitalizeValue(data.timeline || '') },
+    { label: 'Current Stage', value: capitalizeValue(data.searchStage || '') },
+    { label: 'Pre-approved/Pre-qualified?', value: capitalizeValue(data.preapproved || ''), showIf: data.buyOrSell === 'buy' },
+    { label: 'Wants Mortgage Professional?', value: capitalizeValue(data.mortgageProfessional || ''), showIf: data.buyOrSell === 'buy' },
+  ].filter(field => {
+    // Only include fields that have values and meet showIf condition
+    if (field.showIf !== undefined && !field.showIf) return false;
+    return field.value && field.value.trim() !== '';
+  });
 
   return `
 <!DOCTYPE html>
@@ -52,54 +71,21 @@ const createEmailHTML = (data: any) => {
     
     <div class="content">
       <table class="info-table">
-        ${data.address ? `
-        <tr>
-          <td>Property Address</td>
-          <td><strong>${data.address}</strong></td>
-        </tr>
-        ` : ''}
-        <tr>
-          <td>Full Name</td>
-          <td>${capitalizeValue((data.firstName || '') + ' ' + (data.lastName || ''))}</td>
-        </tr>
-        <tr>
-          <td>Email</td>
-          <td><a href="mailto:${data.email}" style="color: #2563eb; text-decoration: none;">${data.email || 'N/A'}</a></td>
-        </tr>
-        <tr>
-          <td>Phone Number</td>
-          <td><a href="tel:${data.phone}" style="color: #2563eb; text-decoration: none;">${data.phone || 'N/A'}</a></td>
-        </tr>
-        <tr>
-          <td>Looking to</td>
-          <td><strong>${data.buyOrSell ? data.buyOrSell.toUpperCase() : 'N/A'}</strong></td>
-        </tr>
-        <tr>
-          <td>Property Type</td>
-          <td>${capitalizeValue(data.propertyType || '')}</td>
-        </tr>
-        <tr>
-          <td>Price Range</td>
-          <td>${capitalizeValue(data.priceRange || '')}</td>
-        </tr>
-        <tr>
-          <td>Timeline</td>
-          <td>${capitalizeValue(data.timeline || '')}</td>
-        </tr>
-        <tr>
-          <td>Current Stage</td>
-          <td>${capitalizeValue(data.searchStage || '')}</td>
-        </tr>
-        ${data.buyOrSell === 'buy' ? `
-        <tr>
-          <td>Pre-approved/Pre-qualified?</td>
-          <td>${capitalizeValue(data.preapproved || '')}</td>
-        </tr>
-        <tr>
-          <td>Wants Mortgage Professional?</td>
-          <td>${capitalizeValue(data.mortgageProfessional || '')}</td>
-        </tr>
-        ` : ''}
+        ${fields.map(field => {
+          let formattedValue = field.value;
+          if (field.isLink && field.linkType === 'email') {
+            formattedValue = `<a href="mailto:${field.value}" style="color: #2563eb; text-decoration: none;">${field.value}</a>`;
+          } else if (field.isLink && field.linkType === 'tel') {
+            formattedValue = `<a href="tel:${field.value}" style="color: #2563eb; text-decoration: none;">${field.value}</a>`;
+          }
+          
+          return `
+            <tr>
+              <td>${field.label}</td>
+              <td>${formattedValue}</td>
+            </tr>
+          `;
+        }).join('')}
       </table>
     </div>
     

@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Logo } from '@/components/ui/Logo';
 
 export const Footer: React.FC = () => {
@@ -9,10 +10,19 @@ export const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Company Info with Logo */}
           <div>
-            <div className="mb-4">
+            <div className="mb-4 flex items-center gap-4">
               <Logo size="md" />
+              <div className="h-14 w-px bg-neutral-700"></div>
+              <Image 
+                src="/images/exp_logo.png" 
+                alt="eXp Realty" 
+                width={200} 
+                height={80}
+                className="h-20 w-auto"
+                style={{ filter: 'brightness(0) invert(1)' }}
+              />
             </div>
-            <p className="text-sm mb-4">
+            <p className="text-sm mb-4 text-neutral-300">
               Your trusted partner in finding the perfect home. We're committed to making your real estate journey smooth and successful.
             </p>
             {/* Social Media Icons */}
@@ -38,7 +48,7 @@ export const Footer: React.FC = () => {
           {/* Quick Links */}
           <div>
             <h4 className="text-white font-semibold mb-4">Quick Links</h4>
-            <ul className="space-y-2 text-sm">
+            <ul className="space-y-2 text-sm text-neutral-300">
               <li>
                 <Link href="/" className="hover:text-primary-400 transition-colors">
                   Home
@@ -65,7 +75,7 @@ export const Footer: React.FC = () => {
           {/* Services */}
           <div>
             <h4 className="text-white font-semibold mb-4">Services</h4>
-            <ul className="space-y-2 text-sm">
+            <ul className="space-y-2 text-sm text-neutral-300">
               <li>Buy Property</li>
               <li>Sell Property</li>
             </ul>
@@ -74,15 +84,18 @@ export const Footer: React.FC = () => {
           {/* Contact */}
           <div>
             <h4 className="text-white font-semibold mb-4">Contact Us</h4>
-            <ul className="space-y-2 text-sm">
-              <li>Email: info@homemine.com</li>
+            <ul className="space-y-2 text-sm text-neutral-300">
+              <li>Email: <a href="mailto:chris@homemine.com" className="hover:text-primary-400 transition-colors">info@homemine.com</a></li>
               <li>Address: 303 North Glenoaks Boulevard #200, Burbank, CA, USA</li>
             </ul>
           </div>
         </div>
 
-        <div className="border-t border-neutral-700 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center text-sm">
-          <p>&copy; {new Date().getFullYear()} <span className="font-inter font-semibold">HomeMine</span>. All rights reserved.</p>
+        <div className="border-t border-neutral-700 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-neutral-300">
+          <div>
+            <p>&copy; {new Date().getFullYear()} <span className="font-inter font-semibold">HomeMine</span>. All rights reserved.</p>
+            <p className="text-xs text-neutral-300 mt-1">eXp Realty of California - CA DRE# 02188471</p>
+          </div>
           <div className="flex space-x-6 mt-4 md:mt-0">
             <Link href="/privacy" className="hover:text-primary-400 transition-colors">
               Privacy Policy
