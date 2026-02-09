@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Test - HomeMine</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+            padding: 40px;
+        }
+        
+        h1 {
+            color: #2563eb;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #334155;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        select, input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        button:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            display: none;
+        }
+        
+        .result.success {
+            background: #dcfce7;
+            border: 2px solid #16a34a;
+            color: #166534;
+            display: block;
+        }
+        
+        .result.error {
+            background: #fee2e2;
+            border: 2px solid #dc2626;
+            color: #991b1b;
+            display: block;
+        }
+        
+        .result.loading {
+            background: #dbeafe;
+            border: 2px solid #2563eb;
+            color: #1e40af;
+            display: block;
+        }
+        
+        .result-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid currentColor;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .result-details {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-top: 8px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .info-box {
+            background: #f1f5f9;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #475569;
+        }
+        
+        .info-box strong {
+            color: #1e293b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📧 Email Test</h1>
+        <p class="subtitle">Test your email configuration</p>
+        
+        <div class="info-box">
+            <strong>💡 Tip:</strong> Make sure your environment variables are set in <code>.env.local</code> before testing.
+        </div>
+        
+        <form id="emailForm">
+            <div class="form-group">
+                <label for="provider">Email Provider</label>
+                <select id="provider" name="provider" required>
+                    <option value="gmail">Gmail SMTP</option>
+                    <option value="brevo">Brevo (Sendinblue)</option>
+                    <option value="default">Default SMTP</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="recipient">Recipient Email</label>
+                <input 
+                    type="email" 
+                    id="recipient" 
+                    name="recipient" 
+                    placeholder="test@example.com"
+                    required
+                />
+            </div>
+            
+            <button type="submit" id="submitBtn">
+                Send Test Email
+            </button>
+        </form>
+        
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('emailForm');
+        const resultDiv = document.getElementById('result');
+        const submitBtn = document.getElementById('submitBtn');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const provider = document.getElementById('provider').value;
+            const recipient = document.getElementById('recipient').value;
+            
+            // Show loading state
+            resultDiv.className = 'result loading';
+            resultDiv.innerHTML = `
+                <div class="result-title">
+                    <div class="spinner"></div>
+                    Sending test email...
+                </div>
+                <div class="result-details">Provider: ${provider}<br>To: ${recipient}</div>
+            `;
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Sending...';
+            
+            try {
+                const response = await fetch('/api/test-email', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        provider: provider,
+                        to: recipient,
+                    }),
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <div class="result-title">✅ Email sent successfully!</div>
+                        <div class="result-details">
+                            Provider: ${data.provider}<br>
+                            Message ID: ${data.messageId}<br>
+                            Sent to: ${data.recipient}<br>
+                            Time: ${new Date(data.timestamp).toLocaleString()}
+                        </div>
+                    `;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.innerHTML = `
+                        <div class="result-title">❌ Email failed to send</div>
+                        <div class="result-details">
+                            Error: ${data.error}<br>
+                            ${data.code ? `Code: ${data.code}<br>` : ''}
+                            Provider: ${data.provider || provider}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `
+                    <div class="result-title">❌ Request failed</div>
+                    <div class="result-details">
+                        Error: ${error.message}<br>
+                        Check console for details
+                    </div>
+                `;
+                console.error('Test failed:', error);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Send Test Email';
+            }
+        });
+    </script>
+</body>
+</html>

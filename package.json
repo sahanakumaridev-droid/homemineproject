@@ -6,7 +6,11 @@
     "dev": "next dev",
     "build": "next build && node scripts/post-build.js",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:email": "node scripts/test-email-production.js",
+    "test:email:gmail": "node scripts/test-email-production.js --provider=gmail",
+    "test:email:brevo": "node scripts/test-email-production.js --provider=brevo",
+    "test:email:resend": "node scripts/test-email-production.js --provider=resend"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
