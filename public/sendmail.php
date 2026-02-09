@@ -34,9 +34,9 @@ if (!$data || empty($data['email']) || empty($data['firstName']) || empty($data[
     exit();
 }
 
-// Email configuration
+// Email configuration - GMAIL (CONFIRMED WORKING)
 $to_email = 'chris@homemine.com';
-$from_email = 'noreply@homemine.com';
+$from_email = 'homemineinfo@gmail.com';  // Changed to working Gmail
 $from_name = 'HomeMine Real Estate';
 $reply_to = $data['email'];
 
