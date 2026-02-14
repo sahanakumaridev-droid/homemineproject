@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Form Submission</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; }
+        input, button { display: block; width: 100%; margin: 10px 0; padding: 10px; font-size: 16px; }
+        button { background: #2563eb; color: white; border: none; cursor: pointer; }
+        button:disabled { background: #ccc; }
+        #result { margin-top: 20px; padding: 15px; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <h1>Test Form Submission</h1>
+    <form id="testForm">
+        <input type="text" id="firstName" placeholder="First Name" value="Test" required>
+        <input type="text" id="lastName" placeholder="Last Name" value="User" required>
+        <input type="email" id="email" placeholder="Email" value="test@example.com" required>
+        <input type="tel" id="phone" placeholder="Phone" value="5551234567" required>
+        <button type="submit" id="submitBtn">Submit Test</button>
+    </form>
+    <div id="result"></div>
+
+    <script>
+        document.getElementById('testForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const resultDiv = document.getElementById('result');
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+            resultDiv.innerHTML = '';
+            
+            const data = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                buyOrSell: 'buy',
+                propertyType: 'single-family',
+                priceRange: '350k-500k',
+                timeline: 'asap'
+            };
+            
+            console.log('Sending data:', data);
+            
+            try {
+                const response = await fetch('/sendmail.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                console.log('Response status:', response.status);
+                console.log('Response headers:', [...response.headers.entries()]);
+                
+                const result = await response.json();
+                console.log('Response data:', result);
+                
+                if (result.success) {
+                    resultDiv.className = 'success';
+                    resultDiv.innerHTML = `
+                        <strong>✅ Success!</strong><br>
+                        ${result.message}<br>
+                        Timestamp: ${result.timestamp || 'N/A'}
+                    `;
+                } else {
+                    resultDiv.className = 'error';
+                    resultDiv.innerHTML = `
+                        <strong>❌ Error</strong><br>
+                        ${result.error}<br>
+                        ${result.details ? 'Details: ' + result.details : ''}
+                    `;
+                }
+            } catch (error) {
+                console.error('Fetch error:', error);
+                resultDiv.className = 'error';
+                resultDiv.innerHTML = `
+                    <strong>❌ Network Error</strong><br>
+                    ${error.message}<br>
+                    Check browser console for details.
+                `;
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Test';
+            }
+        });
+    </script>
+</body>
+</html>

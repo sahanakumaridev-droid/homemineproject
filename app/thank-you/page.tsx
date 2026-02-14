@@ -4,8 +4,17 @@ import { useEffect } from 'react';
 import { useFormContext } from '@/context/FormContext';
 import { Button } from '@/components/ui/Button';
 import Link from 'next/link';
+import Script from 'next/script';
 
 export default function ThankYouPage() {
+  useEffect(() => {
+    // Fire conversion event when page loads
+    if (typeof window !== 'undefined' && (window as any).gtag) {
+      (window as any).gtag('event', 'conversion', {
+        'send_to': 'AW-17928617900/ohDICNP36fMbEKz_g-VC'
+      });
+    }
+  }, []);
   return (
     <div className="min-h-screen bg-neutral-50 flex items-center justify-center px-4">
       <div className="max-w-2xl w-full text-center">

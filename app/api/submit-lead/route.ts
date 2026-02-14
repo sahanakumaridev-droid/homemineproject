@@ -1,167 +1,136 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { simpleLeadSchema } from '@/lib/validations/formSchemas';
-import { z } from 'zod';
-import { sendEmail } from '@/lib/email';
-
-// Email template for HomeMine with compact table format
-const createEmailHTML = (data: any) => {
-  // Helper function to capitalize first letter of each word
-  const capitalizeValue = (value: string): string => {
-    if (!value || value === 'undefined' || value === 'null') return '';
-    const strValue = String(value);
-    // Special handling for specific values
-    if (strValue === 'asap') return 'ASAP';
-    if (strValue.includes('-')) {
-      return strValue.split('-').map(word => 
-        word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
-      ).join('-');
-    }
-    return strValue.split(' ').map(word => 
-      word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
-    ).join(' ');
-  };
-  
-  // Create field list with proper formatting
-  const fieldMapping: { [key: string]: { label: string; isLink?: boolean; linkType?: string } } = {
-    firstName: { label: 'First Name' },
-    lastName: { label: 'Last Name' },
-    fullName: { label: 'Full Name' },
-    email: { label: 'Email', isLink: true, linkType: 'email' },
-    phone: { label: 'Phone Number', isLink: true, linkType: 'tel' },
-    buyOrSell: { label: 'Looking to' },
-    propertyType: { label: 'Property Type' },
-    priceRange: { label: 'Price Range' },
-    timeline: { label: 'Timeline' },
-    zipCode: { label: 'Zip Code' },
-  };
-
-  const entries = Object.entries(data)
-    .filter(([key]) => key !== 'submittedAt' && fieldMapping[key])
-    .filter(([_, value]) => value && String(value).trim() !== '')
-    .map(([key, value]) => {
-      const field = fieldMapping[key];
-      const strValue = String(value || '');
-      
-      let formattedValue;
-      if (field.isLink && field.linkType === 'email') {
-        formattedValue = `<a href="mailto:${strValue}" style="color: #2563eb; text-decoration: none;">${strValue}</a>`;
-      } else if (field.isLink && field.linkType === 'tel') {
-        formattedValue = `<a href="tel:${strValue}" style="color: #2563eb; text-decoration: none;">${strValue}</a>`;
-      } else if (key === 'buyOrSell') {
-        formattedValue = `<strong>${strValue.toUpperCase()}</strong>`;
-      } else {
-        formattedValue = capitalizeValue(strValue);
-      }
-      
-      return { label: field.label, value: formattedValue };
-    });
-  
-  return `
-<!DOCTYPE html>
-<html>
-<head>
-  <style>
-    body { font-family: Arial, sans-serif; line-height: 1.4; color: #333; background-color: #f4f4f4; margin: 0; padding: 10px; }
-    .container { max-width: 600px; margin: 0 auto; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-    .header { background: linear-gradient(135deg, #2563eb 0%, #f97316 100%); color: white; padding: 20px; text-align: center; }
-    .header h1 { margin: 0; font-size: 22px; font-weight: bold; }
-    .header p { margin: 5px 0 0 0; font-size: 14px; opacity: 0.9; }
-    .content { padding: 15px; }
-    .info-table { width: 100%; border-collapse: collapse; border: 1px solid #e5e7eb; font-size: 14px; }
-    .info-table tr { border-bottom: 1px solid #e5e7eb; }
-    .info-table tr:last-child { border-bottom: none; }
-    .info-table td { padding: 8px 10px; vertical-align: top; }
-    .info-table td:first-child { font-weight: bold; color: #1f2937; width: 35%; background: #f9fafb; }
-    .info-table td:last-child { color: #4b5563; width: 65%; }
-    .footer { background: #1f2937; color: white; padding: 15px; text-align: center; font-size: 12px; }
-    .footer p { margin: 3px 0; }
-    .badge { display: inline-block; padding: 4px 12px; background: #10b981; color: white; border-radius: 15px; font-size: 11px; font-weight: bold; margin-top: 5px; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="header">
-      <h1>🏠 HomeMine Real Estate</h1>
-      <p>New Lead Submission</p>
-      <span class="badge">NEW LEAD</span>
-    </div>
-    
-    <div class="content">
-      <table class="info-table">
-        ${entries.map(entry => `
-            <tr>
-              <td>${entry.label}</td>
-              <td>${entry.value}</td>
-            </tr>
-          `).join('')}
-      </table>
-    </div>
-    
-    <div class="footer">
-      <p style="margin: 0;"><strong>HomeMine Real Estate</strong></p>
-      <p style="margin: 3px 0; opacity: 0.8;">Submitted: ${new Date().toLocaleString('en-US', { 
-        month: 'short', 
-        day: 'numeric',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      })}</p>
-    </div>
-  </div>
-</body>
-</html>
-  `;
-};
+import nodemailer from 'nodemailer';
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    
-    // Basic validation for new streamlined form
-    if (!body.email || (!body.firstName || !body.lastName) || !body.phone) {
+    const data = await request.json();
+
+    // Validate required fields
+    if (!data.email || !data.firstName || !data.lastName || !data.phone) {
       return NextResponse.json(
-        {
-          success: false,
-          error: 'Missing required fields: firstName, lastName, email, and phone are required',
-        },
+        { success: false, error: 'Missing required fields' },
         { status: 400 }
       );
     }
 
-    // Combine firstName and lastName
-    const fullName = `${body.firstName || ''} ${body.lastName || ''}`.trim();
-    const validatedData = { ...body, fullName };
-    
-    console.log('Lead submitted:', validatedData);
-    
-    // Send email notification to chris@homemine.com
-    try {
-      const emailHTML = createEmailHTML(validatedData);
-      const subject = `New HomeMine Lead: ${fullName} - ${body.buyOrSell === 'buy' ? 'Buyer' : 'Seller'}`;
-      const recipientEmail = process.env.EMAIL_TO || 'chris@homemine.com';
-      
-      await sendEmail(recipientEmail, subject, emailHTML);
-      console.log(`Email sent successfully to ${recipientEmail}`);
-    } catch (emailError) {
-      console.error('Email sending failed:', emailError);
-    }
-    
-    return NextResponse.json(
-      { 
-        success: true, 
-        message: 'Lead submitted successfully',
-        data: validatedData 
+    // Determine lead type
+    const leadType = data.buyOrSell === 'buy' ? 'BUYER LEAD' : 'SELLER LEAD';
+
+    // Create email transporter using Microsoft 365 SMTP
+    const transporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST || 'smtp.office365.com',
+      port: parseInt(process.env.SMTP_PORT || '587'),
+      secure: false, // STARTTLS
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
       },
-      { status: 200 }
-    );
+      tls: {
+        ciphers: 'SSLv3',
+        rejectUnauthorized: false,
+      },
+    });
+
+    // Build HTML email
+    const html = `
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+body{font-family:Arial,sans-serif;line-height:1.6;color:#333;background:#f4f4f4;margin:0;padding:20px}
+.container{max-width:600px;margin:0 auto;background:white;border-radius:10px;padding:30px;box-shadow:0 2px 10px rgba(0,0,0,0.1)}
+.header{background:#2563eb;color:white;padding:20px;text-align:center;border-radius:10px;margin-bottom:20px}
+.badge{background:#10b981;color:white;padding:5px 15px;border-radius:15px;font-size:12px;font-weight:bold;display:inline-block;margin-top:10px}
+.info{margin:10px 0;padding:15px;background:#f9f9f9;border-radius:5px;border-left:4px solid #2563eb}
+.label{font-weight:bold;color:#2563eb;display:block;margin-bottom:5px}
+.value{color:#333}
+.footer{margin-top:30px;padding:20px;background:#1f2937;color:white;text-align:center;border-radius:10px}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+<h1>HomeMine Real Estate</h1>
+<p style="margin:5px 0;">New Lead Submission</p>
+<span class="badge">${leadType}</span>
+</div>
+
+<div class="info">
+<span class="label">Name:</span>
+<span class="value">${data.firstName} ${data.lastName}</span>
+</div>
+
+<div class="info">
+<span class="label">Email:</span>
+<span class="value"><a href="mailto:${data.email}">${data.email}</a></span>
+</div>
+
+<div class="info">
+<span class="label">Phone:</span>
+<span class="value"><a href="tel:${data.phone}">${data.phone}</a></span>
+</div>
+
+${data.address ? `<div class="info">
+<span class="label">Address:</span>
+<span class="value">${data.address}</span>
+</div>` : ''}
+
+${data.buyOrSell ? `<div class="info">
+<span class="label">Looking to:</span>
+<span class="value"><strong>${data.buyOrSell.toUpperCase()}</strong></span>
+</div>` : ''}
+
+${data.propertyType ? `<div class="info">
+<span class="label">Property Type:</span>
+<span class="value">${data.propertyType}</span>
+</div>` : ''}
+
+${data.priceRange ? `<div class="info">
+<span class="label">Price Range:</span>
+<span class="value">${data.priceRange}</span>
+</div>` : ''}
+
+${data.timeline ? `<div class="info">
+<span class="label">Timeline:</span>
+<span class="value">${data.timeline}</span>
+</div>` : ''}
+
+${data.preApproved ? `<div class="info">
+<span class="label">Pre-Approved:</span>
+<span class="value">${data.preApproved}</span>
+</div>` : ''}
+
+${data.message ? `<div class="info">
+<span class="label">Message:</span>
+<span class="value">${data.message}</span>
+</div>` : ''}
+
+<div class="footer">
+<p style="margin:5px 0;"><strong>HomeMine Real Estate</strong></p>
+<p style="margin:5px 0;font-size:14px;">Submitted: ${new Date().toLocaleString()}</p>
+</div>
+</div>
+</body>
+</html>`;
+
+    // Send email (self-sending to chris@homemine.com)
+    const emailFrom = process.env.EMAIL_FROM || 'chris@homemine.com';
+    const emailTo = process.env.EMAIL_TO || 'chris@homemine.com';
     
+    await transporter.sendMail({
+      from: `HomeMine Real Estate <${emailFrom}>`,
+      to: emailTo,
+      replyTo: data.email,
+      subject: `New HomeMine Lead: ${data.firstName} ${data.lastName}`,
+      html: html,
+    });
+
+    return NextResponse.json({ success: true, message: 'Lead submitted successfully' });
   } catch (error) {
-    console.error('Submission error:', error);
+    console.error('Email submission error:', error);
     return NextResponse.json(
-      { 
-        success: false, 
-        error: 'An unexpected error occurred' 
-      },
+      { success: false, error: 'Failed to send email' },
       { status: 500 }
     );
   }

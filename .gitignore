@@ -26,9 +26,12 @@ yarn-error.log*
 .env*.local
 .env
 
-# vercel
-.vercel
+# email credentials
+public/email-config.php
+out/email-config.php
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+*.md
+

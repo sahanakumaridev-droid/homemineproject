@@ -106,6 +106,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 'enhanced_conversions': true,
                 'allow_enhanced_conversions': true
               });
+              gtag('config', 'AW-17928617900');
             `,
           }}
         />

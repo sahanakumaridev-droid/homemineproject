@@ -20,7 +20,7 @@ const transporter = nodemailer.createTransport({
 export async function sendEmail(to: string, subject: string, html: string) {
   try {
     const info = await transporter.sendMail({
-      from: `"HomeMine Real Estate" <${process.env.SMTP_USER || 'homemineinfo@gmail.com'}>`,
+      from: `"${process.env.EMAIL_FROM_NAME || 'HomeMine Real Estate'}" <${process.env.EMAIL_FROM || process.env.SMTP_USER || 'chris@homemine.com'}>`,
       to,
       subject,
       html,

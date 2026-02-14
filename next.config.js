@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Enable static export for GoDaddy cPanel
+  // Enable static export for GoDaddy cPanel deployment
   output: 'export',
   
   // Required for proper routing on Apache servers (GoDaddy)
