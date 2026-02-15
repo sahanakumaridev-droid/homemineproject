@@ -114,13 +114,15 @@ ${data.message ? `<div class="info">
 </body>
 </html>`;
 
-    // Send email (self-sending to chris@homemine.com)
+    // Send email to primary recipient with CC
     const emailFrom = process.env.EMAIL_FROM || 'chris@homemine.com';
-    const emailTo = process.env.EMAIL_TO || 'chris@homemine.com';
+    const emailTo = process.env.EMAIL_TO || 'homemineinfo@gmail.com';
+    const emailCC = process.env.EMAIL_CC || 'chrisjonesdre@gmail.com';
     
     await transporter.sendMail({
       from: `HomeMine Real Estate <${emailFrom}>`,
       to: emailTo,
+      cc: emailCC,
       replyTo: data.email,
       subject: `New HomeMine Buyer Lead: ${data.firstName} ${data.lastName}`,
       html: html,

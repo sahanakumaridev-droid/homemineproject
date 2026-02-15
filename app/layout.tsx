@@ -110,6 +110,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             `,
           }}
         />
+        
+        {/* Google Ads Conversion Event - Thank You Page */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              if (window.location.pathname === '/thank-you' || window.location.pathname === '/thank-you/') {
+                window.addEventListener('load', function() {
+                  gtag('event', 'conversion', {'send_to': 'AW-17928617900/ohDICNP36fMbEKz_g-VC'});
+                });
+              }
+            `,
+          }}
+        />
       </head>
       <body className="font-sans">
         {/* Google Tag Manager (noscript) */}
