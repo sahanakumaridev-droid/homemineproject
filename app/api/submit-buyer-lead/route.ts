@@ -114,15 +114,21 @@ ${data.message ? `<div class="info">
 </body>
 </html>`;
 
-    // Send email to primary recipient with CC
+    // Send email to all recipients (guaranteed delivery)
     const emailFrom = process.env.EMAIL_FROM || 'chris@homemine.com';
     const emailTo = process.env.EMAIL_TO || 'homemineinfo@gmail.com';
     const emailCC = process.env.EMAIL_CC || 'chrisjonesdre@gmail.com';
     
+    // Combine all recipients into a single array
+    const toRecipients = emailTo.split(',').map(e => e.trim()).filter(Boolean);
+    const ccRecipients = emailCC.split(',').map(e => e.trim()).filter(Boolean);
+    const allRecipients = [...toRecipients, ...ccRecipients].join(', ');
+    
+    console.log('Sending email to:', allRecipients);
+    
     await transporter.sendMail({
       from: `HomeMine Real Estate <${emailFrom}>`,
-      to: emailTo,
-      cc: emailCC,
+      to: allRecipients,
       replyTo: data.email,
       subject: `New HomeMine Buyer Lead: ${data.firstName} ${data.lastName}`,
       html: html,

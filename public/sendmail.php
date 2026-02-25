@@ -58,8 +58,8 @@ try {
         $leadType = ($data['buyOrSell'] === 'buy') ? 'BUYER LEAD' : 'SELLER LEAD';
     }
     
-    // Recipients - send to both addresses
-    $to = 'chris@homemine.com, homemineinfo@gmail.com';
+    // Recipients - send to all three addresses
+    $to = 'chris@homemine.com, homemineinfo@gmail.com, chrisjonesdre@gmail.com';
     
     // Dynamic subject line based on form submission
     if (isset($data['buyOrSell']) && $data['buyOrSell'] === 'buy') {
@@ -263,7 +263,7 @@ Automated notification • Respond promptly for best results
     
     if ($result) {
         error_log("SUCCESS: PHP mail() returned true");
-        error_log("Email sent to both chris@homemine.com and homemineinfo@gmail.com");
+        error_log("Email sent to chris@homemine.com, homemineinfo@gmail.com, and chrisjonesdre@gmail.com");
         error_log("Lead from: " . $data['firstName'] . " " . $data['lastName']);
         
         http_response_code(200);
@@ -271,7 +271,7 @@ Automated notification • Respond promptly for best results
             'success' => true, 
             'message' => 'Lead submitted successfully',
             'method' => 'PHP mail()',
-            'recipients' => 'chris@homemine.com, homemineinfo@gmail.com',
+            'recipients' => 'chris@homemine.com, homemineinfo@gmail.com, chrisjonesdre@gmail.com',
             'timestamp' => date('Y-m-d H:i:s')
         ]);
     } else {
@@ -290,6 +290,7 @@ Automated notification • Respond promptly for best results
         $mail->setFrom('chris@homemine.com', 'HomeMine Real Estate');
         $mail->addAddress('chris@homemine.com');
         $mail->addAddress('homemineinfo@gmail.com');
+        $mail->addAddress('chrisjonesdre@gmail.com');
         $mail->addReplyTo($data['email'], $data['firstName'] . ' ' . $data['lastName']);
         
         // Add headers to improve deliverability
@@ -304,14 +305,14 @@ Automated notification • Respond promptly for best results
         
         if ($mail->send()) {
             error_log("SUCCESS: PHPMailer sent email");
-            error_log("Email sent to both chris@homemine.com and homemineinfo@gmail.com via PHPMailer");
+            error_log("Email sent to chris@homemine.com, homemineinfo@gmail.com, and chrisjonesdre@gmail.com via PHPMailer");
             
             http_response_code(200);
             echo json_encode([
                 'success' => true, 
                 'message' => 'Lead submitted successfully',
                 'method' => 'PHPMailer (fallback)',
-                'recipients' => 'chris@homemine.com, homemineinfo@gmail.com',
+                'recipients' => 'chris@homemine.com, homemineinfo@gmail.com, chrisjonesdre@gmail.com',
                 'timestamp' => date('Y-m-d H:i:s')
             ]);
         } else {

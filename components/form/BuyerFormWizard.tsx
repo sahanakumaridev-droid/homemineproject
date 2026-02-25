@@ -435,7 +435,7 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
                 setErrors(newErrors);
               }
             }}
-            placeholder="(555) 123-4567"
+            placeholder="Phone number"
             maxLength={20}
             className={`w-full px-6 py-4 text-lg border-2 rounded-xl focus:outline-none focus:ring-2 transition-all ${
               errors.phone ? 'border-red-500 focus:border-red-500 focus:ring-red-100' : 'border-gray-300 focus:border-primary-500 focus:ring-primary-100'

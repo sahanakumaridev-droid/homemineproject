@@ -65,7 +65,7 @@ export const Step1: React.FC<Step1Props> = ({ data, onNext, onBack }) => {
         type="tel"
         {...register('phone')}
         error={errors.phone?.message}
-        placeholder="5551234567"
+        placeholder="Phone number"
       />
 
       <Input

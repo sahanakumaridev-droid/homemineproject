@@ -71,7 +71,7 @@ export const SellerStep2: React.FC<SellerStep2Props> = ({ data, onNext, onBack }
         type="tel"
         {...register('phone')}
         error={errors.phone?.message}
-        placeholder="5551234567"
+        placeholder="Phone number"
       />
 
       <div className="flex justify-end gap-4">
