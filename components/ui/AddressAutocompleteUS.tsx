@@ -62,71 +62,42 @@ export const AddressAutocompleteUS: React.FC<AddressAutocompleteUSProps> = ({
 
   const searchAddresses = async (query: string) => {
     try {
-      // Try Google Places API first (most accurate for US addresses)
-      if (typeof window !== 'undefined' && window.google?.maps?.places) {
-        const service = new window.google.maps.places.AutocompleteService();
-        
-        service.getPlacePredictions({
-          input: query,
-          types: ['address'],
-          componentRestrictions: { country: 'us' }
-        }, (predictions, status) => {
-          setIsLoading(false);
-          
-          if (status === window.google.maps.places.PlacesServiceStatus.OK && predictions) {
-            const results: AddressResult[] = predictions.map((prediction) => ({
-              formatted: prediction.description,
-              place_id: prediction.place_id
-            }));
-            
-            setSuggestions(results);
-            setShowSuggestions(results.length > 0);
-          } else {
-            // Fallback to free service
-            fallbackToFreeService(query);
-          }
-        });
-      } else {
-        // Google Maps not loaded, use fallback
-        fallbackToFreeService(query);
-      }
-    } catch (error) {
-      console.error('Address search error:', error);
-      fallbackToFreeService(query);
-    }
-  };
-
-  const fallbackToFreeService = async (query: string) => {
-    try {
-      // Use OpenStreetMap Nominatim as fallback
-      const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&addressdetails=1&limit=5&countrycodes=us`;
+      const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=5&lang=en`;
       
-      const response = await fetch(url, {
-        headers: {
-          'User-Agent': 'HomeMine Real Estate App'
-        }
-      });
+      const response = await fetch(url);
       
       if (response.ok) {
         const data = await response.json();
-        const results: AddressResult[] = data.map((item: any) => {
-          const addr = item.address || {};
-          return {
-            formatted: item.display_name,
-            street_number: addr.house_number,
-            route: addr.road,
-            locality: addr.city || addr.town || addr.village,
-            administrative_area_level_1: addr.state,
-            postal_code: addr.postcode,
-            country: 'United States'
-          };
-        });
+        const features = data.features || [];
+        const results: AddressResult[] = features
+          .map((item: any) => {
+            const p = item.properties || {};
+            const name = p.name || '';
+            const street = p.street || '';
+            const city = p.city || '';
+            const state = p.state || '';
+            let formatted = '';
+            if (p.housenumber && street) formatted = `${p.housenumber} ${street}`;
+            else if (street) formatted = street;
+            if (city) formatted = formatted ? `${formatted}, ${city}` : city;
+            if (state) formatted = formatted ? `${formatted}, ${state}` : state;
+            if (!formatted) formatted = name;
+            return {
+              formatted,
+              street_number: p.housenumber || '',
+              route: street,
+              locality: city,
+              administrative_area_level_1: state,
+              postal_code: p.postcode || '',
+              country: 'United States'
+            };
+          });
         
         setSuggestions(results);
         setShowSuggestions(results.length > 0);
       }
     } catch (error) {
-      console.error('Fallback geocoding failed:', error);
+      console.error('Geocoding failed:', error);
       setSuggestions([]);
       setShowSuggestions(false);
     } finally {
@@ -209,7 +180,7 @@ export const AddressAutocompleteUS: React.FC<AddressAutocompleteUSProps> = ({
           
           <div className="px-4 py-2 text-xs text-gray-500 bg-gray-50 border-t">
             <div className="flex items-center justify-between">
-              <span>Powered by Google Places</span>
+              <span>Powered by Photon (OpenStreetMap)</span>
               <span>US addresses only</span>
             </div>
           </div>

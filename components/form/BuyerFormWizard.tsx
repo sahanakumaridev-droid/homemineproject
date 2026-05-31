@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Logo } from '@/components/ui/Logo';
-import { AddressAutocompleteUS } from '@/components/ui/AddressAutocompleteUS';
 
 type FormData = {
   buyOrSell?: string;
@@ -19,16 +18,12 @@ type FormData = {
   agreeToTerms?: boolean;
 };
 
-interface BuyerFormWizardProps {
-  initialBuyOrSell?: 'buy' | 'sell';
-}
-
-export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSell }) => {
+export const BuyerFormWizard: React.FC = () => {
   const router = useRouter();
   
-  const [currentStep, setCurrentStep] = useState(initialBuyOrSell ? 1 : 0);
+  const [currentStep, setCurrentStep] = useState(0);
   const [formData, setFormData] = useState<FormData>({
-    buyOrSell: initialBuyOrSell,
+    buyOrSell: 'sell',
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
@@ -38,21 +33,17 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const address = params.get('address') || '';
-      const type = params.get('type') || initialBuyOrSell;
-      
-      console.log('URL params - address:', address, 'type:', type);
       
       setFormData(prev => ({
         ...prev,
-        buyOrSell: type === 'both' ? 'buy' : type,
         address: address,
       }));
       
-      if (type) {
+      if (address) {
         setCurrentStep(1);
       }
     }
-  }, [initialBuyOrSell]);
+  }, []);
 
   // Validation functions
   const validateEmail = (email: string): boolean => {
@@ -79,20 +70,12 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
 
   const nextStep = () => {
     let next = currentStep + 1;
-    // Skip mortgage questions (steps 5 and 6) if selling
-    if (formData.buyOrSell === 'sell' && next === 5) {
-      next = 7; // Skip to contact info
-    }
     setCurrentStep(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const prevStep = () => {
     let prev = currentStep - 1;
-    // Skip mortgage questions (steps 5 and 6) if selling
-    if (formData.buyOrSell === 'sell' && prev === 6) {
-      prev = 4; // Go back to search stage
-    }
     setCurrentStep(prev);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -155,11 +138,11 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
   };
 
   const steps = [
-    // Step 1: Buy or Sell
-    <div key="buyOrSell" className="animate-fade-in">
+    // Step 1: Property Type
+    <div key="propertyType" className="animate-fade-in">
       <div className="text-center max-w-3xl mx-auto mb-16">
         <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-          Find Top Agents In Your Area, Save Thousands!
+          Sell Your Home With Top Agents. Save Thousands!
         </h1>
         <p className="text-xl text-gray-600 mb-4">
           Get personalized Professional Matches and special discounted rates. Answer a few questions to get
@@ -169,44 +152,10 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
 
       <div className="text-center mb-12">
         <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-          Are you looking to buy or sell?
-        </h2>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
-        {[
-          { value: 'buy', label: 'Buy', icon: '🏠' },
-          { value: 'sell', label: 'Sell', icon: '🏡' },
-        ].map((option) => (
-          <button
-            key={option.value}
-            onClick={() => {
-              updateData({ buyOrSell: option.value });
-              nextStep();
-            }}
-            className="group relative p-12 bg-white border-2 border-gray-200 rounded-2xl hover:border-primary-500 hover:shadow-2xl transition-all duration-300"
-          >
-            <div className="text-center">
-              <div className="text-7xl mb-6 group-hover:scale-110 transition-transform">
-                {option.icon}
-              </div>
-              <div className="text-3xl font-bold text-gray-900">{option.label}</div>
-            </div>
-          </button>
-        ))}
-      </div>
-    </div>,
-
-    // Step 2: Property Type
-    <div key="propertyType" className="animate-fade-in">
-      <div className="text-center mb-12">
-        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-          {formData.buyOrSell === 'sell'
-            ? 'What type of property are you looking to sell?'
-            : 'What type of property are you looking to buy?'}
+          What type of property are you looking to sell?
         </h2>
         <p className="text-lg text-gray-600">
-          Get instant notifications of new property listings first.
+          Get matched with agents who specialize in your property type.
         </p>
       </div>
 
@@ -238,13 +187,11 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
       </div>
     </div>,
 
-    // Step 3: Price Range
+    // Step 2: Price Range
     <div key="priceRange" className="animate-fade-in">
       <div className="text-center mb-12">
         <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-          {formData.buyOrSell === 'sell'
-            ? 'What is your estimated property value?'
-            : 'Approximately, how much are you looking to spend?'}
+          What is your estimated property value?
         </h2>
         <p className="text-lg text-gray-600">
           We'll match you with top-rated agents with experience in your price range!
@@ -276,20 +223,16 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
           </button>
         ))}
       </div>
-
-
     </div>,
 
-    // Step 4: Timeline (Auto-advance) - REMOVED "Where are you in search" step
+    // Step 3: Timeline
     <div key="timeline" className="animate-fade-in">
       <div className="text-center mb-12">
         <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-          {formData.buyOrSell === 'sell'
-            ? 'Approximately, how quickly do you want to sell?'
-            : 'Approximately, how quickly do you want to buy?'}
+          Approximately, how quickly do you want to sell?
         </h2>
         <p className="text-lg text-gray-600">
-          We'll match you with top-rated agents with experience in your price range!
+          We'll match you with top-rated agents who can work with your timeline!
         </p>
       </div>
 
@@ -320,11 +263,11 @@ export const BuyerFormWizard: React.FC<BuyerFormWizardProps> = ({ initialBuyOrSe
       </div>
     </div>,
 
-    // Step 5: Final - Contact Info (First Name, Last Name separate, No ZIP code)
+    // Step 4: Contact Info
     <div key="contact" className="animate-fade-in">
       <div className="text-center mb-12">
         <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-          Perfect! We will find agents in your area. 🎉
+          Perfect! We will find top agents to sell your home. 🎉
         </h2>
         <p className="text-lg text-gray-600">
           Get the best professional matches sent straight to your inbox. Our service is 100% free. With no

@@ -67,7 +67,7 @@ export const ChatWidget: React.FC = () => {
             <div className="flex-1">
               <p className="font-semibold text-neutral-900 text-sm mb-1"><span className="font-inter font-bold">HomeMine</span> Support</p>
               <p className="text-sm text-neutral-700">
-                👋 Hi! Need help finding your perfect home? I'm here to assist you!
+                👋 Hi! Need help selling your home? I'm here to assist you!
               </p>
             </div>
           </div>
@@ -104,7 +104,7 @@ export const ChatWidget: React.FC = () => {
               <div className="flex-1">
                 <div className="bg-white rounded-2xl rounded-tl-none p-3 shadow-sm">
                   <p className="text-sm text-neutral-800">
-                    👋 Hello! Welcome to <span className="font-inter font-semibold">HomeMine</span>. How can I help you find your perfect home today?
+                    👋 Hello! Welcome to <span className="font-inter font-semibold">HomeMine</span>. How can I help you sell your home today?
                   </p>
                 </div>
                 <p className="text-xs text-neutral-500 mt-1 ml-2">Just now</p>
@@ -113,9 +113,6 @@ export const ChatWidget: React.FC = () => {
             
             {/* Quick Reply Buttons */}
             <div className="space-y-2 ml-10">
-              <button className="w-full text-left px-4 py-3 bg-white hover:bg-primary-50 border border-primary-200 rounded-xl text-sm font-medium text-primary-700 transition-all hover:shadow-md">
-                🏠 I want to buy a home
-              </button>
               <button className="w-full text-left px-4 py-3 bg-white hover:bg-primary-50 border border-primary-200 rounded-xl text-sm font-medium text-primary-700 transition-all hover:shadow-md">
                 💰 I want to sell my property
               </button>

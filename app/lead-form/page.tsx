@@ -1,7 +1,6 @@
-'use client';
-
-import { BuyerFormWizard } from '@/components/form/BuyerFormWizard';
+import { redirect } from 'next/navigation';
 
 export default function LeadFormPage() {
-  return <BuyerFormWizard initialBuyOrSell="buy" />;
+  redirect('/sell');
 }
+

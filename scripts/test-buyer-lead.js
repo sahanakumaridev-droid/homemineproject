@@ -16,7 +16,7 @@ async function testBuyerLead() {
     firstName: 'Test',
     lastName: 'Buyer',
     email: 'testbuyer@example.com',
-    phone: '(555) 999-8888',
+    phone: '(000) 000-0000',
     buyOrSell: 'buy',
     propertyType: 'single-family',
     priceRange: '$300k-$500k',

@@ -130,7 +130,7 @@ ${data.message ? `<div class="info">
       from: `HomeMine Real Estate <${emailFrom}>`,
       to: allRecipients,
       replyTo: data.email,
-      subject: `New HomeMine Buyer Lead: ${data.firstName} ${data.lastName}`,
+      subject: `New HomeMine Seller Lead: ${data.firstName} ${data.lastName}`,
       html: html,
     });
 

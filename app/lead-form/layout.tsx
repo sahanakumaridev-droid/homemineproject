@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Get Matched with Top Real Estate Agents | HomeMine Lead Form',
-  description: 'Ready to buy or sell your home? Fill out the HomeMine lead form to get connected to trusted local agents, receive expert support, and start your real estate journey today.',
+  title: 'Get Matched with Top Real Estate Agents | HomeMine',
+  description: 'Sell your home through HomeMine\'s free agent matching. Get connected to trusted local agents, receive expert support, and start your selling journey today.',
   openGraph: {
-    title: 'Get Matched with Top Real Estate Agents | HomeMine Lead Form',
-    description: 'Ready to buy or sell your home? Fill out the HomeMine lead form to get connected to trusted local agents, receive expert support, and start your real estate journey today.',
+    title: 'Get Matched with Top Real Estate Agents | HomeMine',
+    description: 'Sell your home through HomeMine\'s free agent matching. Get connected to trusted local agents, receive expert support, and start your selling journey today.',
     type: 'website',
   },
 };

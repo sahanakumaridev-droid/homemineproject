@@ -33,7 +33,7 @@ export const HowItWorks: React.FC = () => {
       number: 1,
       title: 'Get Started in Minutes',
       description:
-        'Tell us about your home or what you\'re looking for. Our HomeMine Real Estate Concierge Team will reach out immediately to answer questions, offer guidance, and understand what matters most to you.',
+        'Tell us about the home you want to sell. Our HomeMine Real Estate Concierge Team will reach out immediately to answer questions, offer guidance, and understand what matters most to you.',
       icon: (
         <svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
@@ -57,7 +57,7 @@ export const HowItWorks: React.FC = () => {
       number: 3,
       title: 'Close the Deal with Confidence',
       description:
-        'Your professional guides you through every step, from viewing properties to negotiating the best deal. With expert support and transparent communication, you\'ll close with confidence.',
+        'Your professional guides you through every step, from listing to negotiating the best deal. With expert support and transparent communication, you\'ll sell with confidence.',
       icon: (
         <svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
@@ -106,7 +106,7 @@ export const HowItWorks: React.FC = () => {
               isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
             }`}
           >
-            Your journey to finding the perfect home starts here. We make it simple, fast, and stress-free.
+            Your journey to selling your home starts here. We make it simple, fast, and stress-free.
           </p>
         </div>
 
@@ -196,7 +196,7 @@ export const HowItWorks: React.FC = () => {
               Ready to Get Started?
             </h3>
             <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
-              Join thousands of satisfied clients who found their dream home with <span className="font-inter font-bold text-blue-600">HomeMine</span>
+              Join thousands of satisfied clients who sold their home with <span className="font-inter font-bold text-blue-600">HomeMine</span>
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
@@ -209,7 +209,7 @@ export const HowItWorks: React.FC = () => {
                 href="/get-started"
                 className="inline-flex items-center justify-center px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300"
               >
-                Find Your Home
+                Get Started
               </Link>
             </div>
           </div>

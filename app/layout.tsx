@@ -12,19 +12,15 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: 'HomeMine | Trusted Real Estate Partner – Sell & Buy Homes with Top Agents',
+  title: 'HomeMine | Sell Your Home with Top Agents – Save Thousands',
   description:
-    'Find your perfect home or sell with confidence using HomeMine\'s free concierge matching service. Connect with top local agents, save on commission, and close faster. No upfront fees.',
+    'Sell your home with confidence using HomeMine\'s free concierge matching service. Connect with top local agents, save on commission, and sell faster. No upfront fees.',
   keywords: [
     'real estate',
     'property',
-    'buy home',
     'sell home',
-    'rent property',
-    'investment',
     'homemine',
     'real estate agents',
-    'home buying',
     'home selling',
     'concierge service',
   ],
@@ -37,8 +33,8 @@ export const metadata: Metadata = {
     shortcut: '/favicon.svg',
   },
   openGraph: {
-    title: 'HomeMine | Trusted Real Estate Partner – Sell & Buy Homes with Top Agents',
-    description: 'Find your perfect home or sell with confidence using HomeMine\'s free concierge matching service. Connect with top local agents, save on commission, and close faster.',
+    title: 'HomeMine | Sell Your Home with Top Agents – Save Thousands',
+    description: 'Sell your home with confidence using HomeMine\'s free concierge matching service. Connect with top local agents, save on commission, and sell faster.',
     type: 'website',
   },
 };
@@ -69,7 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               name: 'HomeMine',
               url: 'https://www.homemine.com',
               logo: 'https://www.homemine.com/images/Homeminelogo.png',
-              description: 'Trusted Real Estate Partner – Connect with top local agents to buy or sell homes',
+              description: 'Trusted Real Estate Partner – Connect with top local agents to sell your home',
               contactPoint: {
                 '@type': 'ContactPoint',
                 contactType: 'Customer Service',
@@ -84,15 +80,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
 
-        {/* Google Maps - Load asynchronously to avoid blocking page render */}
-        {process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY && 
-         process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY !== 'your_google_maps_api_key_here' && (
-          <script
-            src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}&libraries=places&loading=async`}
-            async
-            defer
-          />
-        )}
+        {/* Google Maps script removed - using free Nominatim API instead */}
 
         {/* Google Analytics GA4 - Moved to HEAD as required by Google Ads */}
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-VFBE6MSGMN"></script>
@@ -111,18 +99,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
         
-        {/* Google Ads Conversion Event - Thank You Page */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              if (window.location.pathname === '/thank-you' || window.location.pathname === '/thank-you/') {
-                window.addEventListener('load', function() {
-                  gtag('event', 'conversion', {'send_to': 'AW-17928617900/ohDICNP36fMbEKz_g-VC'});
-                });
-              }
-            `,
-          }}
-        />
+
       </head>
       <body className="font-sans">
         {/* Google Tag Manager (noscript) */}
@@ -146,6 +123,21 @@ new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
 })(window,document,'script','dataLayer','GTM-TXT4CLNR');`,
+          }}
+        />
+        
+        {/* Google Ads Conversion Event - Thank You Page */}
+        <Script
+          id="google-ads-conversion"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              if (window.location.pathname === '/thank-you' || window.location.pathname === '/thank-you/') {
+                window.addEventListener('load', function() {
+                  gtag('event', 'conversion', {'send_to': 'AW-17928617900/ohDICNP36fMbEKz_g-VC'});
+                });
+              }
+            `,
           }}
         />
         

@@ -23,7 +23,7 @@ export const Footer: React.FC = () => {
               />
             </div>
             <p className="text-sm mb-4 text-neutral-300">
-              Your trusted partner in finding the perfect home. We're committed to making your real estate journey smooth and successful.
+              Your trusted partner in selling your home. We're committed to making your real estate journey smooth and successful.
             </p>
             {/* Social Media Icons */}
             <div className="flex gap-3 mt-4">
@@ -65,7 +65,7 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/lead-form" className="hover:text-primary-400 transition-colors">
+                <Link href="/sell" className="hover:text-primary-400 transition-colors">
                   Get Started
                 </Link>
               </li>
@@ -76,7 +76,6 @@ export const Footer: React.FC = () => {
           <div>
             <h4 className="text-white font-semibold mb-4">Services</h4>
             <ul className="space-y-2 text-sm text-neutral-300">
-              <li>Buy Property</li>
               <li>Sell Property</li>
             </ul>
           </div>
@@ -86,7 +85,17 @@ export const Footer: React.FC = () => {
             <h4 className="text-white font-semibold mb-4">Contact Us</h4>
             <ul className="space-y-2 text-sm text-neutral-300">
               <li>Email: <a href="mailto:chris@homemine.com" className="hover:text-primary-400 transition-colors">info@homemine.com</a></li>
-              <li>Address: 303 North Glenoaks Boulevard #200, Burbank, CA, USA</li>
+              <li>
+                Address:{' '}
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=303%20N%20Glenoaks%20Blvd%20Suite%20%23200%2C%20Burbank%2C%20CA%2091502"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-primary-400 transition-colors"
+                >
+                  303 N Glenoaks Blvd Suite #200, Burbank, CA 91502, USA
+                </a>
+              </li>
             </ul>
           </div>
         </div>

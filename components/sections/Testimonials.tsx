@@ -7,8 +7,8 @@ export const Testimonials: React.FC = () => {
     {
       id: '1',
       name: 'Sarah Johnson',
-      role: 'Homebuyer',
-      content: 'HomeMine made buying our first home a breeze. Their team was professional, knowledgeable, and always available to answer our questions.',
+      role: 'Home Seller',
+      content: 'HomeMine helped me sell my home fast and at a great price. Their team was professional, knowledgeable, and always available to answer our questions.',
       rating: 5,
     },
     {

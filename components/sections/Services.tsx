@@ -30,19 +30,6 @@ export const Services: React.FC = () => {
 
   const services = [
     {
-      title: 'Buy Property',
-      description: 'Find your perfect home with our extensive listings and expert guidance.',
-      icon: (
-        <svg className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-        </svg>
-      ),
-      gradient: 'from-blue-500 to-blue-600',
-      bgGradient: 'from-blue-50 to-blue-100',
-      link: '/lead-form?type=buy',
-      delay: '0ms',
-    },
-    {
       title: 'Sell Property',
       description: 'Get the best value for your property with our proven marketing strategies.',
       icon: (
@@ -52,8 +39,8 @@ export const Services: React.FC = () => {
       ),
       gradient: 'from-green-500 to-green-600',
       bgGradient: 'from-green-50 to-green-100',
-      link: '/sell-simple.html',
-      delay: '150ms',
+      link: '/sell',
+      delay: '0ms',
     },
   ];
 
@@ -98,17 +85,17 @@ export const Services: React.FC = () => {
                 isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
               }`}
             >
-              Comprehensive real estate services to meet all your property needs
+              Comprehensive real estate services to meet your property selling needs
             </p>
           </div>
 
           {/* Services Cards - Full width on mobile, 2/3 on desktop */}
           <div className="w-full lg:w-2/3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
+            <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:gap-8">
               {services.map((service, index) => (
                 <div
                   key={index}
-                  className={`transition-all duration-700 ${
+                  className={`w-full transition-all duration-700 ${
                     isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-8'
                   }`}
                   style={{ transitionDelay: service.delay }}

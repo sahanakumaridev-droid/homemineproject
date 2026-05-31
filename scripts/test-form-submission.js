@@ -15,7 +15,7 @@ async function testFormSubmission() {
     firstName: 'John',
     lastName: 'Doe',
     email: 'john.doe@example.com',
-    phone: '(555) 123-4567',
+    phone: '(000) 000-0000',
     buyOrSell: 'buy',
     propertyType: 'single-family',
     priceRange: '$300k-$500k',
