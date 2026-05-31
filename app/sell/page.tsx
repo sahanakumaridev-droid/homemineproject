@@ -1,7 +1,7 @@
 'use client';
 
-import { BuyerFormWizard } from '@/components/form/BuyerFormWizard';
+import { HomeValueForm } from '@/components/form/HomeValueForm';
 
 export default function SellPage() {
-  return <BuyerFormWizard />;
+  return <HomeValueForm />;
 }
