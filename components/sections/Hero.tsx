@@ -1,15 +1,37 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 
 export const Hero: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'sell'>('sell');
   const [searchValue, setSearchValue] = useState('');
-  const [addressSuggestions, setAddressSuggestions] = useState<any[]>([]);
+  const [addressSuggestions, setAddressSuggestions] = useState<{ description: string; place_id: string }[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [detectingLocation, setDetectingLocation] = useState(false);
+  const autocompleteService = useRef<any>(null);
+  const sessionToken = useRef<any>(null);
+
+  // Load Google Maps JS API once
+  useEffect(() => {
+    const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+    if (!apiKey || document.getElementById('google-maps-script')) return;
+
+    window.initGoogleMaps = () => {
+      if (window.google?.maps?.places) {
+        autocompleteService.current = new window.google.maps.places.AutocompleteService();
+        sessionToken.current = new window.google.maps.places.AutocompleteSessionToken();
+      }
+    };
+
+    const script = document.createElement('script');
+    script.id = 'google-maps-script';
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places&callback=initGoogleMaps`;
+    script.async = true;
+    script.defer = true;
+    document.head.appendChild(script);
+  }, []);
 
   const detectCurrentLocation = () => {
     if (!navigator.geolocation) return;
@@ -18,15 +40,13 @@ export const Hero: React.FC = () => {
       async (position) => {
         try {
           const { latitude, longitude } = position.coords;
+          const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
           const res = await fetch(
-            `https://photon.komoot.io/reverse?lat=${latitude}&lon=${longitude}&lang=en`
+            `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`
           );
           const data = await res.json();
-          const p = data.features?.[0]?.properties;
-          if (p) {
-            const label = [p.name, p.city, p.state].filter(Boolean).join(', ');
-            setSearchValue(label || `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`);
-          }
+          const address = data.results?.[0]?.formatted_address;
+          if (address) setSearchValue(address);
         } catch {} finally {
           setDetectingLocation(false);
         }
@@ -36,81 +56,59 @@ export const Hero: React.FC = () => {
     );
   };
 
-  // Seller-only: user enters address manually, clear search on mount
   useEffect(() => {
     setSearchValue('');
   }, []);
 
-  // Free address autocomplete using Photon API (OpenStreetMap)
+  // Google Places autocomplete — supports city names and zip/pin codes
   useEffect(() => {
-    if (searchValue.length <= 2) {
+    if (searchValue.length <= 1) {
       setAddressSuggestions([]);
       setShowSuggestions(false);
       return;
     }
 
+    if (!autocompleteService.current) return;
+
     let cancelled = false;
 
-    const fetchSuggestions = async () => {
-      try {
-        // Bias autocomplete results toward California (lat/lon = CA centroid)
-        const response = await fetch(
-          `https://photon.komoot.io/api/?q=${encodeURIComponent(searchValue)}&limit=5&lang=en&lat=36.7783&lon=-119.4179`
-        );
-        const data = await response.json();
-        if (cancelled) return;
-        const features = data?.features || [];
-        if (features.length > 0) {
-          setAddressSuggestions(features);
-          setShowSuggestions(true);
-        } else {
-          setAddressSuggestions([]);
-          setShowSuggestions(false);
+    const timer = setTimeout(() => {
+      autocompleteService.current.getPlacePredictions(
+        {
+          input: searchValue,
+          sessionToken: sessionToken.current,
+          componentRestrictions: { country: 'us' },
+          // 'geocode' type covers addresses, cities, zip codes
+          types: ['geocode'],
+        },
+        (predictions: any[] | null, status: string) => {
+          if (cancelled) return;
+          if (status === 'OK' && predictions && predictions.length > 0) {
+            setAddressSuggestions(
+              predictions.map((p) => ({ description: p.description, place_id: p.place_id }))
+            );
+            setShowSuggestions(true);
+          } else {
+            setAddressSuggestions([]);
+            setShowSuggestions(false);
+          }
         }
-      } catch {
-        if (!cancelled) {
-          setAddressSuggestions([]);
-          setShowSuggestions(false);
-        }
-      }
-    };
+      );
+    }, 300);
 
-    const timer = setTimeout(fetchSuggestions, 300);
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
   }, [searchValue]);
 
-  const handleAddressSelect = (displayName: string) => {
-    setSearchValue(displayName);
+  const handleAddressSelect = (description: string) => {
+    setSearchValue(description);
     setShowSuggestions(false);
-  };
-
-  const formatPhotonLabel = (suggestion: any) => {
-    const p = suggestion.properties || {};
-    const name = p.name || '';
-    const street = p.street || '';
-    const housenumber = p.housenumber || '';
-    const city = p.city || '';
-    const state = p.state || '';
-    const country = p.country || '';
-
-    if (housenumber && street) {
-      const base = `${housenumber} ${street}`;
-      if (city && state) return `${base}, ${city}, ${state}`;
-      if (city) return `${base}, ${city}`;
-      if (state) return `${base}, ${state}`;
-      return base;
+    // Refresh session token after selection
+    if (window.google?.maps?.places) {
+      sessionToken.current = new window.google.maps.places.AutocompleteSessionToken();
     }
-    if (street && city && state) return `${street}, ${city}, ${state}`;
-    if (street && state) return `${street}, ${state}`;
-    if (city && state) return `${name && name !== city ? name + ', ' : ''}${city}, ${state}`;
-    if (state && name) return `${name}, ${state}`;
-    if (city) return city;
-    if (state) return state;
-
-    return name || '';
   };
 
   const tabConfig = {
@@ -239,28 +237,25 @@ export const Hero: React.FC = () => {
                 {/* Address Suggestions Dropdown */}
                 {showSuggestions && addressSuggestions.length > 0 && (
                   <div className="absolute z-50 w-full mt-2 bg-white border-2 border-gray-200 rounded-2xl shadow-2xl max-h-80 overflow-y-auto">
-                    {addressSuggestions.map((suggestion, index) => {
-                      const label = formatPhotonLabel(suggestion);
-                      return (
-                        <button
-                          key={index}
-                          type="button"
-                          onClick={() => handleAddressSelect(label)}
-                          className="w-full text-left px-6 py-4 hover:bg-blue-50 transition-colors border-b border-gray-100 last:border-b-0 first:rounded-t-2xl last:rounded-b-2xl"
-                        >
-                          <div className="flex items-start gap-3">
-                            <svg className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                              <path
-                                fillRule="evenodd"
-                                d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
-                                clipRule="evenodd"
-                              />
-                            </svg>
-                            <span className="text-base text-gray-700">{label}</span>
-                          </div>
-                        </button>
-                      );
-                    })}
+                    {addressSuggestions.map((suggestion) => (
+                      <button
+                        key={suggestion.place_id}
+                        type="button"
+                        onClick={() => handleAddressSelect(suggestion.description)}
+                        className="w-full text-left px-6 py-4 hover:bg-blue-50 transition-colors border-b border-gray-100 last:border-b-0 first:rounded-t-2xl last:rounded-b-2xl"
+                      >
+                        <div className="flex items-start gap-3">
+                          <svg className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path
+                              fillRule="evenodd"
+                              d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
+                              clipRule="evenodd"
+                            />
+                          </svg>
+                          <span className="text-base text-gray-700">{suggestion.description}</span>
+                        </div>
+                      </button>
+                    ))}
                   </div>
                 )}
               </div>

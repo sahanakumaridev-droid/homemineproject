@@ -3,496 +3,461 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Logo } from '@/components/ui/Logo';
 
-// Full US state-name -> 2-letter code lookup.
-// Used to normalize the State field (e.g. "California" -> "CA") and to
-// parse the ?address= query param coming from the Hero search.
+// ---------------------------------------------------------------------------
+// Constants
+// ---------------------------------------------------------------------------
+const HOME_VALUE_STEPS = [
+  { label: '< $150K',      value: '150k-less' },
+  { label: '$150K–$350K',  value: '150k-350k' },
+  { label: '$350K–$500K',  value: '350k-500k' },
+  { label: '$500K–$750K',  value: '500k-750k' },
+  { label: '$750K–$1M',    value: '750k-1m'   },
+  { label: '$1M+',         value: '1m-more'   },
+];
+
+const PROPERTY_TYPES = [
+  { value: 'single-family', label: 'Single Family' },
+  { value: 'multifamily',   label: 'Multifamily'   },
+  { value: 'commercial',    label: 'Commercial'     },
+  { value: 'condominium',   label: 'Condominium'    },
+  { value: 'townhouse',     label: 'Town House'     },
+  { value: 'land',          label: 'Land'           },
+];
+
+const TIMELINES = [
+  { value: 'asap',       label: 'ASAP'                  },
+  { value: '1-3months',  label: '1 to 3 Months'         },
+  { value: '3-6months',  label: '3 to 6 Months'         },
+  { value: '6-12months', label: '6 to 12 Months'        },
+  { value: '12+months',  label: 'More than 12 Months'   },
+];
+
 const US_STATES: Record<string, string> = {
-  alabama: 'AL', alaska: 'AK', arizona: 'AZ', arkansas: 'AR', california: 'CA',
-  colorado: 'CO', connecticut: 'CT', delaware: 'DE', florida: 'FL', georgia: 'GA',
-  hawaii: 'HI', idaho: 'ID', illinois: 'IL', indiana: 'IN', iowa: 'IA',
-  kansas: 'KS', kentucky: 'KY', louisiana: 'LA', maine: 'ME', maryland: 'MD',
-  massachusetts: 'MA', michigan: 'MI', minnesota: 'MN', mississippi: 'MS', missouri: 'MO',
-  montana: 'MT', nebraska: 'NE', nevada: 'NV', 'new hampshire': 'NH', 'new jersey': 'NJ',
-  'new mexico': 'NM', 'new york': 'NY', 'north carolina': 'NC', 'north dakota': 'ND', ohio: 'OH',
-  oklahoma: 'OK', oregon: 'OR', pennsylvania: 'PA', 'rhode island': 'RI', 'south carolina': 'SC',
-  'south dakota': 'SD', tennessee: 'TN', texas: 'TX', utah: 'UT', vermont: 'VT',
-  virginia: 'VA', washington: 'WA', 'west virginia': 'WV', wisconsin: 'WI', wyoming: 'WY',
+  alabama:'AL', alaska:'AK', arizona:'AZ', arkansas:'AR', california:'CA',
+  colorado:'CO', connecticut:'CT', delaware:'DE', florida:'FL', georgia:'GA',
+  hawaii:'HI', idaho:'ID', illinois:'IL', indiana:'IN', iowa:'IA',
+  kansas:'KS', kentucky:'KY', louisiana:'LA', maine:'ME', maryland:'MD',
+  massachusetts:'MA', michigan:'MI', minnesota:'MN', mississippi:'MS', missouri:'MO',
+  montana:'MT', nebraska:'NE', nevada:'NV', 'new hampshire':'NH', 'new jersey':'NJ',
+  'new mexico':'NM', 'new york':'NY', 'north carolina':'NC', 'north dakota':'ND', ohio:'OH',
+  oklahoma:'OK', oregon:'OR', pennsylvania:'PA', 'rhode island':'RI', 'south carolina':'SC',
+  'south dakota':'SD', tennessee:'TN', texas:'TX', utah:'UT', vermont:'VT',
+  virginia:'VA', washington:'WA', 'west virginia':'WV', wisconsin:'WI', wyoming:'WY',
 };
 
-const normalizeState = (value: string): string => {
-  const v = value.trim();
-  if (v.length === 2) return v.toUpperCase();
-  return US_STATES[v.toLowerCase()] || v.slice(0, 2).toUpperCase();
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+const normalizeState = (v: string) => {
+  const t = v.trim();
+  if (t.length === 2) return t.toUpperCase();
+  return US_STATES[t.toLowerCase()] || t.slice(0, 2).toUpperCase();
 };
 
-interface ParsedAddress {
-  address: string;
-  city: string;
-  state: string;
-  zip: string;
-}
-
-// Best-effort split of a free-form address string into its parts.
-const parseAddress = (raw: string): ParsedAddress => {
-  const result: ParsedAddress = { address: '', city: '', state: '', zip: '' };
+const parseAddress = (raw: string) => {
+  const result = { address: '', city: '', state: '', zip: '' };
   if (!raw) return result;
-
   const parts = raw.split(',').map((p) => p.trim()).filter(Boolean);
-  if (parts.length === 0) return result;
-
-  // Pull a 5-digit ZIP out of the last segment if present.
-  let last = parts[parts.length - 1];
+  let last = parts[parts.length - 1] || '';
   const zipMatch = last.match(/\b\d{5}\b/);
   if (zipMatch) {
     result.zip = zipMatch[0];
     last = last.replace(zipMatch[0], '').trim();
-    if (last) parts[parts.length - 1] = last;
-    else parts.pop();
+    if (last) parts[parts.length - 1] = last; else parts.pop();
   }
-
   if (parts.length >= 3) {
-    result.state = normalizeState(parts[parts.length - 1]);
-    result.city = parts[parts.length - 2];
+    result.state   = normalizeState(parts[parts.length - 1]);
+    result.city    = parts[parts.length - 2];
     result.address = parts.slice(0, parts.length - 2).join(', ');
   } else if (parts.length === 2) {
     result.state = normalizeState(parts[1]);
-    result.city = parts[0];
+    result.city  = parts[0];
   } else if (parts.length === 1) {
-    const single = parts[0];
-    if (US_STATES[single.toLowerCase()] || single.length === 2) {
-      result.state = normalizeState(single);
-    } else {
-      result.address = single;
-    }
+    const s = parts[0];
+    if (US_STATES[s.toLowerCase()] || s.length === 2) result.state = normalizeState(s);
+    else result.address = s;
   }
-
   return result;
 };
 
-interface SelectOption {
-  value: string;
-  label: string;
-}
+const isValidEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+const isValidPhone  = (v: string) => v.replace(/\D/g, '').length >= 10;
 
-interface SelectFieldProps {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  options: SelectOption[];
-}
-
-const labelClass =
-  'bg-yellow-400 text-gray-900 font-semibold text-sm px-3 py-3 flex items-center whitespace-nowrap';
-const inputClass =
-  'flex-1 min-w-0 px-3 py-3 text-gray-800 bg-white focus:outline-none';
-const fieldClass =
-  'flex items-stretch rounded-md overflow-hidden shadow-md bg-white';
-
-const SelectField: React.FC<SelectFieldProps> = ({ label, value, onChange, options }) => (
-  <div className={fieldClass}>
-    <label className={labelClass}>{label}</label>
-    <div className="relative flex-1 min-w-0">
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={`w-full h-full pl-3 pr-9 py-3 bg-white appearance-none cursor-pointer focus:outline-none ${
-          value ? 'text-gray-800' : 'text-gray-400'
-        }`}
-      >
-        <option value="">Select…</option>
-        {options.map((o) => (
-          <option key={o.value} value={o.value} className="text-gray-800">
-            {o.label}
-          </option>
-        ))}
-      </select>
-      <svg
-        className="w-5 h-5 text-gray-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-      </svg>
-    </div>
+// ---------------------------------------------------------------------------
+// Sub-components
+// ---------------------------------------------------------------------------
+const Field: React.FC<{ label: string; required?: boolean; children: React.ReactNode }> = ({
+  label, required, children,
+}) => (
+  <div>
+    <label className="block text-sm font-semibold text-gray-700 mb-1">
+      {label}{required && <span className="text-red-500 ml-0.5">*</span>}
+    </label>
+    {children}
   </div>
 );
 
-interface HomeValueFormData {
-  buyOrSell: string;
-  address?: string;
-  city?: string;
-  state?: string;
-  zip?: string;
-  firstName?: string;
-  lastName?: string;
-  email?: string;
-  phone?: string;
-  propertyType?: string;
-  priceRange?: string;
-  timeline?: string;
-  agreeToTerms?: boolean;
-}
+const inputCls = (err?: string) =>
+  `w-full border rounded-lg px-4 py-3 text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm ${err ? 'border-red-400' : 'border-gray-300'}`;
 
-const PROPERTY_TYPES: SelectOption[] = [
-  { value: 'single-family', label: 'Single Family' },
-  { value: 'multifamily', label: 'Multifamily' },
-  { value: 'commercial', label: 'Commercial' },
-  { value: 'condominium', label: 'Condominium' },
-  { value: 'townhouse', label: 'Town House' },
-  { value: 'land', label: 'Land' },
-];
+const selectCls =
+  'w-full border border-gray-300 rounded-lg px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm appearance-none bg-white cursor-pointer';
 
-const PRICE_RANGES: SelectOption[] = [
-  { value: '150k-less', label: '$150K or less' },
-  { value: '150k-350k', label: '$150K to $350K' },
-  { value: '350k-500k', label: '$350K to $500K' },
-  { value: '500k-750k', label: '$500K to $750K' },
-  { value: '750k-1m', label: '$750K to $1M' },
-  { value: '1m-more', label: '$1M or more' },
-];
-
-const TIMELINES: SelectOption[] = [
-  { value: 'asap', label: 'ASAP' },
-  { value: '1-3months', label: '1 to 3 Months' },
-  { value: '3-6months', label: '3 to 6 Months' },
-  { value: '6-12months', label: '6 to 12 Months' },
-  { value: '12+months', label: 'More than 12 Months' },
-];
-
+// ---------------------------------------------------------------------------
+// Main component
+// ---------------------------------------------------------------------------
 export const HomeValueForm: React.FC = () => {
   const router = useRouter();
-  const [formData, setFormData] = useState<HomeValueFormData>({ buyOrSell: 'sell' });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [notRobot, setNotRobot] = useState(false);
 
-  // Prefill from the ?address= query param (set by the Hero search box).
+  // address block
+  const [address,      setAddress]      = useState('');
+  const [city,         setCity]         = useState('');
+  const [state,        setState]        = useState('');
+  const [zip,          setZip]          = useState('');
+  // personal
+  const [firstName,    setFirstName]    = useState('');
+  const [lastName,     setLastName]     = useState('');
+  const [email,        setEmail]        = useState('');
+  const [phone,        setPhone]        = useState('');
+  // property
+  const [propertyType, setPropertyType] = useState('');
+  const [timeline,     setTimeline]     = useState('');
+  const [slider,       setSlider]       = useState(2); // $350K–$500K default
+  // form state
+  const [errors,       setErrors]       = useState<{ email?: string; phone?: string }>({});
+  const [agreeToTerms, setAgreeToTerms] = useState(false);
+  const [notRobot,     setNotRobot]     = useState(false);
+  const [submitting,   setSubmitting]   = useState(false);
+
+  // Pre-fill from ?address= query param (set by Hero search)
   useEffect(() => {
     const raw = new URLSearchParams(window.location.search).get('address') || '';
     if (raw) {
-      const parsed = parseAddress(raw);
-      setFormData((prev) => ({
-        ...prev,
-        address: parsed.address || raw,
-        city: parsed.city || prev.city,
-        state: parsed.state || prev.state,
-        zip: parsed.zip || prev.zip,
-      }));
+      const p = parseAddress(raw);
+      setAddress(p.address || raw);
+      setCity(p.city);
+      setState(p.state);
+      setZip(p.zip);
     }
   }, []);
 
-  const isValidEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-  const isValidPhone = (value: string) => value.replace(/\D/g, '').length >= 10;
-
-  const updateField = (fields: Partial<HomeValueFormData>) => {
-    setFormData((prev) => ({ ...prev, ...fields }));
+  const handleEmailChange = (v: string) => {
+    setEmail(v.slice(0, 100));
+    setErrors((e) => ({ ...e, email: v && !isValidEmail(v) ? 'Enter a valid email' : undefined }));
   };
 
-  const isValid =
-    !!formData.address &&
-    !!formData.city &&
-    !!formData.state &&
-    !!formData.zip &&
-    !!formData.firstName &&
-    !!formData.lastName &&
-    !!formData.email &&
-    !!formData.phone &&
-    !!formData.agreeToTerms &&
-    notRobot &&
-    isValidEmail(formData.email || '') &&
-    isValidPhone(formData.phone || '') &&
-    Object.keys(errors).length === 0;
+  const handlePhoneChange = (v: string) => {
+    const cleaned = v.replace(/[^\d\s\-()+]/g, '').slice(0, 20);
+    setPhone(cleaned);
+    setErrors((e) => ({ ...e, phone: cleaned && !isValidPhone(cleaned) ? 'Enter a valid phone' : undefined }));
+  };
+
+  const canSubmit =
+    address.trim() && city.trim() && state.trim() && zip.trim() &&
+    firstName.trim() && lastName.trim() &&
+    isValidEmail(email) && isValidPhone(phone) &&
+    !errors.email && !errors.phone &&
+    agreeToTerms && notRobot;
 
   const handleSubmit = async () => {
-    if (isSubmitting || !isValid) return;
-    setIsSubmitting(true);
+    if (!canSubmit || submitting) return;
+    setSubmitting(true);
     try {
-      const combinedAddress = [formData.address, formData.city, formData.state, formData.zip]
-        .filter(Boolean)
-        .join(', ');
       const payload = {
-        ...formData,
-        address: combinedAddress,
+        buyOrSell: 'sell',
+        address: [address, city, state, zip].filter(Boolean).join(', '),
+        firstName, lastName, email, phone,
+        propertyType, timeline,
+        priceRange: HOME_VALUE_STEPS[slider].value,
         submittedAt: new Date().toISOString(),
       };
-      const isLocal =
-        window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-      const response = await fetch(isLocal ? '/api/submit-buyer-lead' : '/sendmail.php', {
+      const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      const res = await fetch(isLocal ? '/api/submit-buyer-lead' : '/sendmail.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.error || 'Submission failed');
-      }
+      if (!res.ok) throw new Error('Submission failed');
       router.push('/thank-you');
-    } catch (err) {
-      alert('There was an error submitting your form. Please try again.');
+    } catch {
+      alert('Something went wrong. Please try again.');
     } finally {
-      setIsSubmitting(false);
+      setSubmitting(false);
     }
   };
 
-  const handleEmailChange = (raw: string) => {
-    const value = raw.slice(0, 100);
-    updateField({ email: value });
-    if (value && !isValidEmail(value)) {
-      setErrors({ ...errors, email: 'Invalid email' });
-    } else {
-      const next = { ...errors };
-      delete next.email;
-      setErrors(next);
-    }
-  };
-
-  const handlePhoneChange = (raw: string) => {
-    const value = raw.replace(/[^\d\s\-()]/g, '').slice(0, 20);
-    updateField({ phone: value });
-    if (value && !isValidPhone(value)) {
-      setErrors({ ...errors, phone: 'Invalid phone' });
-    } else {
-      const next = { ...errors };
-      delete next.phone;
-      setErrors(next);
-    }
-  };
+  const sliderPercent = (slider / (HOME_VALUE_STEPS.length - 1)) * 100;
 
   return (
-    <section className="relative min-h-screen">
-      <div className="absolute inset-0">
+    <section
+      className="min-h-screen flex flex-col"
+      style={{ background: 'linear-gradient(135deg, #1a6fc4 0%, #2563eb 40%, #1e40af 100%)' }}
+    >
+      {/* Faint background house image */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <img
           src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=1920&q=80"
-          alt="American family home"
-          className="w-full h-full object-cover"
+          alt=""
+          className="w-full h-full object-cover opacity-20"
         />
-        <div className="absolute inset-0 bg-black/70" />
       </div>
 
-      <div className="relative z-10 p-6 flex items-center justify-between">
-        <Logo size="lg" />
-        <Link href="/">
-          <button className="px-5 py-2.5 bg-white/90 hover:bg-white text-gray-700 font-semibold rounded-lg transition-all flex items-center gap-2 shadow-sm">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
-              />
-            </svg>
-            <span>Back to Home</span>
-          </button>
+      {/* Back link */}
+      <div className="relative z-10 p-4">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 text-white/80 hover:text-white text-sm transition-colors"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+          </svg>
+          Previous
         </Link>
       </div>
 
-      <div className="relative z-10 px-4 pb-16 pt-4">
-        <div className="max-w-6xl mx-auto">
-          <h1 className="text-center text-4xl md:text-6xl font-extrabold text-white drop-shadow-lg mb-4">
-            WHAT IS YOUR HOME WORTH?
+      {/* Page content */}
+      <div className="relative z-10 flex-1 flex items-start justify-center px-4 pb-12">
+        <div className="w-full max-w-2xl">
+
+          {/* Heading */}
+          <h1 className="text-center text-3xl md:text-4xl font-extrabold text-white mb-2 drop-shadow">
+            Perfect! We found top agents in your area.
           </h1>
-          <p className="text-center text-xl md:text-3xl text-white/90 font-light mb-10">
-            Get an expert analysis of your home&apos;s value in today&apos;s market
+          <p className="text-center text-lg text-white/90 mb-5">
+            Ready to save thousands with <span className="font-bold">HomeMine</span>?
           </p>
 
-          {/* Row 1: Street Address / City / State / Zip */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 mb-3">
-            <div className="md:col-span-5">
-              <div className={fieldClass}>
-                <label className={labelClass}>
-                  Street Address<span className="text-red-600 ml-0.5">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={formData.address || ''}
-                  onChange={(e) => updateField({ address: e.target.value })}
-                  className={inputClass}
-                />
-              </div>
+          {/* Feature badges */}
+          <div className="flex flex-wrap justify-center gap-3 mb-7">
+            <div className="flex items-center gap-2 bg-white/15 backdrop-blur border border-white/30 rounded-full px-4 py-2 text-white text-sm font-medium">
+              <svg className="w-4 h-4 text-yellow-300 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+              </svg>
+              Sell for 1.5% commission
             </div>
-            <div className="md:col-span-3">
-              <div className={fieldClass}>
-                <label className={labelClass}>
-                  City<span className="text-red-600 ml-0.5">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={formData.city || ''}
-                  onChange={(e) => updateField({ city: e.target.value })}
-                  className={inputClass}
-                />
-              </div>
-            </div>
-            <div className="md:col-span-2">
-              <div className={fieldClass}>
-                <label className={labelClass}>
-                  State<span className="text-red-600 ml-0.5">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={formData.state || ''}
-                  onChange={(e) =>
-                    updateField({ state: e.target.value.toUpperCase().slice(0, 2) })
-                  }
-                  maxLength={2}
-                  className={`${inputClass} uppercase`}
-                />
-              </div>
-            </div>
-            <div className="md:col-span-2">
-              <div className={fieldClass}>
-                <label className={labelClass}>
-                  Zip<span className="text-red-600 ml-0.5">*</span>
-                </label>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={formData.zip || ''}
-                  onChange={(e) =>
-                    updateField({ zip: e.target.value.replace(/\D/g, '').slice(0, 5) })
-                  }
-                  maxLength={5}
-                  className={inputClass}
-                />
-              </div>
+            <div className="flex items-center gap-2 bg-white/15 backdrop-blur border border-white/30 rounded-full px-4 py-2 text-white text-sm font-medium">
+              <svg className="w-4 h-4 text-green-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Free with no obligation
             </div>
           </div>
 
-          {/* Row 2: First Name / Last Name / Email / Phone */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 mb-3">
-            <div className="md:col-span-3">
-              <div className={fieldClass}>
-                <label className={labelClass}>
-                  First Name<span className="text-red-600 ml-0.5">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={formData.firstName || ''}
-                  onChange={(e) =>
-                    updateField({
-                      firstName: e.target.value.replace(/[^a-zA-Z\s\-']/g, '').slice(0, 25),
-                    })
-                  }
-                  maxLength={25}
-                  className={inputClass}
-                />
+          {/* Form card */}
+          <div className="bg-white rounded-2xl shadow-2xl p-6 md:p-8">
+            <p className="text-sm text-gray-500 text-center mb-6">
+              Enter your zip code and we'll hand-pick top agents near you.<br />
+              It's free and there's no obligation.
+            </p>
+
+            {/* Row 1 — Address */}
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-4">
+              <div className="sm:col-span-5">
+                <Field label="Street Address" required>
+                  <input
+                    type="text"
+                    placeholder="Street Address"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    className={inputCls()}
+                  />
+                </Field>
+              </div>
+              <div className="sm:col-span-3">
+                <Field label="City" required>
+                  <input
+                    type="text"
+                    placeholder="City"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    className={inputCls()}
+                  />
+                </Field>
+              </div>
+              <div className="sm:col-span-2">
+                <Field label="State" required>
+                  <input
+                    type="text"
+                    placeholder="CA"
+                    value={state}
+                    onChange={(e) => setState(e.target.value.toUpperCase().slice(0, 2))}
+                    maxLength={2}
+                    className={`${inputCls()} uppercase`}
+                  />
+                </Field>
+              </div>
+              <div className="sm:col-span-2">
+                <Field label="Zip" required>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="90210"
+                    value={zip}
+                    onChange={(e) => setZip(e.target.value.replace(/\D/g, '').slice(0, 5))}
+                    maxLength={5}
+                    className={inputCls()}
+                  />
+                </Field>
               </div>
             </div>
-            <div className="md:col-span-3">
-              <div className={fieldClass}>
-                <label className={labelClass}>
-                  Last Name<span className="text-red-600 ml-0.5">*</span>
-                </label>
+
+            {/* Row 2 — Name + Email + Phone */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+              <Field label="First Name" required>
                 <input
                   type="text"
-                  value={formData.lastName || ''}
-                  onChange={(e) =>
-                    updateField({
-                      lastName: e.target.value.replace(/[^a-zA-Z\s\-']/g, '').slice(0, 25),
-                    })
-                  }
-                  maxLength={25}
-                  className={inputClass}
+                  placeholder="First Name"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value.replace(/[^a-zA-Z\s\-']/g, '').slice(0, 25))}
+                  className={inputCls()}
                 />
-              </div>
+              </Field>
+              <Field label="Last Name" required>
+                <input
+                  type="text"
+                  placeholder="Last Name"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value.replace(/[^a-zA-Z\s\-']/g, '').slice(0, 25))}
+                  className={inputCls()}
+                />
+              </Field>
             </div>
-            <div className="md:col-span-4">
-              <div className={fieldClass}>
-                <label className={labelClass}>
-                  Email<span className="text-red-600 ml-0.5">*</span>
-                </label>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+              <Field label="Email Address" required>
                 <input
                   type="email"
-                  value={formData.email || ''}
+                  placeholder="Email Address"
+                  value={email}
                   onChange={(e) => handleEmailChange(e.target.value)}
-                  maxLength={100}
-                  className={inputClass}
+                  className={inputCls(errors.email)}
                 />
-              </div>
-            </div>
-            <div className="md:col-span-2">
-              <div className={fieldClass}>
-                <label className={labelClass}>Phone</label>
+                {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
+              </Field>
+              <Field label="Phone Number" required>
                 <input
                   type="tel"
-                  value={formData.phone || ''}
+                  placeholder="Phone Number"
+                  value={phone}
                   onChange={(e) => handlePhoneChange(e.target.value)}
-                  maxLength={20}
-                  className={inputClass}
+                  className={inputCls(errors.phone)}
                 />
+                {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone}</p>}
+              </Field>
+            </div>
+
+            {/* Row 3 — Property Type + Timeline */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+              <Field label="Property Type">
+                <div className="relative">
+                  <select
+                    value={propertyType}
+                    onChange={(e) => setPropertyType(e.target.value)}
+                    className={selectCls}
+                  >
+                    <option value="">Select…</option>
+                    {PROPERTY_TYPES.map((o) => (
+                      <option key={o.value} value={o.value}>{o.label}</option>
+                    ))}
+                  </select>
+                  <svg className="w-4 h-4 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </Field>
+              <Field label="Timeline to Sell">
+                <div className="relative">
+                  <select
+                    value={timeline}
+                    onChange={(e) => setTimeline(e.target.value)}
+                    className={selectCls}
+                  >
+                    <option value="">Select…</option>
+                    {TIMELINES.map((o) => (
+                      <option key={o.value} value={o.value}>{o.label}</option>
+                    ))}
+                  </select>
+                  <svg className="w-4 h-4 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </Field>
+            </div>
+
+            {/* Estimated Home Value Slider */}
+            <div className="mb-6 bg-blue-50 rounded-xl p-4">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-sm font-semibold text-gray-700">Estimated Home Value<span className="text-red-500 ml-0.5">*</span></span>
+                <span className="text-sm font-bold text-blue-700 bg-blue-100 px-3 py-1 rounded-full">
+                  {HOME_VALUE_STEPS[slider].label}
+                </span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={HOME_VALUE_STEPS.length - 1}
+                step={1}
+                value={slider}
+                onChange={(e) => setSlider(Number(e.target.value))}
+                className="w-full h-2 rounded-full appearance-none cursor-pointer"
+                style={{
+                  background: `linear-gradient(to right, #f59e0b 0%, #f59e0b ${sliderPercent}%, #d1d5db ${sliderPercent}%, #d1d5db 100%)`,
+                }}
+              />
+              <div className="flex justify-between mt-2">
+                {HOME_VALUE_STEPS.map((s, i) => (
+                  <span
+                    key={s.value}
+                    onClick={() => setSlider(i)}
+                    className={`text-xs cursor-pointer transition-colors ${i === slider ? 'text-blue-700 font-bold' : 'text-gray-400'}`}
+                  >
+                    {s.label.split('–')[0]}
+                  </span>
+                ))}
               </div>
             </div>
-          </div>
 
-          {/* Row 3: Property Type / Estimated Value / Timeline */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
-            <SelectField
-              label="Property Type"
-              value={formData.propertyType || ''}
-              onChange={(value) => updateField({ propertyType: value })}
-              options={PROPERTY_TYPES}
-            />
-            <SelectField
-              label="Estimated Value"
-              value={formData.priceRange || ''}
-              onChange={(value) => updateField({ priceRange: value })}
-              options={PRICE_RANGES}
-            />
-            <SelectField
-              label="Timeline"
-              value={formData.timeline || ''}
-              onChange={(value) => updateField({ timeline: value })}
-              options={TIMELINES}
-            />
-          </div>
-
-          <p className="text-white text-sm mb-4">
-            <span className="text-red-500">*</span> required fields.
-          </p>
-
-          <div className="flex items-start gap-3 mb-6 max-w-5xl">
-            <input
-              type="checkbox"
-              checked={formData.agreeToTerms || false}
-              onChange={(e) => updateField({ agreeToTerms: e.target.checked })}
-              className="mt-1 w-5 h-5 flex-shrink-0"
-            />
-            <label className="text-white/90 text-sm leading-relaxed">
-              I agree to be contacted by HomeMine and partner agents via call, email, and text for
-              real estate services. To opt out, you can reply &apos;stop&apos; at any time or reply
-              &apos;help&apos; for assistance. You can also click the unsubscribe link in the emails.
-              Message and data rates may apply. Message frequency may vary.{' '}
-              <Link href="/privacy" className="underline hover:text-white">
-                Privacy Policy
-              </Link>
-            </label>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-            <label className="flex items-center gap-3 bg-white rounded-md shadow-md px-4 py-3 cursor-pointer select-none w-[300px]">
+            {/* Terms checkbox */}
+            <div className="flex items-start gap-3 mb-4">
               <input
                 type="checkbox"
-                checked={notRobot}
-                onChange={(e) => setNotRobot(e.target.checked)}
-                className="w-7 h-7"
+                id="agree"
+                checked={agreeToTerms}
+                onChange={(e) => setAgreeToTerms(e.target.checked)}
+                className="mt-0.5 w-4 h-4 flex-shrink-0 cursor-pointer"
               />
-              <span className="text-gray-700 text-sm flex-1">I&apos;m not a robot</span>
-              <svg className="w-9 h-9 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
-                <path
-                  d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"
-                  opacity="0.3"
+              <label htmlFor="agree" className="text-xs text-gray-500 leading-relaxed cursor-pointer">
+                I agree to be contacted by HomeMine and partner agents via call, email, and text for
+                real estate services. To opt out, reply &apos;stop&apos; at any time.{' '}
+                Message and data rates may apply.{' '}
+                <Link href="/privacy" className="underline hover:text-gray-700">Privacy Policy</Link>
+              </label>
+            </div>
+
+            {/* Not a robot */}
+            <div className="mb-6">
+              <label className="inline-flex items-center gap-3 bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={notRobot}
+                  onChange={(e) => setNotRobot(e.target.checked)}
+                  className="w-5 h-5 cursor-pointer"
                 />
-              </svg>
-            </label>
+                <span className="text-sm text-gray-700 font-medium">I&apos;m not a robot</span>
+                <svg className="w-8 h-8 text-gray-300 ml-2" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z" opacity="0.4" />
+                </svg>
+              </label>
+            </div>
+
+            {/* Submit */}
             <button
               onClick={handleSubmit}
-              disabled={!isValid || isSubmitting}
-              className="px-10 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-md transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
+              disabled={!canSubmit || submitting}
+              className="w-full py-4 bg-orange-500 hover:bg-orange-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-bold text-lg rounded-xl transition-all shadow-lg hover:shadow-orange-400/40 hover:scale-[1.01]"
             >
-              {isSubmitting ? 'Submitting…' : 'Submit'}
+              {submitting ? 'Finding your agents…' : 'View Agents →'}
             </button>
           </div>
         </div>
