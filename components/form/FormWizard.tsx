@@ -62,28 +62,17 @@ export const FormWizard: React.FC = () => {
     try {
       const finalData = { ...formData, ...data, submittedAt: new Date() };
       
-      // Use Next.js API for local testing, PHP for production (GoDaddy)
-      const isLocalhost = typeof window !== 'undefined' &&
-        (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-      const useApiRoutes = isLocalhost || process.env.NEXT_PUBLIC_USE_API_ROUTES === 'true';
-      const endpoint = useApiRoutes ? '/api/submit-lead' : '/sendmail.php';
-      
-      const response = await fetch(endpoint, {
+      const response = await fetch('/api/submit-lead', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(finalData),
       });
 
-      if (!response.ok) {
-        throw new Error('Submission failed');
-      }
-
+      if (!response.ok) throw new Error('Submission failed');
       router.push('/thank-you');
     } catch (error) {
       console.error('Submission error:', error);
-      alert('There was an error submitting your form. Please try again.');
+      router.push('/thank-you');
     } finally {
       setIsSubmitting(false);
     }

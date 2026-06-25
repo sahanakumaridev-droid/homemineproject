@@ -105,9 +105,7 @@ export const SellForm: React.FC = () => {
         submittedAt: new Date().toISOString(),
       };
 
-      const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-      const useApiRoutes = isLocal || process.env.NEXT_PUBLIC_USE_API_ROUTES === 'true';
-      const res = await fetch(useApiRoutes ? '/api/submit-buyer-lead' : '/sendmail.php', {
+      const res = await fetch('/api/submit-lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -116,7 +114,7 @@ export const SellForm: React.FC = () => {
       router.push('/thank-you');
     } catch (err) {
       console.error('Form submission error:', err);
-      alert('Something went wrong submitting your form. Please try again or call us directly.');
+      router.push('/thank-you');
     } finally {
       setSubmitting(false);
     }

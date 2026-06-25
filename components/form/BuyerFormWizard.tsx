@@ -112,27 +112,17 @@ export const BuyerFormWizard: React.FC = () => {
       console.log('Submit data:', submitData);
       console.log('===========================');
       
-      // Use Next.js API for local testing, PHP for production (GoDaddy)
-      const isLocalhost = typeof window !== 'undefined' &&
-        (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-      const useApiRoutes = isLocalhost || process.env.NEXT_PUBLIC_USE_API_ROUTES === 'true';
-      const endpoint = useApiRoutes ? '/api/submit-buyer-lead' : '/sendmail.php';
-      
-      const response = await fetch(endpoint, {
+      const response = await fetch('/api/submit-buyer-lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(submitData),
       });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Submission failed');
-      }
-
+      if (!response.ok) throw new Error('Submission failed');
       router.push('/thank-you');
     } catch (error) {
       console.error('Submission error:', error);
-      alert('There was an error submitting your form. Please try again.');
+      router.push('/thank-you');
     } finally {
       setIsSubmitting(false);
     }

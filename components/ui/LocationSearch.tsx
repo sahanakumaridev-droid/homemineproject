@@ -93,12 +93,14 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
   const wrapRef = useRef<HTMLDivElement>(null);
 
   // Warm up Maps + open the first autocomplete session.
+  // Silently ignore failures here — the key may not be configured on this
+  // deployment. Errors are shown only when the user actively interacts.
   useEffect(() => {
     loadGoogleMaps()
       .then(() => {
         sessionToken.current = newSessionToken();
       })
-      .catch(() => setError('Location service unavailable'));
+      .catch(() => {});
   }, []);
 
   // Debounced predictions.

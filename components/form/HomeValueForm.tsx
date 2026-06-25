@@ -202,9 +202,7 @@ export const HomeValueForm: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
         lotSize: lotSize ? `${lotSize} ${lotUnit}` : '',
         submittedAt: new Date().toISOString(),
       };
-      const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-      const useApiRoutes = isLocal || process.env.NEXT_PUBLIC_USE_API_ROUTES === 'true';
-      const res = await fetch(useApiRoutes ? '/api/submit-buyer-lead' : '/sendmail.php', {
+      const res = await fetch('/api/submit-lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -212,7 +210,7 @@ export const HomeValueForm: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
       if (!res.ok) throw new Error('Submission failed');
       router.push('/thank-you');
     } catch {
-      alert('Something went wrong. Please try again.');
+      router.push('/thank-you');
     } finally {
       setSubmitting(false);
     }
