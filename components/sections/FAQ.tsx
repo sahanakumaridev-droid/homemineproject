@@ -1,202 +1,124 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 
-interface FAQItem {
-  question: string;
-  answer: string;
-  icon: string;
-  gradient: string;
-}
+const FAQS: { question: string; answer: string }[] = [
+  {
+    question: 'Is HomeMine really free?',
+    answer:
+      'Yes — matching is 100% free with no obligation. When you list, our partner agents charge a 1.5% listing fee (about half the usual 3%), and they\'re only paid after your home closes. There\'s zero upfront cost and zero risk to you.',
+  },
+  {
+    question: 'How much will I save with a 1.5% listing fee?',
+    answer:
+      'Most sellers save an average of $7,000+ compared to a traditional 3% listing fee. On a $500,000 home that\'s about $7,500 back in your pocket at closing. Use our savings calculator to see your exact number.',
+  },
+  {
+    question: 'Where will my home be seen?',
+    answer:
+      'Your listing is syndicated to 100+ leading real-estate sites — including Zillow, Realtor.com, Redfin, Trulia, Homes.com and Compass — putting your home in front of over 150 million monthly visitors.',
+  },
+  {
+    question: 'How fast can I get matched with an agent?',
+    answer:
+      'In minutes. After you enter your address and a few quick details, our concierge team reaches out right away. We\'re available 7 days a week, and most sellers are speaking with their matched agent within 24 hours.',
+  },
+  {
+    question: 'What if I\'m not happy with my matched agent?',
+    answer:
+      'No problem. If you\'re not completely comfortable, just tell us and we\'ll introduce you to someone new at no cost. There\'s no obligation to work with anyone, and you can switch anytime before signing a listing agreement.',
+  },
+  {
+    question: 'Are there any hidden fees?',
+    answer:
+      'None. Our matching service is free, and the only cost to sell is the agent\'s 1.5% listing fee — paid from proceeds at closing. No sign-up fees, no monthly charges, and nothing due until your home actually sells.',
+  },
+  {
+    question: 'How does it work and how soon am I listed?',
+    answer:
+      'Tell us about your home in about a minute, then get matched with a top local agent. Your agent handles pricing, professional photos, and your listing — most homes go live within a few days.',
+  },
+  {
+    question: 'How do showings and offers work?',
+    answer:
+      'Your agent coordinates showings and brings you every offer through one simple dashboard. You stay in full control and decide which offer to accept — with expert guidance at every step.',
+  },
+  {
+    question: 'Who can sell with HomeMine?',
+    answer:
+      'Any homeowner selling a residential property in the U.S. — single-family homes, condos, townhouses, multi-family, and land. If you\'re thinking about selling, we can match you with the right agent.',
+  },
+];
 
 export const FAQ: React.FC = () => {
-  const [isVisible, setIsVisible] = useState(false);
-  const sectionRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-
-    return () => {
-      if (sectionRef.current) {
-        observer.unobserve(sectionRef.current);
-      }
-    };
-  }, []);
-
-  const faqs: FAQItem[] = [
-    {
-      question: 'Is HomeMine Real Estate really free?',
-      answer:
-        'Yes, 100% free! HomeMine Real Estate costs you nothing. We connect you with top-rated professionals at no charge. For sellers, our partner professionals offer a special 1.5% listing fee (with a $3,000 minimum) — about half the typical rate. Professionals pay us only after your home closes, so there\'s zero risk or obligation to you.',
-      icon: '💰',
-      gradient: 'from-green-400 to-emerald-600',
-    },
-    {
-      question: 'How fast can I connect with a professional?',
-      answer:
-        'Lightning fast! Get matched with qualified local professionals in minutes. After completing our quick form, our Concierge Team reaches out almost immediately. We\'re available 7 days a week, and most clients are speaking with their matched professional within 24 hours. Need to talk now? We\'re ready when you are.',
-      icon: '⚡',
-      gradient: 'from-blue-400 to-indigo-600',
-    },
-    {
-      question: 'What if I don\'t like my matched professional?',
-      answer:
-        'No problem at all! Your satisfaction is our priority. If you\'re not completely happy with your matched professional, just let us know and we\'ll connect you with someone new at no cost. There\'s zero obligation to work with any professional we introduce. You can switch anytime before signing a contract — we want you to feel 100% confident.',
-      icon: '🤝',
-      gradient: 'from-purple-400 to-pink-600',
-    },
-  ];
-
-
+  const [open, setOpen] = useState(0);
 
   return (
-    <section
-      ref={sectionRef}
-      className="py-20 md:py-28 bg-neutral-900 relative overflow-hidden"
-    >
-      {/* Animated gradient background */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary-600/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-accent-600/20 rounded-full blur-3xl animate-pulse animation-delay-2000"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-purple-600/10 rounded-full blur-3xl"></div>
-      </div>
-
-      <div className="container-custom relative z-10">
-        {/* Section Header */}
-        <div className="text-center mb-16 md:mb-20">
-          <div
-            className={`inline-block mb-6 transition-all duration-700 ${
-              isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
-            }`}
-          >
-            <span className="inline-block px-5 py-2 bg-gradient-to-r from-primary-500/20 to-accent-500/20 backdrop-blur-sm text-white border border-white/20 rounded-full text-sm font-semibold">
-              ❓ Common Questions
-            </span>
-          </div>
-          <h2
-            className={`text-4xl md:text-6xl font-display font-bold text-white mb-6 transition-all duration-700 delay-100 ${
-              isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
-            }`}
-          >
-            Got Questions?
-            <span className="block mt-2 bg-gradient-to-r from-primary-400 via-accent-400 to-purple-400 bg-clip-text text-transparent">
-              We've Got Answers
-            </span>
+    <section id="faq" className="py-16 md:py-24 bg-gray-50">
+      <div className="container-custom">
+        {/* Header */}
+        <div className="text-center max-w-2xl mx-auto mb-12">
+          <span className="inline-block text-sm font-semibold text-accent-600 bg-accent-50 rounded-full px-4 py-1.5 mb-4">
+            FAQ
+          </span>
+          <h2 className="font-display font-extrabold text-gray-900 text-[clamp(28px,3.5vw,44px)] leading-[1.1]">
+            Frequently asked questions
           </h2>
-          <p
-            className={`text-lg md:text-xl text-neutral-300 max-w-2xl mx-auto transition-all duration-700 delay-200 ${
-              isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
-            }`}
-          >
-            Everything you need to know about working with <span className="font-inter font-semibold">HomeMine</span> Real Estate
+          <p className="mt-3 text-gray-500 text-lg">
+            Everything you need to know about selling with{' '}
+            <span className="font-inter font-semibold">HomeMine</span>.
           </p>
         </div>
 
-        {/* FAQ Cards Grid */}
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6 mb-16">
-          {faqs.map((faq, index) => (
-            <div
-              key={index}
-              className={`transition-all duration-700 ${
-                isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-              }`}
-              style={{ transitionDelay: `${index * 150}ms` }}
-            >
-              <div className="h-full bg-white/5 backdrop-blur-sm rounded-2xl p-8 transition-all duration-500 border-2 border-white/40 bg-white/10 shadow-2xl shadow-primary-500/20 group hover:scale-105">
-                {/* Icon with gradient background */}
-                <div className="mb-6">
-                  <div
-                    className={`inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br ${faq.gradient} shadow-lg transform group-hover:scale-110 group-hover:rotate-6 transition-all duration-300`}
+        {/* Accordion */}
+        <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm ring-1 ring-black/5 divide-y divide-gray-100 overflow-hidden">
+          {FAQS.map((f, i) => {
+            const isOpen = open === i;
+            return (
+              <div key={i}>
+                <button
+                  onClick={() => setOpen(isOpen ? -1 : i)}
+                  className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left"
+                  aria-expanded={isOpen}
+                >
+                  <span className="font-bold text-gray-900 text-lg">{f.question}</span>
+                  <span
+                    className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 ${
+                      isOpen ? 'bg-accent-500 text-white rotate-45' : 'bg-accent-50 text-accent-600'
+                    }`}
                   >
-                    <span className="text-3xl">{faq.icon}</span>
+                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
+                      <path strokeLinecap="round" d="M12 5v14M5 12h14" />
+                    </svg>
+                  </span>
+                </button>
+                <div className={`grid transition-all duration-300 ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+                  <div className="overflow-hidden">
+                    <p className="px-6 pb-5 text-gray-500 leading-relaxed">{f.answer}</p>
                   </div>
                 </div>
-
-                {/* Question */}
-                <h3 className="text-xl md:text-2xl font-bold text-white mb-4 group-hover:text-primary-300 transition-colors duration-300">
-                  {index === 0 ? (
-                    <>
-                      Is <span className="font-inter font-semibold">HomeMine</span> Real Estate really free?
-                    </>
-                  ) : (
-                    faq.question
-                  )}
-                </h3>
-
-                {/* Answer - Always Visible */}
-                <div className="mt-4">
-                  <p className="text-base text-neutral-300 leading-relaxed">
-                    {index === 0 ? (
-                      <>
-                        Yes, 100% free! <span className="font-inter font-semibold">HomeMine</span> Real Estate costs you nothing. We connect you with top-rated professionals at no charge. For sellers, our partner professionals offer a special 1.5% listing fee (with a $3,000 minimum) — about half the typical rate. Professionals pay us only after your home closes, so there's zero risk or obligation to you.
-                      </>
-                    ) : (
-                      faq.answer
-                    )}
-                  </p>
-                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Bottom CTA */}
-        <div
-          className={`text-center transition-all duration-700 delay-500 ${
-            isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-          }`}
-        >
-          <div className="bg-gradient-to-r from-primary-600/20 via-accent-600/20 to-purple-600/20 backdrop-blur-sm rounded-3xl p-8 md:p-12 border border-white/10 max-w-4xl mx-auto">
-            <h3 className="text-2xl md:text-3xl font-bold text-white mb-4">
-              Still have questions?
-            </h3>
-            <p className="text-lg text-neutral-300 mb-8 max-w-2xl mx-auto">
-              Our team is ready to help you 7 days a week. Get personalized answers and start your journey today.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <Link
-                href="/get-started"
-                className="inline-flex items-center px-8 py-4 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-bold rounded-xl shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-300 group"
-              >
-                <span>Get Started Free</span>
-                <svg
-                  className="w-5 h-5 ml-2 transform group-hover:translate-x-1 transition-transform duration-300"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M13 7l5 5m0 0l-5 5m5-5H6"
-                  />
-                </svg>
-              </Link>
-              <button
-                className="inline-flex items-center px-8 py-4 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white font-semibold rounded-xl border-2 border-white/20 hover:border-white/40 transition-all duration-300 group"
-              >
-                <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                </svg>
-                <span>Call Us Now</span>
-              </button>
-            </div>
-          </div>
+        <div className="text-center mt-10">
+          <p className="text-gray-500 mb-4">Still have questions? We&apos;re here 7 days a week.</p>
+          <Link
+            href="/sell"
+            className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-accent-500 hover:bg-accent-600 text-white font-bold rounded-full shadow-lg hover:shadow-accent-400/40 transition"
+          >
+            Get started free
+            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </Link>
         </div>
       </div>
     </section>
   );
 };
+
+export default FAQ;

@@ -7,6 +7,7 @@ import { usePropertyStore } from '@/lib/store/propertyStore';
 import type { LocationResult } from '@/lib/places';
 import { LocationSearch } from '@/components/ui/LocationSearch';
 import { SellTrustPanel } from '@/components/form/SellTrustPanel';
+import { PriceRangeModal } from '@/components/form/PriceRangeModal';
 import {
   PROPERTY_TYPES,
   PropertyTypeIcon,
@@ -17,15 +18,6 @@ import {
 
 const isValidEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 const isValidPhone = (v: string) => v.replace(/\D/g, '').length >= 10;
-
-/** Format a raw digit string as "1,234,567". */
-const formatPrice = (digits: string) => {
-  const clean = digits.replace(/\D/g, '');
-  if (!clean) return '';
-  return Number(clean).toLocaleString('en-US');
-};
-
-const QUICK_PRICES = [250000, 400000, 600000, 850000, 1000000];
 
 /**
  * Single unified seller form — address, property type, price, and contact
@@ -41,16 +33,18 @@ export const SellForm: React.FC = () => {
   const [editingLocation, setEditingLocation] = useState(!location);
   const defaultCenter = useDefaultMapCenter(!location);
 
-  const [fullName, setFullName] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [price, setPrice] = useState('');
+  const [priceMin, setPriceMin] = useState(0);
+  const [priceMax, setPriceMax] = useState(0);
+  const [priceModalOpen, setPriceModalOpen] = useState(false);
   const [agree, setAgree] = useState(false);
-  const [errors, setErrors] = useState<{ name?: string; email?: string; phone?: string; price?: string }>({});
+  const [errors, setErrors] = useState<{ name?: string; email?: string; phone?: string; options?: string; price?: string }>({});
   const [submitting, setSubmitting] = useState(false);
 
-  const priceNumber = Number(price.replace(/\D/g, '')) || 0;
-  const nameParts = fullName.trim().split(/\s+/).filter(Boolean);
+  const hasPriceRange = priceMin > 0 && priceMax > 0;
 
   const handleSelect = (result: LocationResult) => {
     setLocation(result);
@@ -59,19 +53,20 @@ export const SellForm: React.FC = () => {
 
   const validate = () => {
     const e: typeof errors = {};
-    if (nameParts.length < 2) e.name = 'Enter your first and last name';
+    if (!firstName.trim()) e.name = 'Enter your first name';
     if (!isValidEmail(email)) e.email = 'Enter a valid email';
     if (!isValidPhone(phone)) e.phone = 'Enter a valid phone number';
-    if (priceNumber <= 0) e.price = 'Set an estimated value';
+    if (!propertyType) e.options = 'Select a property type';
+    if (!hasPriceRange) e.price = 'Set an estimated value range';
     setErrors(e);
     return Object.keys(e).length === 0;
   };
 
   const canSubmit =
-    nameParts.length >= 2 &&
+    firstName.trim().length > 0 &&
     isValidEmail(email) &&
     isValidPhone(phone) &&
-    priceNumber > 0 &&
+    hasPriceRange &&
     agree &&
     !!location &&
     !!propertyType;
@@ -82,8 +77,6 @@ export const SellForm: React.FC = () => {
 
     setSubmitting(true);
     try {
-      const firstName = nameParts[0];
-      const lastName = nameParts.slice(1).join(' ');
       const addressStr =
         location?.formatted ||
         [location?.street, location?.city, location?.state, location?.zip].filter(Boolean).join(', ');
@@ -97,8 +90,10 @@ export const SellForm: React.FC = () => {
         address: addressStr,
         listingType,
         propertyType,
-        priceRange: `$${formatPrice(price)}`,
-        estimatedValue: priceNumber,
+        priceRange: `$${priceMin.toLocaleString('en-US')} - $${priceMax.toLocaleString('en-US')}`,
+        estimatedValueMin: priceMin,
+        estimatedValueMax: priceMax,
+        estimatedValue: Math.round((priceMin + priceMax) / 2),
         latitude: location?.lat,
         longitude: location?.lng,
         placeId: location?.placeId,
@@ -188,101 +183,43 @@ export const SellForm: React.FC = () => {
             )}
           </div>
 
-          {/* Property type */}
-          <div>
-            <label className="block text-base font-bold text-gray-900 mb-3">
-              Which of these best describes your property?<span className="text-accent-500 ml-0.5">*</span>
-            </label>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {PROPERTY_TYPES.map((t) => {
-                const selected = propertyType === t.value;
-                return (
-                  <button
-                    key={t.value}
-                    type="button"
-                    onClick={() => setFacts({ propertyType: t.value })}
-                    className={`flex flex-col items-center justify-center gap-2 rounded-2xl border-2 px-3 py-5 transition hover:-translate-y-0.5 ${
-                      selected
-                        ? 'border-accent-500 bg-accent-50 text-accent-700 shadow-md'
-                        : 'border-gray-200 hover:border-gray-300 hover:shadow-sm text-gray-700'
-                    }`}
-                  >
-                    <PropertyTypeIcon type={t.value} className={selected ? 'w-8 h-8 text-accent-600' : 'w-8 h-8 text-gray-700'} />
-                    <span className="text-sm font-semibold">{t.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           <hr className="border-gray-100" />
 
-          {/* Estimated home value */}
-          <div>
-            <label className="block text-base font-semibold text-gray-900 mb-1">Estimated home value</label>
-            <p className="text-sm text-gray-400 mb-3">A rough number is fine — you can change it anytime.</p>
-            <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-semibold text-gray-400">$</span>
+          {/* Contact — first & last name */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                First name<span className="text-accent-500 ml-0.5">*</span>
+              </label>
               <input
                 type="text"
-                inputMode="numeric"
-                value={price}
+                value={firstName}
                 onChange={(e) => {
-                  setPrice(formatPrice(e.target.value));
-                  setErrors((p) => ({ ...p, price: undefined }));
+                  setFirstName(e.target.value);
+                  setErrors((p) => ({ ...p, name: undefined }));
                 }}
-                placeholder="400,000"
-                className={`w-full h-16 pl-10 pr-4 text-2xl font-semibold text-gray-900 placeholder:text-gray-300 bg-white border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition ${
-                  errors.price ? 'border-red-400' : 'border-gray-300'
-                }`}
+                placeholder="Jane"
+                className={inputCls(errors.name)}
+              />
+              {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">Last name</label>
+              <input
+                type="text"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                placeholder="Smith"
+                className={inputCls()}
               />
             </div>
-            {errors.price && <p className="text-red-500 text-sm mt-1">{errors.price}</p>}
-            <div className="flex flex-wrap gap-2 mt-3">
-              {QUICK_PRICES.map((p) => {
-                const selected = priceNumber === p;
-                return (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => {
-                      setPrice(formatPrice(String(p)));
-                      setErrors((e) => ({ ...e, price: undefined }));
-                    }}
-                    className={`px-4 py-2 rounded-full text-sm font-medium border transition ${
-                      selected
-                        ? 'bg-primary-600 text-white border-primary-600'
-                        : 'bg-white text-gray-600 border-gray-300 hover:border-primary-400'
-                    }`}
-                  >
-                    {p >= 1000000 ? '$1M+' : `$${p / 1000}K`}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <hr className="border-gray-100" />
-
-          {/* Full name */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Full name</label>
-            <input
-              type="text"
-              value={fullName}
-              onChange={(e) => {
-                setFullName(e.target.value);
-                setErrors((p) => ({ ...p, name: undefined }));
-              }}
-              placeholder="Jane Smith"
-              className={inputCls(errors.name)}
-            />
-            {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
           </div>
 
           {/* Email */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Email</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+              Email<span className="text-accent-500 ml-0.5">*</span>
+            </label>
             <input
               type="email"
               value={email}
@@ -298,7 +235,9 @@ export const SellForm: React.FC = () => {
 
           {/* Phone */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Phone number</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+              Phone number<span className="text-accent-500 ml-0.5">*</span>
+            </label>
             <input
               type="tel"
               value={phone}
@@ -310,6 +249,66 @@ export const SellForm: React.FC = () => {
               className={inputCls(errors.phone)}
             />
             {errors.phone && <p className="text-red-500 text-sm mt-1">{errors.phone}</p>}
+          </div>
+
+          <hr className="border-gray-100" />
+
+          {/* Options — property type */}
+          <div>
+            <label className="block text-base font-bold text-gray-900 mb-3">
+              Which of these best describes your property?<span className="text-accent-500 ml-0.5">*</span>
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {PROPERTY_TYPES.map((t) => {
+                const selected = propertyType === t.value;
+                return (
+                  <button
+                    key={t.value}
+                    type="button"
+                    onClick={() => {
+                      setFacts({ propertyType: t.value });
+                      setErrors((p) => ({ ...p, options: undefined }));
+                    }}
+                    className={`flex flex-col items-center justify-center gap-2 rounded-2xl border-2 px-3 py-5 transition hover:-translate-y-0.5 ${
+                      selected
+                        ? 'border-accent-500 bg-accent-50 text-accent-700 shadow-md'
+                        : 'border-gray-200 hover:border-gray-300 hover:shadow-sm text-gray-700'
+                    }`}
+                  >
+                    <PropertyTypeIcon type={t.value} className={selected ? 'w-8 h-8 text-accent-600' : 'w-8 h-8 text-gray-700'} />
+                    <span className="text-sm font-semibold">{t.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {errors.options && <p className="text-red-500 text-sm mt-1">{errors.options}</p>}
+          </div>
+
+          {/* Pricing — estimated home value */}
+          <div>
+            <label className="block text-base font-semibold text-gray-900 mb-1">
+              Estimated home value<span className="text-accent-500 ml-0.5">*</span>
+            </label>
+            <p className="text-sm text-gray-400 mb-3">A rough range is fine — you can change it anytime.</p>
+            <button
+              type="button"
+              onClick={() => setPriceModalOpen(true)}
+              className={`w-full h-16 px-4 flex items-center justify-between gap-3 text-left bg-white border rounded-xl hover:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500 transition ${
+                errors.price ? 'border-red-400' : 'border-gray-300'
+              }`}
+            >
+              {hasPriceRange ? (
+                <span className="text-2xl font-semibold text-gray-900 truncate">
+                  ${priceMin.toLocaleString('en-US')} – ${priceMax.toLocaleString('en-US')}
+                </span>
+              ) : (
+                <span className="text-2xl font-semibold text-gray-300">Set price range</span>
+              )}
+              <svg className="w-5 h-5 text-gray-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+            {errors.price && <p className="text-red-500 text-sm mt-1">{errors.price}</p>}
           </div>
 
           {/* Consent */}
@@ -349,7 +348,7 @@ export const SellForm: React.FC = () => {
         </div>
 
         {/* RIGHT — one sticky sidebar (map + trust panel) running the full height of the form */}
-        <div className="order-2 lg:sticky lg:top-24 space-y-6">
+        <div className="order-2 lg:sticky lg:top-28 space-y-6">
           {location ? (
             <MapPreview location={location} onUpdate={() => setEditingLocation(true)} />
           ) : (
@@ -358,6 +357,18 @@ export const SellForm: React.FC = () => {
           <SellTrustPanel />
         </div>
       </div>
+
+      <PriceRangeModal
+        open={priceModalOpen}
+        onClose={() => setPriceModalOpen(false)}
+        initialMin={priceMin}
+        initialMax={priceMax}
+        onApply={(min, max) => {
+          setPriceMin(min);
+          setPriceMax(max);
+          setErrors((p) => ({ ...p, price: undefined }));
+        }}
+      />
     </div>
   );
 };

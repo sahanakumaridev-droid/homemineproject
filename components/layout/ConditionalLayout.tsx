@@ -14,13 +14,13 @@ export function ConditionalLayout({ children }: { children: React.ReactNode }) {
     : pathname;
 
   // Hide header/footer on form pages
-  const formPages = ['/lead-form', '/sell', '/get-started'];
+  const formPages = ['/lead-form', '/get-started'];
   const isFormPage = formPages.includes(normalizedPath);
 
   return (
     <>
       {!isFormPage && <Header />}
-      <main className={isFormPage ? '' : 'pt-[236px]'}>{children}</main>
+      <main className={isFormPage ? '' : 'pt-[100px]'}>{children}</main>
       {!isFormPage && <Footer />}
       {/* Voice + chat assistant (content pages only) */}
       {!isFormPage && <ChatWidget />}

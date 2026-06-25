@@ -1,23 +1,27 @@
 import { Hero } from '@/components/sections/Hero';
-import { TopAgents } from '@/components/sections/TopAgents';
 import { HowItWorks } from '@/components/sections/HowItWorks';
+import { UnderstandValue } from '@/components/sections/UnderstandValue';
+import { SavingsCalculator } from '@/components/sections/SavingsCalculator';
+import { ClosedDeals } from '@/components/sections/ClosedDeals';
+import { MaxExposure } from '@/components/sections/MaxExposure';
 import { Services } from '@/components/sections/Services';
 import { WhyUs } from '@/components/sections/WhyUs';
-import { TrustedBrands } from '@/components/sections/TrustedBrands';
+import { Testimonials } from '@/components/sections/Testimonials';
 import { FAQ } from '@/components/sections/FAQ';
-import { CallToAction } from '@/components/sections/CallToAction';
 
 export default function Home() {
   return (
     <>
       <Hero />
-      <TopAgents />
-      <HowItWorks />
+      <UnderstandValue />
+      <SavingsCalculator />
+      <ClosedDeals />
       <Services />
+      <MaxExposure />
       <WhyUs />
-      <TrustedBrands />
+      <Testimonials />
+      <HowItWorks />
       <FAQ />
-      <CallToAction />
     </>
   );
 }

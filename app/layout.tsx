@@ -1,19 +1,23 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Poppins, DM_Sans } from 'next/font/google';
+import { Roboto, Poppins, Playfair_Display } from 'next/font/google';
 import Script from 'next/script';
 import './globals.css';
 import { ConditionalLayout } from '@/components/layout/ConditionalLayout';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+const roboto = Roboto({
+  weight: ['400', '500', '700', '900'],
+  subsets: ['latin'],
+  variable: '--font-roboto',
+});
 const poppins = Poppins({
-  weight: ['400', '600', '700'],
+  weight: ['500', '600', '700'],
   subsets: ['latin'],
   variable: '--font-poppins',
 });
-const dmSans = DM_Sans({
-  weight: ['400', '500', '600', '700'],
+const playfair = Playfair_Display({
+  weight: ['700', '800', '900'],
   subsets: ['latin'],
-  variable: '--font-dm-sans',
+  variable: '--font-playfair',
 });
 
 export const metadata: Metadata = {
@@ -52,7 +56,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${poppins.variable} ${dmSans.variable}`}>
+    <html lang="en" className={`${roboto.variable} ${poppins.variable} ${playfair.variable}`}>
       <head>
         {/* Bing HTML Meta Tag */}
         <meta name="msvalidate.01" content="C9BA26B1237AF9A0FF553225E479B050" />
@@ -85,7 +89,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
 
-        {/* Google Maps script removed - using free Nominatim API instead */}
+        {/* Warm up the Google Maps hosts so the first static-map image and the
+            Places JS API resolve without a cold DNS + TLS handshake. */}
+        <link rel="preconnect" href="https://maps.googleapis.com" crossOrigin="" />
+        <link rel="preconnect" href="https://maps.gstatic.com" crossOrigin="" />
+        <link rel="preconnect" href="https://www.google.com" />
+        <link rel="dns-prefetch" href="https://maps.googleapis.com" />
 
         {/* Google Analytics GA4 - Moved to HEAD as required by Google Ads */}
         <script async src="https://www.googletagmanager.com/gtag/js?id=G-VFBE6MSGMN"></script>

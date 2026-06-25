@@ -1,300 +1,279 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
+import React from 'react';
+import { motion } from 'framer-motion';
+import { useRouter } from 'next/navigation';
+import { LocationSearch } from '@/components/ui/LocationSearch';
+import { usePropertyStore } from '@/lib/store/propertyStore';
+import type { LocationResult } from '@/lib/places';
+import styles from './Hero.module.css';
+
+// Cloud silhouette sourced from beycome's home-value hero (flat, scalloped vector)
+const Cloud = () => (
+  <svg viewBox="1880 326 312 70" fill="currentColor" aria-hidden="true">
+    <path d="M2077.7,385.2c-1.1,0-1.8-1-1.6-2c0.1-0.6,0.2-1.2,0.2-1.8c0.5-8.4-8.9-15.8-20.9-16.4c-5.2-0.3-10,0.7-13.9,2.6c-0.9,0.5-2-0.1-2.3-1.1c-1.1-4.3-5.3-7.6-10.5-7.9c-2.1-0.1-4.1,0.3-5.8,1c-0.9,0.4-1.9-0.1-2.2-1c-4.2-11.6-15-20.1-28-20.9c-0.6,0-1.2,0-1.8,0c-0.6-0.1-1.2-0.1-1.9-0.2c-12.7-0.7-23.8,5.2-28.8,14.1c-0.2,0.4-0.6,0.7-1.1,0.8c-7.7,1.6-13.7,6.8-15.1,13.5c-0.1,0.5-0.4,0.9-0.8,1.1c-2.8,1.7-4.8,4.5-5,7.6c-0.6-0.2-1.3-0.3-2.1-0.4c-4-0.2-7.3,2.3-7.5,5.7c0,0.1,0,0.3,0,0.4c-1.1-0.8-2.5-1.3-4.1-1.4c-3.3-0.2-6.3,1.6-7.2,4.2c-0.1,0.3-0.3,0.5-0.5,0.7c-0.6,0.6-0.9,1.4-1,2.2c0,0.3,0,0.6,0,0.9c0.1,0.8,0.8,1.4,1.6,1.4h37.1h29.5h68.4h20.7H2174c0.9,0,1.7-0.7,1.7-1.7l0,0c0-0.9-0.7-1.7-1.7-1.7H2077.7z" />
+  </svg>
+);
+
+const CheckCircle = () => (
+  <span className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-full bg-emerald-500 flex-shrink-0">
+    <svg className="w-2.5 h-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.5}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+  </span>
+);
+
+const SearchIcon = () => (
+  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2}>
+    <circle cx="11" cy="11" r="7" />
+    <path strokeLinecap="round" d="M21 21l-4.3-4.3" />
+  </svg>
+);
+
+const ClockIcon = () => (
+  <svg className="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+    <circle cx="12" cy="12" r="9" />
+    <path strokeLinecap="round" strokeLinejoin="round" d="M12 7v5l3 3" />
+  </svg>
+);
+
+const TagIcon = () => (
+  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0l-7-7A2 2 0 013 12.2V5a2 2 0 012-2h7.2a2 2 0 011.4.6l7 7a2 2 0 010 2.8z" />
+    <circle cx="7.5" cy="7.5" r="1.5" fill="currentColor" stroke="none" />
+  </svg>
+);
+
+const RibbonIcon = () => (
+  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+    <circle cx="12" cy="9" r="6" />
+    <path strokeLinecap="round" strokeLinejoin="round" d="M8.5 13.5L7 22l5-3 5 3-1.5-8.5" />
+  </svg>
+);
+
+const BoltIcon = () => (
+  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M13 2L4.5 13.2c-.4.5 0 1.3.7 1.3H11l-1 7.5 8.5-11.2c.4-.5 0-1.3-.7-1.3H12l1-7.5z" />
+  </svg>
+);
+
+const ShieldIcon = () => (
+  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6l7-3z" />
+    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4" />
+  </svg>
+);
+
+const STATS = [
+  { number: '1.5%', label: 'Listing Fee', sub: 'Save thousands', icon: <TagIcon />, iconClass: styles.iconBlue, numClass: styles.numBlue },
+  { number: 'Top 1%', label: 'Trusted Agents', sub: 'Pre-screened local pros', icon: <RibbonIcon />, iconClass: styles.iconGreen, numClass: styles.numGreen },
+  { number: '24hrs', label: 'Fast Matching', sub: 'Get matched quickly', icon: <BoltIcon />, iconClass: styles.iconOrange, numClass: styles.numOrange },
+  { number: '100% Free', label: 'No Obligation', sub: 'Start with confidence', icon: <ShieldIcon />, iconClass: styles.iconPurple, numClass: styles.numPurple },
+];
+
+const float = {
+  animate: { y: [0, -5, 0] },
+  transition: { duration: 7, repeat: Infinity, ease: 'easeInOut' as const },
+};
 
 export const Hero: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'sell'>('sell');
-  const [searchValue, setSearchValue] = useState('');
-  const [addressSuggestions, setAddressSuggestions] = useState<{ description: string; place_id: string }[]>([]);
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const [detectingLocation, setDetectingLocation] = useState(false);
-  const autocompleteService = useRef<any>(null);
-  const sessionToken = useRef<any>(null);
+  const router = useRouter();
+  const setLocation = usePropertyStore((s) => s.setLocation);
 
-  // Load Google Maps JS API once
-  useEffect(() => {
-    const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
-    if (!apiKey || document.getElementById('google-maps-script')) return;
-
-    window.initGoogleMaps = () => {
-      if (window.google?.maps?.places) {
-        autocompleteService.current = new window.google.maps.places.AutocompleteService();
-        sessionToken.current = new window.google.maps.places.AutocompleteSessionToken();
-      }
-    };
-
-    const script = document.createElement('script');
-    script.id = 'google-maps-script';
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places&callback=initGoogleMaps`;
-    script.async = true;
-    script.defer = true;
-    document.head.appendChild(script);
-  }, []);
-
-  const detectCurrentLocation = () => {
-    if (!navigator.geolocation) return;
-    setDetectingLocation(true);
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        try {
-          const { latitude, longitude } = position.coords;
-          const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
-          const res = await fetch(
-            `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${apiKey}`
-          );
-          const data = await res.json();
-          const address = data.results?.[0]?.formatted_address;
-          if (address) setSearchValue(address);
-        } catch {} finally {
-          setDetectingLocation(false);
-        }
-      },
-      () => setDetectingLocation(false),
-      { enableHighAccuracy: false, timeout: 10000 }
-    );
-  };
-
-  useEffect(() => {
-    setSearchValue('');
-  }, []);
-
-  // Google Places autocomplete — supports city names and zip/pin codes
-  useEffect(() => {
-    if (searchValue.length <= 1) {
-      setAddressSuggestions([]);
-      setShowSuggestions(false);
-      return;
-    }
-
-    if (!autocompleteService.current) return;
-
-    let cancelled = false;
-
-    const timer = setTimeout(() => {
-      autocompleteService.current.getPlacePredictions(
-        {
-          input: searchValue,
-          sessionToken: sessionToken.current,
-          componentRestrictions: { country: 'us' },
-          // 'geocode' type covers addresses, cities, zip codes
-          types: ['geocode'],
-        },
-        (predictions: any[] | null, status: string) => {
-          if (cancelled) return;
-          if (status === 'OK' && predictions && predictions.length > 0) {
-            setAddressSuggestions(
-              predictions.map((p) => ({ description: p.description, place_id: p.place_id }))
-            );
-            setShowSuggestions(true);
-          } else {
-            setAddressSuggestions([]);
-            setShowSuggestions(false);
-          }
-        }
-      );
-    }, 300);
-
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [searchValue]);
-
-  const handleAddressSelect = (description: string) => {
-    setSearchValue(description);
-    setShowSuggestions(false);
-    // Refresh session token after selection
-    if (window.google?.maps?.places) {
-      sessionToken.current = new window.google.maps.places.AutocompleteSessionToken();
-    }
-  };
-
-  const tabConfig = {
-    sell: {
-      buttonLink: '/sell',
-      subtitle: (
-        <>
-          Sell with a top professional for just a 1.5% listing fee.
-          <br />
-          HomeMine's service is free with no obligation. Get matched in minutes.
-        </>
-      ),
-    },
+  const handleSelect = (result: LocationResult) => {
+    setLocation(result);
+    router.push('/sell');
   };
 
   return (
-    <section className="relative h-screen -mb-1 -mt-[120px]">
-      {/* Background Image - USA Real Estate Home */}
-      <div className="absolute inset-0">
-        <Image
-          src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=1920&q=80"
-          alt="Beautiful American Family Home"
-          fill
-          className="object-cover"
-          priority={false}
-          quality={75}
-          placeholder="blur"
-          blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAhEAACAQMDBQAAAAAAAAAAAAABAgMABAUGIWGRkqGx0f/EABUBAQEAAAAAAAAAAAAAAAAAAAMF/8QAGhEAAgIDAAAAAAAAAAAAAAAAAAECEgMRkf/aAAwDAQACEQMRAD8AltJagyeH0AthI5xdrLcNM91BF5pX2HaH9bcfaSXWGaRmknyJckliyjqTzSlT54b6bk+h0R//2Q=="
-        />
+    <>
+      <section className={styles.hero}>
+        {/* a single puffy cloud drifting across the sky */}
+        <span className={`${styles.cloud} ${styles.cloud1}`}><Cloud /></span>
 
-        {/* Premium Gradient Overlay for Text Readability */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/50 to-transparent" />
-      </div>
+        {/* Full-bleed background illustrations, anchored to the corners */}
+        <motion.div
+          className={`${styles.gifFigure} ${styles.gifLeft}`}
+          animate={float.animate}
+          transition={float.transition}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/fsbo-right.gif" alt="Cozy home with a tree, dog, and city skyline in the background" />
+        </motion.div>
+        <motion.div
+          className={`${styles.gifFigure} ${styles.gifRight}`}
+          animate={float.animate}
+          transition={{ ...float.transition, delay: 0.8 }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/fsbo-left.gif" alt="Agent and homeowner shaking hands in front of a for-sale home" />
+        </motion.div>
 
-      {/* Content */}
-      <div className="relative h-full flex items-center z-10">
-        <div className="container-custom">
-          <div className="max-w-6xl">
-            {/* Main Heading - UpNest style font */}
-            <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold mb-6 leading-tight text-white drop-shadow-2xl text-left">
-              Sell Your Home With{' '}
-              <span className="font-inter font-bold tracking-tight text-4xl md:text-5xl lg:text-6xl xl:text-7xl">
-                <span className="text-blue-400">Home</span>
-                <span className="text-orange-500">Mine</span>
+        {/* Centered content */}
+        <div className={styles.content}>
+          <h1 className={styles.title}>
+            Get the Best Price for Your Home
+            <br />
+            with <span className={styles.titleGradient}>HomeMine</span>
+          </h1>
+
+          <p className={styles.subtitle}>
+            Sell with a top local professional for just{' '}
+            <span className={styles.subtitleAccent}>1.5%</span> listing fee.
+          </p>
+
+          <div className={styles.benefits}>
+            {['No Obligation', 'No Pressure', '100% Free to Start'].map((t) => (
+              <span key={t} className={styles.benefitItem}>
+                <CheckCircle /> {t}
               </span>
-            </h1>
+            ))}
+          </div>
 
-            {/* Subtitle - Consistent left alignment */}
-            <p className="text-base md:text-lg lg:text-xl mb-8 text-gray-200 font-light max-w-3xl drop-shadow-lg leading-relaxed text-left">
-              {tabConfig.sell.subtitle}
-            </p>
-
-            {/* Search Bar with Tabs - Consistent left alignment */}
-            <div className="max-w-4xl mb-20">
-              {/* Seller Tab */}
-              <div className="inline-flex gap-1 mb-0 bg-white/10 backdrop-blur-md p-1.5 rounded-t-2xl">
-                <button
-                  className="px-6 py-2.5 rounded-xl font-semibold text-sm bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg scale-105"
-                >
-                  Sell Your Home
-                </button>
-              </div>
-
-              {/* Search Input Container */}
-              <div className="relative">
-                <div className="bg-white rounded-b-3xl rounded-tr-3xl shadow-2xl overflow-hidden">
-                  <div className="flex flex-col lg:flex-row items-stretch">
-                    {/* Input Field */}
-                    <div className="flex-1 p-1.5 flex items-center">
-                      <input
-                        type="text"
-                        value={searchValue}
-                        onChange={(e) => setSearchValue(e.target.value)}
-                        placeholder="Enter the address you are selling"
-                        className="flex-1 h-full px-4 py-3 text-gray-800 text-base placeholder:text-gray-400 focus:outline-none bg-transparent"
-                      />
-                      <button
-                        onClick={detectCurrentLocation}
-                        disabled={detectingLocation}
-                        className="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-full hover:bg-blue-50 text-blue-600 transition-colors mr-1"
-                        title="Use my current location"
-                      >
-                        {detectingLocation ? (
-                          <svg className="w-5 h-5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <circle cx="12" cy="12" r="10" strokeWidth="2" className="opacity-25" />
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 12a8 8 0 018-8" className="opacity-75" />
-                          </svg>
-                        ) : (
-                          <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
-                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
-                            <circle cx="12" cy="10" r="3" />
-                          </svg>
-                        )}
-                      </button>
-                    </div>
-
-                    {/* Divider - Hidden on mobile */}
-                    <div className="hidden lg:block w-px bg-gray-200 my-2"></div>
-
-                    {/* Button */}
-                    <div className="p-1.5">
-                      <Link href={`/sell?address=${encodeURIComponent(searchValue)}&type=sell`}>
-                        <button className="group relative w-full h-full px-6 py-3 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-xl font-bold text-base shadow-lg hover:shadow-orange-500/50 transform hover:scale-105 transition-all duration-300 whitespace-nowrap">
-                          <span className="flex items-center justify-center gap-2">
-                            <span>Find Your Match</span>
-                            <svg
-                              className="w-5 h-5 group-hover:translate-x-1 transition-transform"
-                              fill="none"
-                              stroke="currentColor"
-                              viewBox="0 0 24 24"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2.5}
-                                d="M13 7l5 5m0 0l-5 5m5-5H6"
-                              />
-                            </svg>
-                          </span>
-                        </button>
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Address Suggestions Dropdown */}
-                {showSuggestions && addressSuggestions.length > 0 && (
-                  <div className="absolute z-50 w-full mt-2 bg-white border-2 border-gray-200 rounded-2xl shadow-2xl max-h-80 overflow-y-auto">
-                    {addressSuggestions.map((suggestion) => (
-                      <button
-                        key={suggestion.place_id}
-                        type="button"
-                        onClick={() => handleAddressSelect(suggestion.description)}
-                        className="w-full text-left px-6 py-4 hover:bg-blue-50 transition-colors border-b border-gray-100 last:border-b-0 first:rounded-t-2xl last:rounded-b-2xl"
-                      >
-                        <div className="flex items-start gap-3">
-                          <svg className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                            <path
-                              fillRule="evenodd"
-                              d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
-                              clipRule="evenodd"
-                            />
-                          </svg>
-                          <span className="text-base text-gray-700">{suggestion.description}</span>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+          <div className={styles.searchBar}>
+            <div className={styles.searchInputWrap}>
+              <LocationSearch
+                variant="hero"
+                placeholder="Enter your property address"
+                onSelect={handleSelect}
+                enableGeolocation={false}
+              />
             </div>
+            <button onClick={() => router.push('/sell')} className={styles.ctaButton}>
+              <SearchIcon /> Get Matched
+            </button>
+          </div>
+          <p className={styles.helperText}>
+            Get matched with top local agents in under 60 seconds.
+            <ClockIcon /> It&apos;s fast, free &amp; easy!
+          </p>
 
-            {/* Trust Indicators - Clean and Simple */}
-            <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl">
-              {[
-                { icon: '✓', title: 'Verified Agents', desc: 'Pre-screened professionals' },
-                { icon: '✓', title: 'No Upfront Fees', desc: 'Pay only when you close' },
-                { icon: '✓', title: 'Free Service', desc: 'No cost to get matched' },
-              ].map((item, index) => (
-                <div key={index} className="flex items-center gap-4 text-left">
-                  <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white font-bold text-xl flex-shrink-0">
-                    {item.icon}
-                  </div>
-                  <div>
-                    <div className="font-semibold text-lg text-white">{item.title}</div>
-                    <div className="text-gray-300 text-sm">{item.desc}</div>
-                  </div>
-                </div>
+          <div className={styles.trustCard}>
+            <div className="flex -space-x-2 flex-shrink-0">
+              {['#0080FF', '#f97316', '#10b981'].map((c, i) => (
+                <span
+                  key={i}
+                  className="w-8 h-8 rounded-full ring-2 ring-white flex items-center justify-center text-[11px] font-bold text-white"
+                  style={{ backgroundColor: c }}
+                >
+                  {['SJ', 'MR', 'LP'][i]}
+                </span>
               ))}
+              <span className="w-8 h-8 rounded-full ring-2 ring-white bg-[#10233C] flex items-center justify-center text-[10px] font-bold text-white">
+                +2K
+              </span>
+            </div>
+            <div className="text-left">
+              <p className="text-[13px] font-bold text-gray-900 leading-tight">Trusted by 2,000+ Homeowners</p>
+              <span className="text-yellow-400 text-sm tracking-tight">★★★★★</span>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Scroll Indicator */}
-      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 hidden lg:flex flex-col items-center gap-2 text-white/70 animate-bounce z-10">
-        <span className="text-xs font-medium uppercase tracking-wider">Scroll Down</span>
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M19 14l-7 7m0 0l-7-7m7 7V3"
-          />
-        </svg>
+        {/* Bottom stats bar */}
+        <div className={styles.statsBar}>
+          {STATS.map((s) => (
+            <div key={s.label} className={styles.statItem}>
+              <span className={`${styles.statIcon} ${s.iconClass}`}>{s.icon}</span>
+              <span className={styles.statText}>
+                <span className={`${styles.statNumber} ${s.numClass}`}>{s.number}</span>
+                <span className={styles.statLabel} style={{ display: 'block' }}>
+                  {s.label}
+                </span>
+                <span className={styles.statSub}>{s.sub}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Press logos — dark, glowing, infinite-scroll ticker */}
+      <div className="relative w-full overflow-hidden bg-[#0b1c33]">
+        {/* Ambient glow orbs */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-16 left-1/4 w-72 h-72 bg-[#1563AF] rounded-full blur-[100px] opacity-20" />
+          <div className="absolute -bottom-16 right-1/4 w-72 h-72 bg-[#FEA621] rounded-full blur-[100px] opacity-10" />
+        </div>
+
+        <div className="relative py-7">
+          <div className="flex items-center justify-center gap-2.5 mb-5">
+            <span className="h-px w-10 bg-gradient-to-r from-transparent to-white/20" />
+            <span className="text-[11px] font-semibold tracking-[0.2em] text-white/40 uppercase">
+              Featured In
+            </span>
+            <span className="h-px w-10 bg-gradient-to-l from-transparent to-white/20" />
+          </div>
+
+          {/* Edge fades */}
+          <div className="absolute top-9 bottom-0 left-0 w-24 bg-gradient-to-r from-[#0b1c33] to-transparent z-10 pointer-events-none" />
+          <div className="absolute top-9 bottom-0 right-0 w-24 bg-gradient-to-l from-[#0b1c33] to-transparent z-10 pointer-events-none" />
+
+          <div className="flex w-max animate-marquee">
+            {[0, 1].map((dupe) => (
+              <div key={dupe} className="flex items-center gap-16 px-8 text-slate-300">
+                <div className="flex items-center gap-2 transition-colors hover:text-white">
+                  <span className="flex items-center justify-center w-5 h-5 rounded-full border-2 border-current text-[12px] font-extrabold leading-none flex-shrink-0">
+                    !
+                  </span>
+                  <div className="flex flex-col items-start leading-none">
+                    <span className="font-extrabold text-[20px]">YAHOO!</span>
+                    <span className="text-[10px] font-semibold tracking-[0.18em] mt-0.5">FINANCE</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 transition-colors hover:text-white">
+                  <span className="flex items-center justify-center w-5 h-5 rounded-[3px] border-2 border-current text-[11px] font-bold leading-none flex-shrink-0">
+                    R
+                  </span>
+                  <span className="text-[13px] font-bold tracking-wide">
+                    REALTOR<sup className="text-[8px]">®</sup>
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-1.5 transition-colors hover:text-white">
+                  <span className="flex items-center justify-center w-5 h-5 rounded-[3px] border-2 border-current text-[11px] font-bold leading-none flex-shrink-0">
+                    F
+                  </span>
+                  <span className="font-serif font-bold text-[24px]">Forbes</span>
+                </div>
+
+                <div className="flex items-center gap-1.5 transition-colors hover:text-white">
+                  <svg className="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="2.5" y="10" width="3" height="8" rx="1.5" transform="rotate(-25 4 14)" opacity="0.55" />
+                    <rect x="8" y="6" width="3" height="12" rx="1.5" transform="rotate(-8 9.5 12)" opacity="0.75" />
+                    <rect x="13" y="5" width="3" height="13" rx="1.5" opacity="0.9" />
+                    <rect x="18" y="6" width="3" height="12" rx="1.5" transform="rotate(10 19.5 12)" />
+                  </svg>
+                  <span className="font-extrabold italic text-[24px] tracking-tight">NBC</span>
+                </div>
+
+                <div className="flex items-center gap-2 transition-colors hover:text-white">
+                  <span className="w-3.5 h-3.5 rounded-full bg-current flex-shrink-0" />
+                  <span className="font-extrabold text-[18px] tracking-tight">USA TODAY</span>
+                </div>
+
+                <div className="flex items-center gap-2 transition-colors hover:text-white">
+                  <svg className="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" d="M5 3v18" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 4h13l-3 4 3 4H5" />
+                  </svg>
+                  <span className="font-serif font-bold text-[18px] tracking-tight">NEW YORK POST</span>
+                </div>
+
+                <div className="flex items-center gap-2 transition-colors hover:text-white">
+                  <svg className="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M3 16l6-9 4 5 6-8-2 11-4-5-4 6.5z" />
+                  </svg>
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-extrabold italic text-[20px]">FOX</span>
+                    <span className="text-[11px] font-bold tracking-wide">BUSINESS</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
-    </section>
+    </>
   );
 };

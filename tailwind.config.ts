@@ -52,9 +52,9 @@ const config: Config = {
         warning: '#f97316',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-roboto)', 'system-ui', 'sans-serif'],
         serif: ['Merriweather', 'Georgia', 'serif'],
-        display: ['Poppins', 'sans-serif'],
+        display: ['var(--font-roboto)', 'system-ui', 'sans-serif'],
       },
     },
   },

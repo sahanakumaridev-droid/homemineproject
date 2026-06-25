@@ -4,8 +4,9 @@ export async function POST(request: NextRequest) {
   try {
     const data = await request.json();
 
-    // Validate required fields
-    if (!data.email || !data.firstName || !data.lastName || !data.phone) {
+    // Validate required fields — first name plus at least one contact method.
+    // Last name is optional so the lead is never rejected for omitting it.
+    if (!data.firstName || (!data.email && !data.phone)) {
       return NextResponse.json(
         { success: false, error: 'Missing required fields' },
         { status: 400 }

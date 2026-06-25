@@ -4,6 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { usePropertyStore } from '@/lib/store/propertyStore';
+import { LocationSearch } from '@/components/ui/LocationSearch';
+import type { LocationResult } from '@/lib/places';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -110,7 +112,7 @@ const selectCls =
 // ---------------------------------------------------------------------------
 export const HomeValueForm: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const router = useRouter();
-  const { location, propertyType: storedType, beds, baths, halfBaths, livingAreaSqft, lotSize, lotUnit } =
+  const { location, setLocation, propertyType: storedType, beds, baths, halfBaths, livingAreaSqft, lotSize, lotUnit } =
     usePropertyStore();
 
   // address block
@@ -154,6 +156,14 @@ export const HomeValueForm: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location, storedType]);
+
+  const handleLocationSelect = (result: LocationResult) => {
+    setLocation(result);
+    setAddress(result.street);
+    setCity(result.city);
+    setState(result.state);
+    setZip(result.zip);
+  };
 
   const handleEmailChange = (v: string) => {
     setEmail(v.slice(0, 100));
@@ -284,55 +294,17 @@ export const HomeValueForm: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
               It's free and there's no obligation.
             </p>
 
-            {/* Row 1 — Address */}
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-4">
-              <div className="sm:col-span-5">
-                <Field label="Street Address" required>
-                  <input
-                    type="text"
-                    placeholder="Street Address"
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
-                    className={inputCls()}
-                  />
-                </Field>
-              </div>
-              <div className="sm:col-span-3">
-                <Field label="City" required>
-                  <input
-                    type="text"
-                    placeholder="City"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    className={inputCls()}
-                  />
-                </Field>
-              </div>
-              <div className="sm:col-span-2">
-                <Field label="State" required>
-                  <input
-                    type="text"
-                    placeholder="CA"
-                    value={state}
-                    onChange={(e) => setState(e.target.value.toUpperCase().slice(0, 2))}
-                    maxLength={2}
-                    className={`${inputCls()} uppercase`}
-                  />
-                </Field>
-              </div>
-              <div className="sm:col-span-2">
-                <Field label="Zip" required>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    placeholder="90210"
-                    value={zip}
-                    onChange={(e) => setZip(e.target.value.replace(/\D/g, '').slice(0, 5))}
-                    maxLength={5}
-                    className={inputCls()}
-                  />
-                </Field>
-              </div>
+            {/* Row 1 — Address (Google Places autocomplete — pins the exact, geocoded address) */}
+            <div className="mb-4">
+              <Field label="Property Address" required>
+                <LocationSearch
+                  variant="panel"
+                  placeholder="Enter your property address"
+                  defaultValue={[address, city, state, zip].filter(Boolean).join(', ')}
+                  onSelect={handleLocationSelect}
+                  enableGeolocation
+                />
+              </Field>
             </div>
 
             {/* Row 2 — Name + Email + Phone */}

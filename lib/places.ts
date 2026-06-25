@@ -207,15 +207,52 @@ export function staticMapUrl(
 }
 
 /**
+ * Static Street View image of the building — a single, cacheable <img> that
+ * paints instantly (far faster than booting the interactive panorama).
+ *
+ * `heading` is intentionally omitted: the Street View Static API then auto-aims
+ * the camera at the requested location from the nearest photo — i.e. straight
+ * at the building. `return_error_code=true` makes it 404 (instead of returning
+ * a gray "no imagery" tile) when there's no Street View, so the <img> onError
+ * can fall back to the map.
+ */
+export function streetViewStaticUrl(
+  lat: number,
+  lng: number,
+  opts: { width?: number; height?: number; fov?: number; pitch?: number; scale?: number } = {}
+): string {
+  const { width = 640, height = 480, fov = 80, pitch = 6, scale = 2 } = opts;
+  const params = new URLSearchParams({
+    size: `${width}x${height}`,
+    location: `${lat},${lng}`,
+    fov: String(fov),
+    pitch: String(pitch),
+    scale: String(scale),
+    return_error_code: 'true',
+    source: 'outdoor',
+    key: MAPS_KEY ?? '',
+  });
+  return `https://maps.googleapis.com/maps/api/streetview?${params.toString()}`;
+}
+
+/**
  * Interactive Google Maps Embed URL (pan/zoom/Street View) centered on the
  * exact coordinates with a marker. Requires the "Maps Embed API" enabled.
+ *
+ * Defaults to the standard roadmap ("building") view — it shows building
+ * footprints and streets, and loads far faster than heavy satellite imagery.
  */
-export function embedMapUrl(lat: number, lng: number, zoom = 16): string {
+export function embedMapUrl(
+  lat: number,
+  lng: number,
+  zoom = 16,
+  maptype: 'roadmap' | 'satellite' = 'roadmap'
+): string {
   const params = new URLSearchParams({
     key: MAPS_KEY ?? '',
     q: `${lat},${lng}`,
     zoom: String(zoom),
-    maptype: 'satellite',
+    maptype,
   });
   return `https://www.google.com/maps/embed/v1/place?${params.toString()}`;
 }

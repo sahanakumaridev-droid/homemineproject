@@ -1,10 +1,22 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { usePropertyStore } from '@/lib/store/propertyStore';
-import { staticMapUrl, googleMapsLink, type LocationResult } from '@/lib/places';
+import { staticMapUrl, embedMapUrl, streetViewStaticUrl, googleMapsLink, loadGoogleMaps, type LocationResult } from '@/lib/places';
 import { detectUserLocation } from '@/lib/geocoding';
 import { LocationSearch } from '@/components/ui/LocationSearch';
+
+// Compass heading (degrees) from one coordinate toward another, so the Street
+// View camera can be rotated to actually face the building.
+function headingBetween(fromLat: number, fromLng: number, toLat: number, toLng: number): number {
+  const rad = Math.PI / 180;
+  const dLng = (toLng - fromLng) * rad;
+  const y = Math.sin(dLng) * Math.cos(toLat * rad);
+  const x =
+    Math.cos(fromLat * rad) * Math.sin(toLat * rad) -
+    Math.sin(fromLat * rad) * Math.cos(toLat * rad) * Math.cos(dLng);
+  return (Math.atan2(y, x) / rad + 360) % 360;
+}
 
 export const PROPERTY_TYPES = [
   { value: 'single-family', label: 'House' },
@@ -108,46 +120,134 @@ const ZOOM_BY_KIND: Record<LocationResult['kind'], number> = {
   place: 17,
 };
 
-export const MapPreview: React.FC<{ location: LocationResult; onUpdate: () => void }> = ({ location, onUpdate }) => (
-  <div>
-    <a
-      href={googleMapsLink(location.lat, location.lng)}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group relative block rounded-2xl overflow-hidden shadow-xl ring-1 ring-black/5 bg-gray-100 aspect-[16/9] lg:aspect-auto lg:h-[460px]"
-    >
-      {/* Static map with a marker plotted at the EXACT resolved coordinates */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={staticMapUrl(location.lat, location.lng, { maptype: 'hybrid', zoom: ZOOM_BY_KIND[location.kind] ?? 18, width: 640, height: 480 })}
-        alt={`Map of ${location.formatted}`}
-        className="w-full h-full object-cover"
-      />
-      {/* Address chip */}
-      <div className="absolute top-3 left-3 flex items-start gap-2 bg-gray-900/80 backdrop-blur-sm text-white rounded-xl px-3 py-2 max-w-[85%]">
-        <svg className="w-4 h-4 mt-0.5 flex-shrink-0 text-accent-400" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z" />
-        </svg>
-        <div className="min-w-0">
-          <p className="text-sm font-medium leading-tight truncate">{location.street || location.city || location.formatted}</p>
-          <p className="text-xs text-white/70 truncate">{[location.city, location.state].filter(Boolean).join(', ')}</p>
+export const MapPreview: React.FC<{ location: LocationResult; onUpdate: () => void }> = ({ location, onUpdate }) => {
+  const panoRef = useRef<HTMLDivElement>(null);
+  const isBuilding = location.kind === 'address' || location.kind === 'place';
+  // 'photo'  → instant static Street View image (default for a building)
+  // 'live'   → user opened the interactive panorama
+  // 'map'    → no Street View here (or a ZIP/city) → interactive map
+  const [view, setView] = useState<'photo' | 'live' | 'map'>(isBuilding ? 'photo' : 'map');
+
+  // Reset to the fast static photo whenever the address changes.
+  useEffect(() => {
+    setView(isBuilding ? 'photo' : 'map');
+  }, [location.lat, location.lng, isBuilding]);
+
+  // Boot the interactive panorama only when the user asks for it.
+  const openInteractive = () => {
+    setView('live');
+    loadGoogleMaps()
+      .then(() => {
+        if (!panoRef.current) return;
+        const g = (window as any).google;
+        const target = { lat: location.lat, lng: location.lng };
+        const svService = new g.maps.StreetViewService();
+        svService.getPanorama(
+          { location: target, radius: 100, source: g.maps.StreetViewSource.OUTDOOR },
+          (data: any, status: string) => {
+            if (!panoRef.current) return;
+            if (status === 'OK' && data?.location?.latLng) {
+              const pano = data.location.latLng;
+              const heading = headingBetween(pano.lat(), pano.lng(), target.lat, target.lng);
+              new g.maps.StreetViewPanorama(panoRef.current, {
+                position: pano,
+                pov: { heading, pitch: 8 },
+                zoom: 0,
+                addressControl: false,
+                fullscreenControl: true,
+                motionTracking: false,
+                motionTrackingControl: false,
+                zoomControl: true,
+              });
+            } else {
+              setView('map'); // no panorama after all → map
+            }
+          }
+        );
+      })
+      .catch(() => setView('map'));
+  };
+
+  return (
+    <div>
+      <div className="group relative rounded-2xl overflow-hidden shadow-xl ring-1 ring-black/5 bg-gray-100 aspect-[16/9] lg:aspect-auto lg:h-[460px]">
+        {/* INSTANT first paint — static Street View photo of the building. */}
+        {view === 'photo' && (
+          <button
+            type="button"
+            onClick={openInteractive}
+            className="absolute inset-0 w-full h-full block"
+            aria-label="Explore in Street View"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={streetViewStaticUrl(location.lat, location.lng, { width: 640, height: 480 })}
+              alt={`Street View of ${location.formatted}`}
+              className="w-full h-full object-cover"
+              width={640}
+              height={480}
+              fetchPriority="high"
+              decoding="async"
+              onError={() => setView('map')}
+            />
+            {/* "Explore" hint */}
+            <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 bg-gray-900/75 backdrop-blur-sm text-white text-xs font-semibold rounded-full px-3 py-1.5">
+              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                <circle cx="12" cy="9" r="3" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 20c1.5-3 4-4.5 7-4.5s5.5 1.5 7 4.5" />
+              </svg>
+              Click to look around
+            </span>
+          </button>
+        )}
+
+        {/* Interactive Street View panorama (loaded on click). */}
+        <div ref={panoRef} className={`absolute inset-0 w-full h-full ${view === 'live' ? 'block' : 'hidden'}`} />
+
+        {/* Map fallback (no Street View at this address, or a ZIP/city). */}
+        {view === 'map' && (
+          <iframe
+            title={`Map of ${location.formatted}`}
+            src={embedMapUrl(location.lat, location.lng, ZOOM_BY_KIND[location.kind] ?? 18)}
+            className="absolute inset-0 w-full h-full border-0"
+            loading="eager"
+            referrerPolicy="no-referrer-when-downgrade"
+            allowFullScreen
+          />
+        )}
+
+        {/* Address chip — click-through so it never blocks interaction. */}
+        <div className="pointer-events-none absolute top-3 left-3 flex items-start gap-2 bg-gray-900/80 backdrop-blur-sm text-white rounded-xl px-3 py-2 max-w-[85%] z-10">
+          <svg className="w-4 h-4 mt-0.5 flex-shrink-0 text-accent-400" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z" />
+          </svg>
+          <div className="min-w-0">
+            <p className="text-sm font-medium leading-tight truncate">{location.street || location.city || location.formatted}</p>
+            <p className="text-xs text-white/70 truncate">{[location.city, location.state].filter(Boolean).join(', ')}</p>
+          </div>
         </div>
+
+        {/* Open-in-Google-Maps pill — a real link layered above the view. */}
+        <a
+          href={googleMapsLink(location.lat, location.lng)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1.5 bg-white/95 text-gray-800 text-xs font-semibold rounded-full px-3 py-1.5 shadow hover:bg-white transition"
+        >
+          View on Google Maps
+          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M7 17L17 7M17 7H8M17 7v9" />
+          </svg>
+        </a>
       </div>
-      {/* View on Google Maps pill */}
-      <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 bg-white/95 text-gray-800 text-xs font-semibold rounded-full px-3 py-1.5 shadow group-hover:bg-white transition">
-        View on Google Maps
-        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M7 17L17 7M17 7H8M17 7v9" />
-        </svg>
-      </span>
-    </a>
-    <div className="text-center mt-3">
-      <button onClick={onUpdate} className="text-sm font-semibold text-accent-600 hover:text-accent-700 underline">
-        Update location
-      </button>
+      <div className="text-center mt-3">
+        <button onClick={onUpdate} className="text-sm font-semibold text-accent-600 hover:text-accent-700 underline">
+          Update location
+        </button>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 // ---------------------------------------------------------------------------
 // Default map — shown before an address is entered. Centers on the visitor's
@@ -218,9 +318,13 @@ export const DefaultMapPreview: React.FC<{ center: DefaultCenter | null }> = ({ 
     {center ? (
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        src={staticMapUrl(center.lat, center.lng, { maptype: 'hybrid', zoom: center.zoom, width: 640, height: 480 })}
+        src={staticMapUrl(center.lat, center.lng, { maptype: 'roadmap', zoom: center.zoom, width: 640, height: 480 })}
         alt="Map preview"
         className="w-full h-full object-cover"
+        width={640}
+        height={480}
+        fetchPriority="high"
+        decoding="async"
       />
     ) : (
       <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-gray-100 to-gray-200" />

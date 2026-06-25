@@ -1,163 +1,164 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 
+type Service = {
+  title: string;
+  description: string;
+  icon: React.ReactNode;
+  iconGradient: string; // icon tile background
+  bar: string; // top accent + check color
+  accentText: string; // footer label color
+};
+
+const services: Service[] = [
+  {
+    title: 'Pricing Strategy',
+    description:
+      'A free valuation backed by real market data. Your agent sets the right price to attract buyers fast while maximizing your return.',
+    icon: (
+      <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+      </svg>
+    ),
+    iconGradient: 'from-blue-500 to-blue-600',
+    bar: 'bg-blue-400',
+    accentText: 'text-blue-300',
+  },
+  {
+    title: 'Professional Marketing',
+    description:
+      'Professional photography, premium listing syndication, and multi-channel exposure that puts your home in front of the most qualified buyers.',
+    icon: (
+      <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
+      </svg>
+    ),
+    iconGradient: 'from-orange-500 to-orange-600',
+    bar: 'bg-orange-400',
+    accentText: 'text-orange-300',
+  },
+  {
+    title: 'Expert Negotiation',
+    description:
+      'Your agent negotiates every offer on your behalf — pushing for the highest price, the best terms, and the fewest contingencies.',
+    icon: (
+      <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+      </svg>
+    ),
+    iconGradient: 'from-violet-500 to-violet-600',
+    bar: 'bg-violet-400',
+    accentText: 'text-violet-300',
+  },
+  {
+    title: 'Closing Support',
+    description:
+      'From inspection to signing, your agent manages every detail so your sale closes on time — and without surprises.',
+    icon: (
+      <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+    ),
+    iconGradient: 'from-emerald-500 to-emerald-600',
+    bar: 'bg-emerald-400',
+    accentText: 'text-emerald-300',
+  },
+];
+
+const Check = ({ className = '' }: { className?: string }) => (
+  <svg className={`w-4 h-4 ${className}`} fill="none" stroke="currentColor" strokeWidth={2.4} viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+  </svg>
+);
+
 export const Services: React.FC = () => {
-  const [isVisible, setIsVisible] = useState(false);
-  const sectionRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-
-    return () => {
-      if (sectionRef.current) {
-        observer.unobserve(sectionRef.current);
-      }
-    };
-  }, []);
-
-  const services = [
-    {
-      title: 'Sell Property',
-      description: 'Get the best value for your property with our proven marketing strategies.',
-      icon: (
-        <svg className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-      ),
-      gradient: 'from-green-500 to-green-600',
-      bgGradient: 'from-green-50 to-green-100',
-      link: '/sell',
-      delay: '0ms',
-    },
-  ];
-
   return (
-    <section 
-      ref={sectionRef}
-      id="services" 
-      className="py-12 sm:py-16 md:py-20 lg:py-24 bg-gradient-to-br from-white via-neutral-50 to-primary-50/30 relative overflow-hidden scroll-mt-[140px]"
+    <section
+      id="sell"
+      className="relative overflow-hidden py-20 md:py-28 bg-[#0a1020]"
     >
-      {/* Background decoration */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-20">
-        <div className="absolute top-0 left-1/4 w-64 h-64 sm:w-80 sm:h-80 lg:w-96 lg:h-96 bg-primary-300 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-0 right-1/4 w-64 h-64 sm:w-80 sm:h-80 lg:w-96 lg:h-96 bg-accent-300 rounded-full blur-3xl"></div>
+      {/* Background: soft brand glows + faint grid */}
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute -top-24 left-1/3 h-[28rem] w-[28rem] -translate-x-1/2 rounded-full bg-blue-600/20 blur-[120px]" />
+        <div className="absolute bottom-0 right-1/4 h-[26rem] w-[26rem] rounded-full bg-orange-600/15 blur-[120px]" />
+        <div
+          className="absolute inset-0 opacity-[0.04]"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)',
+            backgroundSize: '54px 54px',
+          }}
+        />
       </div>
 
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Responsive Layout */}
-        <div className="flex flex-col space-y-8 lg:space-y-0 lg:flex-row lg:items-center lg:gap-12 xl:gap-16">
-          
-          {/* Header Section - Full width on mobile, 1/3 on desktop */}
-          <div className="w-full lg:w-1/3 text-center lg:text-left">
-            <div
-              className={`inline-block mb-4 sm:mb-6 transition-all duration-700 ${
-                isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
-              }`}
-            >
-              <span className="inline-block px-4 py-2 sm:px-6 sm:py-3 bg-accent-100 text-accent-700 rounded-full text-sm sm:text-base font-semibold">
-                What We Offer
-              </span>
-            </div>
-            
-            <h2
-              className={`text-2xl sm:text-3xl md:text-4xl lg:text-4xl xl:text-5xl font-display font-bold text-neutral-900 mb-4 sm:mb-6 leading-tight transition-all duration-700 delay-100 ${
-                isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
-              }`}
-            >
-              Our Services
-            </h2>
-            
-            <p
-              className={`text-base sm:text-lg md:text-xl text-neutral-600 leading-relaxed max-w-md mx-auto lg:mx-0 transition-all duration-700 delay-200 ${
-                isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
-              }`}
-            >
-              Comprehensive real estate services to meet your property selling needs
-            </p>
-          </div>
+      <div className="container-custom relative z-10">
+        {/* Header */}
+        <div className="mx-auto max-w-2xl text-center mb-16">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1.5 text-sm font-semibold text-white/90">
+            <span className="h-1.5 w-1.5 rounded-full bg-orange-400" />
+            Everything You Need to Sell
+          </span>
+          <h2 className="mt-5 font-display text-3xl md:text-4xl font-bold text-white leading-[1.1]">
+            Full-Service Selling — <span className="text-orange-400">All Included</span>
+          </h2>
+          <p className="mt-4 text-lg text-neutral-300/90">
+            From pricing your home to handing over the keys, your agent handles every step of the sale — all for a
+            single <span className="font-semibold text-white">1.5% listing fee</span>.
+          </p>
+        </div>
 
-          {/* Services Cards - Full width on mobile, 2/3 on desktop */}
-          <div className="w-full lg:w-2/3">
-            <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:gap-8">
-              {services.map((service, index) => (
+        {/* Journey cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {services.map((service, index) => (
+            <Link key={service.title} href="/sell" className="group block">
+              <div className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-white/25 hover:bg-white/[0.07] hover:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.6)]">
+                {/* top accent bar */}
+                <span className={`absolute inset-x-0 top-0 h-1 ${service.bar}`} />
+
+                {/* step number watermark */}
+                <span className="pointer-events-none absolute right-4 top-3 font-display text-6xl font-extrabold leading-none text-white/[0.06] select-none">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+
+                {/* icon */}
                 <div
-                  key={index}
-                  className={`w-full transition-all duration-700 ${
-                    isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-8'
-                  }`}
-                  style={{ transitionDelay: service.delay }}
+                  className={`relative inline-flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br ${service.iconGradient} text-white shadow-lg transition-transform duration-300 group-hover:scale-110`}
                 >
-                  <Link href={service.link} className="block h-full">
-                    <div className="group relative h-full bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 lg:p-8 shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 overflow-hidden border border-neutral-100">
-                      
-                      {/* Gradient background on hover */}
-                      <div className={`absolute inset-0 bg-gradient-to-br ${service.bgGradient} opacity-0 group-hover:opacity-100 transition-opacity duration-300`}></div>
-                      
-                      {/* Decorative corner accent */}
-                      <div className={`absolute top-0 right-0 w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 bg-gradient-to-br ${service.gradient} opacity-10 rounded-bl-full transform translate-x-4 sm:translate-x-6 -translate-y-4 sm:-translate-y-6 group-hover:scale-150 transition-transform duration-500`}></div>
-
-                      {/* Content Container */}
-                      <div className="relative z-10 h-full flex flex-col">
-                        
-                        {/* Icon and Title Row */}
-                        <div className="flex items-start gap-3 sm:gap-4 mb-3 sm:mb-4">
-                          {/* Icon */}
-                          <div className={`flex-shrink-0 inline-flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 rounded-xl sm:rounded-2xl bg-gradient-to-br ${service.gradient} text-white transform group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-lg`}>
-                            {service.icon}
-                          </div>
-
-                          {/* Title - Mobile optimized */}
-                          <div className="flex-1 min-w-0">
-                            <h3 className="text-lg sm:text-xl lg:text-2xl font-bold text-neutral-900 group-hover:text-primary-700 transition-colors duration-300 leading-tight">
-                              {service.title}
-                            </h3>
-                          </div>
-                        </div>
-
-                        {/* Description */}
-                        <div className="flex-1 mb-4 sm:mb-6">
-                          <p className="text-sm sm:text-base lg:text-lg text-neutral-600 leading-relaxed">
-                            {service.description}
-                          </p>
-                        </div>
-
-                        {/* CTA - Always at bottom */}
-                        <div className="mt-auto">
-                          <div className="flex items-center text-primary-600 font-semibold text-sm sm:text-base group-hover:text-primary-700 transition-colors duration-300">
-                            <span className="mr-2">Learn More</span>
-                            <svg 
-                              className="w-4 h-4 sm:w-5 sm:h-5 transform group-hover:translate-x-2 transition-transform duration-300" 
-                              fill="none" 
-                              stroke="currentColor" 
-                              viewBox="0 0 24 24"
-                            >
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                            </svg>
-                          </div>
-                        </div>
-
-                        {/* Bottom accent line */}
-                        <div className={`absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r ${service.gradient} transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left`}></div>
-                      </div>
-                    </div>
-                  </Link>
+                  {service.icon}
                 </div>
-              ))}
-            </div>
-          </div>
+
+                <h3 className="relative mt-5 text-xl font-bold text-white">{service.title}</h3>
+                <p className="relative mt-3 flex-1 text-sm leading-relaxed text-neutral-300/90">
+                  {service.description}
+                </p>
+
+                {/* persistent footer — fills the card, reinforces "all included" */}
+                <div className={`relative mt-6 flex items-center gap-2 border-t border-white/10 pt-4 text-sm font-semibold ${service.accentText}`}>
+                  <Check />
+                  <span>Included — no extra fee</span>
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+
+        {/* Bottom CTA */}
+        <div className="mt-16 flex flex-col items-center gap-4">
+          <Link
+            href="/sell"
+            className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-9 py-4 text-lg font-bold text-white shadow-2xl shadow-orange-500/25 transition-all duration-300 hover:from-orange-600 hover:to-orange-700 hover:shadow-orange-500/40"
+          >
+            Sell Your Home Today
+            <svg className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </Link>
+          <p className="flex items-center gap-2 text-sm text-neutral-400">
+            <Check className="text-emerald-400" />
+            No obligation · No upfront cost · Cancel anytime
+          </p>
         </div>
       </div>
     </section>
