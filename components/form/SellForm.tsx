@@ -43,11 +43,14 @@ export const SellForm: React.FC = () => {
   const [agree, setAgree] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; email?: string; phone?: string; options?: string; price?: string }>({});
   const [submitting, setSubmitting] = useState(false);
+  const [addressText, setAddressText] = useState('');
 
   const hasPriceRange = priceMin > 0 && priceMax > 0;
+  const hasAddress = !!location || addressText.trim().length >= 5;
 
   const handleSelect = (result: LocationResult) => {
     setLocation(result);
+    setAddressText(result.formatted);
     setEditingLocation(false);
   };
 
@@ -68,7 +71,7 @@ export const SellForm: React.FC = () => {
     isValidPhone(phone) &&
     hasPriceRange &&
     agree &&
-    !!location &&
+    hasAddress &&
     !!propertyType;
 
   const handleSubmit = async () => {
@@ -79,7 +82,8 @@ export const SellForm: React.FC = () => {
     try {
       const addressStr =
         location?.formatted ||
-        [location?.street, location?.city, location?.state, location?.zip].filter(Boolean).join(', ');
+        [location?.street, location?.city, location?.state, location?.zip].filter(Boolean).join(', ') ||
+        addressText;
 
       const payload = {
         buyOrSell: 'sell',
@@ -149,6 +153,7 @@ export const SellForm: React.FC = () => {
                   placeholder="Enter address, city, or ZIP code"
                   defaultValue={location?.formatted ?? ''}
                   onSelect={handleSelect}
+                  onTextChange={setAddressText}
                   autoFocus
                 />
               </>
@@ -338,9 +343,9 @@ export const SellForm: React.FC = () => {
             )}
           </button>
 
-          {(!location || !propertyType) && (
+          {(!hasAddress || !propertyType) && (
             <p className="text-sm text-gray-400 text-center">
-              {!location ? 'Add your property location above to continue.' : 'Select a property type above to continue.'}
+              {!hasAddress ? 'Add your property location above to continue.' : 'Select a property type above to continue.'}
             </p>
           )}
         </div>

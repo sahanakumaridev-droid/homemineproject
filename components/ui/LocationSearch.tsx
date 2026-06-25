@@ -13,6 +13,8 @@ import { searchAddress, type AddressResult } from '@/lib/geocoding';
 
 interface LocationSearchProps {
   onSelect: (result: LocationResult) => void;
+  /** Called on every keystroke so parent can track raw typed text as fallback. */
+  onTextChange?: (text: string) => void;
   placeholder?: string;
   autoFocus?: boolean;
   variant?: 'hero' | 'panel';
@@ -81,6 +83,7 @@ function nominatimToLocationResult(r: AddressResult): LocationResult {
 
 export const LocationSearch: React.FC<LocationSearchProps> = ({
   onSelect,
+  onTextChange,
   placeholder = 'Enter address, city, or ZIP code',
   autoFocus = false,
   variant = 'panel',
@@ -288,7 +291,7 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
       <input
         type="text"
         value={value}
-        onChange={(e) => setValue(e.target.value)}
+        onChange={(e) => { setValue(e.target.value); onTextChange?.(e.target.value); }}
         onKeyDown={onKeyDown}
         onFocus={() => predictions.length > 0 && setOpen(true)}
         placeholder={placeholder}
