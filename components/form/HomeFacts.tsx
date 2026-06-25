@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { usePropertyStore } from '@/lib/store/propertyStore';
-import { staticMapUrl, embedMapUrl, osmEmbedUrl, streetViewStaticUrl, googleMapsLink, loadGoogleMaps, type LocationResult } from '@/lib/places';
+import { staticMapUrl, embedMapUrl, googleFreeEmbedUrl, streetViewStaticUrl, googleMapsLink, loadGoogleMaps, type LocationResult } from '@/lib/places';
 import { detectUserLocation } from '@/lib/geocoding';
 import { LocationSearch } from '@/components/ui/LocationSearch';
 
@@ -212,7 +212,7 @@ export const MapPreview: React.FC<{ location: LocationResult; onUpdate: () => vo
             src={
               hasMapsKey
                 ? embedMapUrl(location.lat, location.lng, ZOOM_BY_KIND[location.kind] ?? 18)
-                : osmEmbedUrl(location.lat, location.lng, ZOOM_BY_KIND[location.kind] ?? 18)
+                : googleFreeEmbedUrl(location.lat, location.lng, ZOOM_BY_KIND[location.kind] ?? 18)
             }
             className="absolute inset-0 w-full h-full border-0"
             loading="eager"
@@ -338,7 +338,7 @@ export const DefaultMapPreview: React.FC<{ center: DefaultCenter | null }> = ({ 
       ) : (
         <iframe
           title="Map preview"
-          src={osmEmbedUrl(center.lat, center.lng, center.zoom)}
+          src={googleFreeEmbedUrl(center.lat, center.lng, center.zoom)}
           className="w-full h-full border-0"
           loading="lazy"
         />

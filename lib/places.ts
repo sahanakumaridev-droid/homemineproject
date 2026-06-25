@@ -271,3 +271,12 @@ export function osmEmbedUrl(lat: number, lng: number, zoom = 16): string {
     `&layer=mapnik&marker=${lat},${lng}`
   );
 }
+
+/**
+ * Free Google Maps iframe embed — no API key required.
+ * Uses hybrid satellite + labels view so you can see the actual building.
+ * t=h → hybrid (satellite + roads), t=k → satellite only, t=m → roadmap.
+ */
+export function googleFreeEmbedUrl(lat: number, lng: number, zoom = 18): string {
+  return `https://maps.google.com/maps?q=${lat},${lng}&t=h&z=${zoom}&output=embed`;
+}
