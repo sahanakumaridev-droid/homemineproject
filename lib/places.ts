@@ -273,11 +273,15 @@ export function osmEmbedUrl(lat: number, lng: number, zoom = 16): string {
 }
 
 /**
- * Free Google Maps Street View embed — no API key required.
- * layer=c opens Street View (ground-level building photo).
- * Falls back to hybrid satellite map if Street View isn't available at
- * those coordinates (Google handles the fallback automatically).
+ * Free Google Maps hybrid satellite embed — no API key required.
+ * t=h → hybrid (aerial satellite + road labels). At zoom 20 the building
+ * rooftop and footprint are clearly visible, matching Zillow/Redfin style.
  */
-export function googleFreeEmbedUrl(lat: number, lng: number, zoom = 18): string {
-  return `https://maps.google.com/maps?q=&layer=c&cbll=${lat},${lng}&cbp=12,0,,0,0&z=${zoom}&output=embed`;
+export function googleFreeEmbedUrl(lat: number, lng: number, zoom = 20): string {
+  return `https://maps.google.com/maps?q=${lat},${lng}&t=h&z=${zoom}&output=embed`;
+}
+
+/** Opens Google Street View for the address in a new tab (no API key needed). */
+export function googleStreetViewUrl(lat: number, lng: number): string {
+  return `https://maps.google.com/maps?q=&layer=c&cbll=${lat},${lng}&cbp=12,0,,0,0`;
 }

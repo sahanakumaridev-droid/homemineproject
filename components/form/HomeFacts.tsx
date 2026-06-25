@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { usePropertyStore } from '@/lib/store/propertyStore';
-import { staticMapUrl, embedMapUrl, googleFreeEmbedUrl, streetViewStaticUrl, googleMapsLink, loadGoogleMaps, type LocationResult } from '@/lib/places';
+import { staticMapUrl, embedMapUrl, googleFreeEmbedUrl, googleStreetViewUrl, streetViewStaticUrl, googleMapsLink, loadGoogleMaps, type LocationResult } from '@/lib/places';
 import { detectUserLocation } from '@/lib/geocoding';
 import { LocationSearch } from '@/components/ui/LocationSearch';
 
@@ -114,10 +114,10 @@ export const PropertyTypeIcon: React.FC<{ type: string; className?: string }> = 
 // building itself is clearly visible, neighborhood for a ZIP, wider for a
 // city. (A ZIP/city only has a centroid, not a house point.)
 const ZOOM_BY_KIND: Record<LocationResult['kind'], number> = {
-  address: 21,
+  address: 20,
   zip: 14,
   city: 12,
-  place: 17,
+  place: 18,
 };
 
 export const MapPreview: React.FC<{ location: LocationResult; onUpdate: () => void }> = ({ location, onUpdate }) => {
@@ -232,18 +232,32 @@ export const MapPreview: React.FC<{ location: LocationResult; onUpdate: () => vo
           </div>
         </div>
 
-        {/* Open-in-Google-Maps pill — a real link layered above the view. */}
-        <a
-          href={googleMapsLink(location.lat, location.lng)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1.5 bg-white/95 text-gray-800 text-xs font-semibold rounded-full px-3 py-1.5 shadow hover:bg-white transition"
-        >
-          View on Google Maps
-          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M7 17L17 7M17 7H8M17 7v9" />
-          </svg>
-        </a>
+        {/* Bottom action pills */}
+        <div className="absolute bottom-3 right-3 z-10 flex items-center gap-2">
+          <a
+            href={googleStreetViewUrl(location.lat, location.lng)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 bg-blue-600/90 text-white text-xs font-semibold rounded-full px-3 py-1.5 shadow hover:bg-blue-700 transition"
+          >
+            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+              <circle cx="12" cy="9" r="3" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M5 20c1.5-3 4-4.5 7-4.5s5.5 1.5 7 4.5" />
+            </svg>
+            Street View
+          </a>
+          <a
+            href={googleMapsLink(location.lat, location.lng)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 bg-white/95 text-gray-800 text-xs font-semibold rounded-full px-3 py-1.5 shadow hover:bg-white transition"
+          >
+            Google Maps
+            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M7 17L17 7M17 7H8M17 7v9" />
+            </svg>
+          </a>
+        </div>
       </div>
       <div className="text-center mt-3">
         <button onClick={onUpdate} className="text-sm font-semibold text-accent-600 hover:text-accent-700 underline">
