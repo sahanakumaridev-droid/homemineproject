@@ -273,10 +273,11 @@ export function osmEmbedUrl(lat: number, lng: number, zoom = 16): string {
 }
 
 /**
- * Free Google Maps iframe embed — no API key required.
- * Uses hybrid satellite + labels view so you can see the actual building.
- * t=h → hybrid (satellite + roads), t=k → satellite only, t=m → roadmap.
+ * Free Google Maps Street View embed — no API key required.
+ * layer=c opens Street View (ground-level building photo).
+ * Falls back to hybrid satellite map if Street View isn't available at
+ * those coordinates (Google handles the fallback automatically).
  */
 export function googleFreeEmbedUrl(lat: number, lng: number, zoom = 18): string {
-  return `https://maps.google.com/maps?q=${lat},${lng}&t=h&z=${zoom}&output=embed`;
+  return `https://maps.google.com/maps?q=&layer=c&cbll=${lat},${lng}&cbp=12,0,,0,0&z=${zoom}&output=embed`;
 }
