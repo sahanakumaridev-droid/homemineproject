@@ -261,3 +261,13 @@ export function embedMapUrl(
 export function googleMapsLink(lat: number, lng: number): string {
   return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 }
+
+/** Free OpenStreetMap embed — works with no API key. */
+export function osmEmbedUrl(lat: number, lng: number, zoom = 16): string {
+  const delta = zoom >= 18 ? 0.001 : zoom >= 15 ? 0.005 : 0.02;
+  return (
+    `https://www.openstreetmap.org/export/embed.html` +
+    `?bbox=${lng - delta},${lat - delta},${lng + delta},${lat + delta}` +
+    `&layer=mapnik&marker=${lat},${lng}`
+  );
+}

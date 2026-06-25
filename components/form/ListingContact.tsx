@@ -139,6 +139,7 @@ export const ListingContact: React.FC<{ onBack?: () => void; embedded?: boolean 
               src={staticMapUrl(location.lat, location.lng, { width: 160, height: 120, zoom: 16, maptype: 'hybrid' })}
               alt="Property location"
               className="w-20 h-16 rounded-xl object-cover flex-shrink-0"
+              onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
             />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold text-gray-900 truncate">

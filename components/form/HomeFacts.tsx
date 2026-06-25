@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { usePropertyStore } from '@/lib/store/propertyStore';
-import { staticMapUrl, embedMapUrl, streetViewStaticUrl, googleMapsLink, loadGoogleMaps, type LocationResult } from '@/lib/places';
+import { staticMapUrl, embedMapUrl, osmEmbedUrl, streetViewStaticUrl, googleMapsLink, loadGoogleMaps, type LocationResult } from '@/lib/places';
 import { detectUserLocation } from '@/lib/geocoding';
 import { LocationSearch } from '@/components/ui/LocationSearch';
 
@@ -123,15 +123,16 @@ const ZOOM_BY_KIND: Record<LocationResult['kind'], number> = {
 export const MapPreview: React.FC<{ location: LocationResult; onUpdate: () => void }> = ({ location, onUpdate }) => {
   const panoRef = useRef<HTMLDivElement>(null);
   const isBuilding = location.kind === 'address' || location.kind === 'place';
-  // 'photo'  → instant static Street View image (default for a building)
+  const hasMapsKey = !!process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  // 'photo'  → instant static Street View image (default for a building, Google key required)
   // 'live'   → user opened the interactive panorama
-  // 'map'    → no Street View here (or a ZIP/city) → interactive map
-  const [view, setView] = useState<'photo' | 'live' | 'map'>(isBuilding ? 'photo' : 'map');
+  // 'map'    → interactive map (OSM when no key, Google Maps when key present)
+  const [view, setView] = useState<'photo' | 'live' | 'map'>(isBuilding && hasMapsKey ? 'photo' : 'map');
 
-  // Reset to the fast static photo whenever the address changes.
+  // Reset whenever the address changes.
   useEffect(() => {
-    setView(isBuilding ? 'photo' : 'map');
-  }, [location.lat, location.lng, isBuilding]);
+    setView(isBuilding && hasMapsKey ? 'photo' : 'map');
+  }, [location.lat, location.lng, isBuilding, hasMapsKey]);
 
   // Boot the interactive panorama only when the user asks for it.
   const openInteractive = () => {
@@ -208,7 +209,11 @@ export const MapPreview: React.FC<{ location: LocationResult; onUpdate: () => vo
         {view === 'map' && (
           <iframe
             title={`Map of ${location.formatted}`}
-            src={embedMapUrl(location.lat, location.lng, ZOOM_BY_KIND[location.kind] ?? 18)}
+            src={
+              hasMapsKey
+                ? embedMapUrl(location.lat, location.lng, ZOOM_BY_KIND[location.kind] ?? 18)
+                : osmEmbedUrl(location.lat, location.lng, ZOOM_BY_KIND[location.kind] ?? 18)
+            }
             className="absolute inset-0 w-full h-full border-0"
             loading="eager"
             referrerPolicy="no-referrer-when-downgrade"
@@ -313,19 +318,31 @@ export function useDefaultMapCenter(active: boolean): DefaultCenter | null {
   return center;
 }
 
-export const DefaultMapPreview: React.FC<{ center: DefaultCenter | null }> = ({ center }) => (
+export const DefaultMapPreview: React.FC<{ center: DefaultCenter | null }> = ({ center }) => {
+  const hasMapsKey = !!process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  return (
   <div className="relative rounded-2xl overflow-hidden shadow-xl ring-1 ring-black/5 bg-gray-100 aspect-[16/9] lg:aspect-auto lg:h-[460px]">
     {center ? (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={staticMapUrl(center.lat, center.lng, { maptype: 'roadmap', zoom: center.zoom, width: 640, height: 480 })}
-        alt="Map preview"
-        className="w-full h-full object-cover"
-        width={640}
-        height={480}
-        fetchPriority="high"
-        decoding="async"
-      />
+      hasMapsKey ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={staticMapUrl(center.lat, center.lng, { maptype: 'roadmap', zoom: center.zoom, width: 640, height: 480 })}
+          alt="Map preview"
+          className="w-full h-full object-cover"
+          width={640}
+          height={480}
+          fetchPriority="high"
+          decoding="async"
+          onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+        />
+      ) : (
+        <iframe
+          title="Map preview"
+          src={osmEmbedUrl(center.lat, center.lng, center.zoom)}
+          className="w-full h-full border-0"
+          loading="lazy"
+        />
+      )
     ) : (
       <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-gray-100 to-gray-200" />
     )}
@@ -342,7 +359,8 @@ export const DefaultMapPreview: React.FC<{ center: DefaultCenter | null }> = ({ 
       <p className="text-white/80 text-xs sm:text-sm mt-1 max-w-[220px]">We&apos;ll pin your exact home on the map</p>
     </div>
   </div>
-);
+  );
+};
 
 // ---------------------------------------------------------------------------
 // Main — sticky 2-column layout: form · map (single column on mobile)
