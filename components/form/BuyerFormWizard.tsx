@@ -113,9 +113,10 @@ export const BuyerFormWizard: React.FC = () => {
       console.log('===========================');
       
       // Use Next.js API for local testing, PHP for production (GoDaddy)
-      const isLocalhost = typeof window !== 'undefined' && 
+      const isLocalhost = typeof window !== 'undefined' &&
         (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-      const endpoint = isLocalhost ? '/api/submit-buyer-lead' : '/sendmail.php';
+      const useApiRoutes = isLocalhost || process.env.NEXT_PUBLIC_USE_API_ROUTES === 'true';
+      const endpoint = useApiRoutes ? '/api/submit-buyer-lead' : '/sendmail.php';
       
       const response = await fetch(endpoint, {
         method: 'POST',

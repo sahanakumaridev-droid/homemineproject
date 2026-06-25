@@ -15,6 +15,16 @@ declare global {
             ) => void;
           };
           AutocompleteSessionToken: new () => any;
+          PlacesService: new (attrContainer: HTMLElement | any) => {
+            getDetails: (
+              request: {
+                placeId: string;
+                fields?: string[];
+                sessionToken?: any;
+              },
+              callback: (result: any | null, status: string) => void
+            ) => void;
+          };
           PlacesServiceStatus: {
             OK: string;
           };

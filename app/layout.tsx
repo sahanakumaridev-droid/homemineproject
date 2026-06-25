@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Poppins } from 'next/font/google';
+import { Inter, Poppins, DM_Sans } from 'next/font/google';
 import Script from 'next/script';
 import './globals.css';
 import { ConditionalLayout } from '@/components/layout/ConditionalLayout';
@@ -9,6 +9,11 @@ const poppins = Poppins({
   weight: ['400', '600', '700'],
   subsets: ['latin'],
   variable: '--font-poppins',
+});
+const dmSans = DM_Sans({
+  weight: ['400', '500', '600', '700'],
+  subsets: ['latin'],
+  variable: '--font-dm-sans',
 });
 
 export const metadata: Metadata = {
@@ -47,7 +52,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${poppins.variable}`}>
+    <html lang="en" className={`${inter.variable} ${poppins.variable} ${dmSans.variable}`}>
       <head>
         {/* Bing HTML Meta Tag */}
         <meta name="msvalidate.01" content="C9BA26B1237AF9A0FF553225E479B050" />

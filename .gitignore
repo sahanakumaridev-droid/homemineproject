@@ -35,3 +35,6 @@ out/email-config.php
 next-env.d.ts
 *.md
 
+# claude code local tool settings
+.claude/
+

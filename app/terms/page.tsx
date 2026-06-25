@@ -1,6 +1,6 @@
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-neutral-50 py-12">
+    <div className="-mt-[120px] min-h-screen bg-neutral-50 py-12">
       <div className="container-custom max-w-4xl">
         <div className="bg-white rounded-lg shadow-md p-8 md:p-12">
           <h1 className="text-3xl md:text-4xl font-display font-bold text-neutral-900 mb-6">

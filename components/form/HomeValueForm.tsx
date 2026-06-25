@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { usePropertyStore } from '@/lib/store/propertyStore';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -107,8 +108,10 @@ const selectCls =
 // ---------------------------------------------------------------------------
 // Main component
 // ---------------------------------------------------------------------------
-export const HomeValueForm: React.FC = () => {
+export const HomeValueForm: React.FC<{ onBack?: () => void }> = ({ onBack }) => {
   const router = useRouter();
+  const { location, propertyType: storedType, beds, baths, halfBaths, livingAreaSqft, lotSize, lotUnit } =
+    usePropertyStore();
 
   // address block
   const [address,      setAddress]      = useState('');
@@ -130,8 +133,17 @@ export const HomeValueForm: React.FC = () => {
   const [notRobot,     setNotRobot]     = useState(false);
   const [submitting,   setSubmitting]   = useState(false);
 
-  // Pre-fill from ?address= query param (set by Hero search)
+  // Pre-fill from the shared store (set by the Home Facts step / Hero search),
+  // falling back to the ?address= query param for legacy direct links.
   useEffect(() => {
+    if (location) {
+      setAddress(location.street || '');
+      setCity(location.city || '');
+      setState(location.state || '');
+      setZip(location.zip || '');
+      if (storedType) setPropertyType(storedType);
+      return;
+    }
     const raw = new URLSearchParams(window.location.search).get('address') || '';
     if (raw) {
       const p = parseAddress(raw);
@@ -140,7 +152,8 @@ export const HomeValueForm: React.FC = () => {
       setState(p.state);
       setZip(p.zip);
     }
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location, storedType]);
 
   const handleEmailChange = (v: string) => {
     setEmail(v.slice(0, 100));
@@ -170,10 +183,18 @@ export const HomeValueForm: React.FC = () => {
         firstName, lastName, email, phone,
         propertyType, timeline,
         priceRange: HOME_VALUE_STEPS[slider].value,
+        // Exact geocoded location + home facts captured in the Home Facts step
+        latitude: location?.lat,
+        longitude: location?.lng,
+        placeId: location?.placeId,
+        beds, baths, halfBaths,
+        livingAreaSqft,
+        lotSize: lotSize ? `${lotSize} ${lotUnit}` : '',
         submittedAt: new Date().toISOString(),
       };
       const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-      const res = await fetch(isLocal ? '/api/submit-buyer-lead' : '/sendmail.php', {
+      const useApiRoutes = isLocal || process.env.NEXT_PUBLIC_USE_API_ROUTES === 'true';
+      const res = await fetch(useApiRoutes ? '/api/submit-buyer-lead' : '/sendmail.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -205,15 +226,27 @@ export const HomeValueForm: React.FC = () => {
 
       {/* Back link */}
       <div className="relative z-10 p-4">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-white/80 hover:text-white text-sm transition-colors"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-          Previous
-        </Link>
+        {onBack ? (
+          <button
+            onClick={onBack}
+            className="inline-flex items-center gap-2 text-white/80 hover:text-white text-sm transition-colors"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
+            Previous
+          </button>
+        ) : (
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-white/80 hover:text-white text-sm transition-colors"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
+            Previous
+          </Link>
+        )}
       </div>
 
       {/* Page content */}
@@ -406,15 +439,8 @@ export const HomeValueForm: React.FC = () => {
                 }}
               />
               <div className="flex justify-between mt-2">
-                {HOME_VALUE_STEPS.map((s, i) => (
-                  <span
-                    key={s.value}
-                    onClick={() => setSlider(i)}
-                    className={`text-xs cursor-pointer transition-colors ${i === slider ? 'text-blue-700 font-bold' : 'text-gray-400'}`}
-                  >
-                    {s.label.split('–')[0]}
-                  </span>
-                ))}
+                <span className="text-xs text-gray-400">{HOME_VALUE_STEPS[0].label}</span>
+                <span className="text-xs text-gray-400">{HOME_VALUE_STEPS[HOME_VALUE_STEPS.length - 1].label}</span>
               </div>
             </div>
 

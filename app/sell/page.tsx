@@ -1,7 +1,7 @@
 'use client';
 
-import { HomeValueForm } from '@/components/form/HomeValueForm';
+import { SellFlow } from '@/components/form/SellFlow';
 
 export default function SellPage() {
-  return <HomeValueForm />;
+  return <SellFlow />;
 }

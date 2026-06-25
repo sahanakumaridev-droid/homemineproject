@@ -6,6 +6,9 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 140px; /* Account for fixed header with top bar */
+    /* Site-wide legibility bump (clients reported text reading too small on
+       laptop displays) — scales every rem-based Tailwind text/spacing utility. */
+    font-size: 20px;
   }
   
   body {
@@ -78,6 +81,72 @@
 
 .animate-blob {
   animation: blob 7s infinite;
+}
+
+/* Orbiting cloud: parent rotates, child counter-rotates to stay upright. */
+@keyframes orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes orbitReverse {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+.animate-orbit {
+  animation: orbit 24s linear infinite;
+}
+.animate-orbit-rev {
+  animation: orbitReverse 24s linear infinite;
+}
+/* Gentle horizontal drift for ambient clouds. */
+@keyframes drift {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(28px); }
+  100% { transform: translateX(0); }
+}
+.animate-drift {
+  animation: drift 9s ease-in-out infinite;
+}
+/* Soft vertical float for hero illustrations. */
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.animate-floaty {
+  animation: floaty 7s ease-in-out infinite;
+}
+/* Slow cinematic zoom for the hero photo. */
+@keyframes kenburns {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.08); }
+}
+.animate-kenburns {
+  animation: kenburns 22s ease-out forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-orbit, .animate-orbit-rev, .animate-drift, .animate-floaty, .animate-kenburns { animation: none; }
+}
+
+/* Seamless carousel marquee (two identical groups; -50% = one group). */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: marquee 45s linear infinite;
+  will-change: transform;
+}
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
 }
 
 /* Home value slider thumb styling */

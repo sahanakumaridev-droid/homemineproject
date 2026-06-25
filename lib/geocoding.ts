@@ -251,31 +251,19 @@ export async function detectUserLocation(): Promise<{
   city?: string;
   region?: string;
 } | null> {
+  // ip-api.com only serves https on its paid tier (free tier returns 403),
+  // and this site is https, so ipapi.co is the only provider that actually
+  // works here.
   try {
-    // Try ip-api.com first
-    const response = await fetch('http://ip-api.com/json/?fields=lat,lon,countryCode,city,regionName,status');
+    const response = await fetch('https://ipapi.co/json/');
     const data = await response.json();
-    
-    if (data.status === 'success') {
-      return {
-        lat: data.lat,
-        lon: data.lon,
-        country: data.countryCode,
-        city: data.city,
-        region: data.regionName,
-      };
-    }
-    
-    // Fallback to ipapi.co
-    const response2 = await fetch('https://ipapi.co/json/');
-    const data2 = await response2.json();
-    
+
     return {
-      lat: data2.latitude,
-      lon: data2.longitude,
-      country: data2.country_code,
-      city: data2.city,
-      region: data2.region,
+      lat: data.latitude,
+      lon: data.longitude,
+      country: data.country_code,
+      city: data.city,
+      region: data.region,
     };
   } catch (error) {
     console.error('Could not detect location:', error);
