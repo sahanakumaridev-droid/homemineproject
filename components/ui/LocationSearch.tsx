@@ -9,26 +9,20 @@ import {
   type Prediction,
   type LocationResult,
 } from '@/lib/places';
+import { searchAddress, type AddressResult } from '@/lib/geocoding';
 
 interface LocationSearchProps {
-  /** Called with the fully geocoded result (exact lat/lng + address parts). */
   onSelect: (result: LocationResult) => void;
   placeholder?: string;
   autoFocus?: boolean;
-  /** Visual treatment. `hero` is large/rounded for the landing search; `panel` is a standard field. */
   variant?: 'hero' | 'panel';
-  /** Initial text to show in the field. */
   defaultValue?: string;
-  /** Show the "use my current location" button. */
   enableGeolocation?: boolean;
 }
 
-// Distinct icon per prediction granularity — mirrors how beycome differentiates
-// a precise address from a city or ZIP.
 function PredictionIcon({ types }: { types: string[] }) {
   const isZip = types.includes('postal_code');
   const isCity = types.includes('locality') || types.includes('postal_town');
-
   if (isZip) {
     return (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
@@ -52,7 +46,6 @@ function PredictionIcon({ types }: { types: string[] }) {
   );
 }
 
-// Render the description with the query-matched ranges in bold (beycome-style).
 function Highlight({ text, matches }: { text: string; matches: { offset: number; length: number }[] }) {
   if (!matches?.length) return <>{text}</>;
   const sorted = [...matches].sort((a, b) => a.offset - b.offset);
@@ -71,6 +64,21 @@ function Highlight({ text, matches }: { text: string; matches: { offset: number;
   return <>{parts}</>;
 }
 
+function nominatimToLocationResult(r: AddressResult): LocationResult {
+  return {
+    formatted: r.formatted,
+    placeId: '',
+    street: r.street || '',
+    city: r.city || '',
+    state: r.state || '',
+    zip: r.zipCode || '',
+    country: r.country || 'US',
+    lat: r.latitude || 0,
+    lng: r.longitude || 0,
+    kind: r.street ? 'address' : r.zipCode ? 'zip' : 'city',
+  };
+}
+
 export const LocationSearch: React.FC<LocationSearchProps> = ({
   onSelect,
   placeholder = 'Enter address, city, or ZIP code',
@@ -87,23 +95,22 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
   const [locating, setLocating] = useState(false);
   const [active, setActive] = useState(-1);
   const [error, setError] = useState('');
+  const [usingFallback, setUsingFallback] = useState(false);
 
   const sessionToken = useRef<any>(null);
   const debounce = useRef<ReturnType<typeof setTimeout>>();
   const wrapRef = useRef<HTMLDivElement>(null);
+  // Stores Nominatim results keyed by their fake placeId so we can resolve on select
+  const fallbackData = useRef<Record<string, LocationResult>>({});
 
-  // Warm up Maps + open the first autocomplete session.
-  // Silently ignore failures here — the key may not be configured on this
-  // deployment. Errors are shown only when the user actively interacts.
+  // Warm up Maps. If key isn't configured, silently switch to free fallback.
   useEffect(() => {
     loadGoogleMaps()
-      .then(() => {
-        sessionToken.current = newSessionToken();
-      })
-      .catch(() => {});
+      .then(() => { sessionToken.current = newSessionToken(); })
+      .catch(() => { setUsingFallback(true); });
   }, []);
 
-  // Debounced predictions.
+  // Debounced predictions — Google Maps when available, Nominatim otherwise.
   useEffect(() => {
     if (value.trim().length < 2) {
       setPredictions([]);
@@ -114,17 +121,46 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
     setLoading(true);
     if (debounce.current) clearTimeout(debounce.current);
     debounce.current = setTimeout(async () => {
-      const results = await getPredictions(value, sessionToken.current);
-      setPredictions(results);
-      setOpen(results.length > 0);
-      setActive(-1);
+      if (!usingFallback) {
+        const results = await getPredictions(value, sessionToken.current);
+        if (results.length > 0) {
+          setPredictions(results);
+          setOpen(true);
+          setActive(-1);
+          setLoading(false);
+          return;
+        }
+        // Google returned nothing — try fallback once
+      }
+      // Nominatim fallback
+      try {
+        const raw = await searchAddress(value, { country: 'us' });
+        fallbackData.current = {};
+        const converted: Prediction[] = raw.map((r, i) => {
+          const fakeId = `nominatim-${i}`;
+          fallbackData.current[fakeId] = nominatimToLocationResult(r);
+          const parts = r.formatted.split(',');
+          return {
+            description: r.formatted,
+            placeId: fakeId,
+            primary: parts[0]?.trim() || r.formatted,
+            secondary: parts.slice(1).join(',').trim(),
+            types: r.zipCode && !r.street ? ['postal_code'] : r.street ? [] : ['locality'],
+            matches: [],
+          };
+        });
+        setPredictions(converted);
+        setOpen(converted.length > 0);
+        setActive(-1);
+      } catch {
+        setPredictions([]);
+        setOpen(false);
+      }
       setLoading(false);
-    }, 250);
+    }, 300);
 
-    return () => {
-      if (debounce.current) clearTimeout(debounce.current);
-    };
-  }, [value]);
+    return () => { if (debounce.current) clearTimeout(debounce.current); };
+  }, [value, usingFallback]);
 
   // Close on outside click.
   useEffect(() => {
@@ -140,11 +176,19 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
       setValue(p.description);
       setOpen(false);
       setPredictions([]);
-      setResolving(true);
       setError('');
+
+      // Nominatim result — already have full data, no extra fetch needed
+      if (p.placeId.startsWith('nominatim-')) {
+        const result = fallbackData.current[p.placeId];
+        if (result) onSelect(result);
+        return;
+      }
+
+      // Google Maps result
+      setResolving(true);
       try {
         const result = await resolvePlace(p.placeId, sessionToken.current);
-        // A selection closes the billing session; start a fresh one.
         sessionToken.current = newSessionToken();
         if (result) onSelect(result);
         else setError("Couldn't pinpoint that location. Try another.");
@@ -165,18 +209,45 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
       async (pos) => {
         try {
           const { latitude, longitude } = pos.coords;
-          const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
-          const res = await fetch(
-            `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${key}`
+
+          if (!usingFallback) {
+            // Try Google reverse geocode first
+            const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+            const res = await fetch(
+              `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${key}`
+            );
+            const data = await res.json();
+            const top = data.results?.[0];
+            if (top) {
+              setValue(top.formatted_address);
+              const result = await resolvePlace(top.place_id, sessionToken.current);
+              sessionToken.current = newSessionToken();
+              if (result) { onSelect(result); return; }
+            }
+          }
+
+          // Fallback: Nominatim reverse geocode
+          const revRes = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&addressdetails=1`,
+            { headers: { 'User-Agent': 'HomeMine Real Estate App' } }
           );
-          const data = await res.json();
-          const top = data.results?.[0];
-          if (top) {
-            setValue(top.formatted_address);
-            // Resolve through Place Details for a consistent shape.
-            const result = await resolvePlace(top.place_id, sessionToken.current);
-            sessionToken.current = newSessionToken();
-            if (result) onSelect(result);
+          const revData = await revRes.json();
+          if (revData?.display_name) {
+            const addr = revData.address || {};
+            const result: LocationResult = {
+              formatted: revData.display_name,
+              placeId: '',
+              street: addr.house_number && addr.road ? `${addr.house_number} ${addr.road}` : addr.road || '',
+              city: addr.city || addr.town || addr.village || addr.suburb || '',
+              state: addr.state || '',
+              zip: addr.postcode || '',
+              country: addr.country_code?.toUpperCase() || 'US',
+              lat: latitude,
+              lng: longitude,
+              kind: 'address',
+            };
+            setValue(result.formatted);
+            onSelect(result);
           }
         } catch {
           setError("Couldn't detect your location.");
@@ -190,33 +261,23 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
-  }, [onSelect]);
+  }, [onSelect, usingFallback]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (!open || predictions.length === 0) return;
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      setActive((i) => (i + 1) % predictions.length);
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setActive((i) => (i - 1 + predictions.length) % predictions.length);
-    } else if (e.key === 'Enter' && active >= 0) {
-      e.preventDefault();
-      choose(predictions[active]);
-    } else if (e.key === 'Escape') {
-      setOpen(false);
-    }
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive((i) => (i + 1) % predictions.length); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((i) => (i - 1 + predictions.length) % predictions.length); }
+    else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); choose(predictions[active]); }
+    else if (e.key === 'Escape') setOpen(false);
   };
 
   const isHero = variant === 'hero';
-
   const fieldCls = isHero
     ? 'w-full h-14 pl-12 pr-12 text-[15px] text-gray-800 placeholder:text-gray-400 bg-white rounded-2xl shadow-2xl border border-gray-100 focus:outline-none focus:ring-4 focus:ring-primary-500/30 focus:border-primary-400 transition'
     : 'w-full h-12 pl-11 pr-11 text-sm text-gray-800 placeholder:text-gray-400 bg-white rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition';
 
   return (
     <div ref={wrapRef} className="relative w-full">
-      {/* Leading pin icon */}
       <div className={`pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-primary-500 ${isHero ? 'w-5 h-5' : 'w-4 h-4'}`}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -237,7 +298,6 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
         className={fieldCls}
       />
 
-      {/* Trailing control: spinner while resolving, else geolocation button */}
       <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center">
         {loading || resolving ? (
           <svg className={`animate-spin text-primary-500 ${isHero ? 'w-5 h-5' : 'w-4 h-4'}`} viewBox="0 0 24 24" fill="none">
@@ -267,7 +327,6 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
         ) : null}
       </div>
 
-      {/* Predictions dropdown */}
       {open && predictions.length > 0 && (
         <ul
           role="listbox"
@@ -293,8 +352,8 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
             </li>
           ))}
           <li className="px-4 py-2 text-[13px] text-gray-400 bg-gray-50/80 flex items-center justify-between">
-            <span>Address, city &amp; ZIP — exact location pinned</span>
-            <span>Powered by Google</span>
+            <span>Address, city &amp; ZIP</span>
+            <span>{usingFallback ? 'OpenStreetMap' : 'Powered by Google'}</span>
           </li>
         </ul>
       )}
