@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { usePropertyStore } from '@/lib/store/propertyStore';
 import type { LocationResult } from '@/lib/places';
+import { submitLead } from '@/lib/api';
 import { LocationSearch } from '@/components/ui/LocationSearch';
 import { SellTrustPanel } from '@/components/form/SellTrustPanel';
 import { PriceRangeModal } from '@/components/form/PriceRangeModal';
@@ -109,12 +110,8 @@ export const SellForm: React.FC = () => {
         submittedAt: new Date().toISOString(),
       };
 
-      const res = await fetch('/api/submit-lead', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) throw new Error('Submission failed');
+      // Routes to /sendmail.php on the static GoDaddy build, /api/submit-lead in dev.
+      await submitLead(payload);
       router.push('/thank-you');
     } catch (err) {
       console.error('Form submission error:', err);

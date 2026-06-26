@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePropertyStore } from '@/lib/store/propertyStore';
 import { LocationSearch } from '@/components/ui/LocationSearch';
 import type { LocationResult } from '@/lib/places';
+import { submitLead } from '@/lib/api';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -202,12 +203,8 @@ export const HomeValueForm: React.FC<{ onBack?: () => void }> = ({ onBack }) => 
         lotSize: lotSize ? `${lotSize} ${lotUnit}` : '',
         submittedAt: new Date().toISOString(),
       };
-      const res = await fetch('/api/submit-lead', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) throw new Error('Submission failed');
+      // Routes to /sendmail.php on the static GoDaddy build, /api/submit-lead in dev.
+      await submitLead(payload);
       router.push('/thank-you');
     } catch {
       router.push('/thank-you');

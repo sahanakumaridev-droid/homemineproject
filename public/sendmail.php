@@ -2,7 +2,16 @@
 /**
  * Simple PHP mail() - Most reliable on GoDaddy
  * No SMTP, no external connections, just PHP's built-in mail()
+ * Falls back to PHPMailer (localhost relay) if mail() returns false.
  */
+
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
+
+// PHPMailer classes for the fallback path below.
+require __DIR__ . '/PHPMailer/src/Exception.php';
+require __DIR__ . '/PHPMailer/src/PHPMailer.php';
+require __DIR__ . '/PHPMailer/src/SMTP.php';
 
 // Error handling
 error_reporting(E_ALL);
