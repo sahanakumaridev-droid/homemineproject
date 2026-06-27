@@ -18,7 +18,13 @@ import {
 } from '@/components/form/HomeFacts';
 
 const isValidEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-const isValidPhone = (v: string) => v.replace(/\D/g, '').length >= 10;
+// Accept US/international numbers: 10–15 digits, optionally with a leading "+",
+// and only allow phone-style characters in the raw input.
+const isValidPhone = (v: string) => {
+  if (!/^[\d\s\-()+]+$/.test(v.trim())) return false;
+  const digits = v.replace(/\D/g, '');
+  return digits.length >= 10 && digits.length <= 15;
+};
 
 /**
  * Single unified seller form — address, property type, price, and contact
@@ -245,7 +251,13 @@ export const SellForm: React.FC = () => {
                 setPhone(e.target.value.replace(/[^\d\s\-()+]/g, '').slice(0, 20));
                 setErrors((p) => ({ ...p, phone: undefined }));
               }}
+              onBlur={() => {
+                if (phone.trim() && !isValidPhone(phone)) {
+                  setErrors((p) => ({ ...p, phone: 'Enter a valid phone number' }));
+                }
+              }}
               placeholder="(555) 123-4567"
+              inputMode="tel"
               className={inputCls(errors.phone)}
             />
             {errors.phone && <p className="text-red-500 text-sm mt-1">{errors.phone}</p>}
@@ -289,7 +301,7 @@ export const SellForm: React.FC = () => {
             <label className="block text-base font-semibold text-gray-900 mb-1">
               Estimated home value<span className="text-accent-500 ml-0.5">*</span>
             </label>
-            <p className="text-sm text-gray-400 mb-3">A rough range is fine — you can change it anytime.</p>
+            <p className="text-sm text-gray-500 mb-3">A rough range is fine — you can change it anytime.</p>
             <button
               type="button"
               onClick={() => setPriceModalOpen(true)}
@@ -302,7 +314,7 @@ export const SellForm: React.FC = () => {
                   ${priceMin.toLocaleString('en-US')} – ${priceMax.toLocaleString('en-US')}
                 </span>
               ) : (
-                <span className="text-2xl font-semibold text-gray-300">Set price range</span>
+                <span className="text-base font-normal text-gray-400">Set price range</span>
               )}
               <svg className="w-5 h-5 text-gray-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
