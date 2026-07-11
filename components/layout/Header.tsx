@@ -25,10 +25,15 @@ export const Header: React.FC = () => {
   const navLinks = [
     { href: '/', label: 'Home' },
     { href: '/sell', label: 'Sell' },
+    { href: '/blog', label: 'Blog' },
     { href: '/#why-us', label: 'Why Us' },
   ];
 
-  const isActive = (href: string) => (href === '/' ? pathname === '/' : false);
+  const isActive = (href: string) => {
+    if (href === '/') return pathname === '/';
+    if (href.startsWith('/#')) return false;
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
 
   const navLinkCls = (href: string) =>
     `relative whitespace-nowrap rounded-full px-4 py-2 text-[15px] font-semibold tracking-tight transition-colors duration-200 ${

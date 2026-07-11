@@ -13,6 +13,8 @@ const FEATURES = [
 ];
 
 const RESOURCES = [
+  { label: 'Blog', href: '/blog' },
+  { label: 'Realtor Commissions', href: '/blog/category/realtor-commissions' },
   { label: 'Contact', href: '/#contact' },
   { label: 'How it works', href: '/#sell' },
   { label: 'Real estate glossary', href: '/#faq' },
