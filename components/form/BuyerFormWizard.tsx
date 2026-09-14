@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Logo } from '@/components/ui/Logo';
+import { submitBuyerLead } from '@/lib/api';
 
 type FormData = {
   buyOrSell?: string;
@@ -112,13 +113,7 @@ export const BuyerFormWizard: React.FC = () => {
       console.log('Submit data:', submitData);
       console.log('===========================');
       
-      const response = await fetch('/api/submit-buyer-lead', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(submitData),
-      });
-
-      if (!response.ok) throw new Error('Submission failed');
+      await submitBuyerLead({ ...submitData, lastName: submitData.lastName || '' });
       router.push('/thank-you');
     } catch (error) {
       console.error('Submission error:', error);

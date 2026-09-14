@@ -64,6 +64,7 @@ export const SellForm: React.FC = () => {
   const validate = () => {
     const e: typeof errors = {};
     if (!firstName.trim()) e.name = 'Enter your first name';
+    if (!lastName.trim()) e.name = e.name || 'Enter your last name';
     if (!isValidEmail(email)) e.email = 'Enter a valid email';
     if (!isValidPhone(phone)) e.phone = 'Enter a valid phone number';
     if (!propertyType) e.options = 'Select a property type';
@@ -74,6 +75,7 @@ export const SellForm: React.FC = () => {
 
   const canSubmit =
     firstName.trim().length > 0 &&
+    lastName.trim().length > 0 &&
     isValidEmail(email) &&
     isValidPhone(phone) &&
     hasPriceRange &&
@@ -210,13 +212,18 @@ export const SellForm: React.FC = () => {
               {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
             </div>
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1.5">Last name</label>
+              <label className="block text-sm font-semibold text-gray-700 mb-1.5">
+                Last name<span className="text-accent-500 ml-0.5">*</span>
+              </label>
               <input
                 type="text"
                 value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
+                onChange={(e) => {
+                  setLastName(e.target.value);
+                  setErrors((p) => ({ ...p, name: undefined }));
+                }}
                 placeholder="Smith"
-                className={inputCls()}
+                className={inputCls(errors.name && !lastName.trim() ? errors.name : undefined)}
               />
             </div>
           </div>

@@ -14,6 +14,7 @@ import { Step6 } from './steps/Step6';
 import { Step7 } from './steps/Step7';
 import { Step8 } from './steps/Step8';
 import { useRouter } from 'next/navigation';
+import { submitLead } from '@/lib/api';
 
 const TOTAL_STEPS = 9;
 
@@ -62,13 +63,7 @@ export const FormWizard: React.FC = () => {
     try {
       const finalData = { ...formData, ...data, submittedAt: new Date() };
       
-      const response = await fetch('/api/submit-lead', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(finalData),
-      });
-
-      if (!response.ok) throw new Error('Submission failed');
+      await submitLead({ ...finalData, lastName: finalData.lastName || '' });
       router.push('/thank-you');
     } catch (error) {
       console.error('Submission error:', error);

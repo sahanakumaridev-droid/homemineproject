@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePropertyStore } from '@/lib/store/propertyStore';
 import { staticMapUrl, googleMapsLink } from '@/lib/places';
 import { SellTrustPanel } from '@/components/form/SellTrustPanel';
+import { submitLead } from '@/lib/api';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -98,15 +99,7 @@ export const ListingContact: React.FC<{ onBack?: () => void; embedded?: boolean 
         submittedAt: new Date().toISOString(),
       };
 
-      const isLocal =
-        window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-      const useApiRoutes = isLocal || process.env.NEXT_PUBLIC_USE_API_ROUTES === 'true';
-      const res = await fetch(useApiRoutes ? '/api/submit-buyer-lead' : '/sendmail.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) throw new Error('Submission failed');
+      await submitLead(payload);
       router.push('/thank-you');
     } catch (err) {
       console.error('Form submission error:', err);

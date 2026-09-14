@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AddressAutocompleteUS } from '@/components/ui/AddressAutocompleteUS';
+import { submitLead } from '@/lib/api';
 
 type FormData = {
   address?: string;
@@ -52,17 +53,12 @@ export const SellerFormWizard: React.FC = () => {
 
     setIsSubmitting(true);
     try {
-      const response = await fetch('/api/submit-lead', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...formData,
-          buyOrSell: 'sell',
-          submittedAt: new Date().toISOString(),
-        }),
+      await submitLead({
+        ...formData,
+        lastName: formData.lastName || '',
+        buyOrSell: 'sell',
+        submittedAt: new Date().toISOString(),
       });
-
-      if (!response.ok) throw new Error('Submission failed');
       router.push('/thank-you');
     } catch (error) {
       console.error('Submission error:', error);

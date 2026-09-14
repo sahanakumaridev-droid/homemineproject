@@ -51,7 +51,11 @@ if (json_last_error() !== JSON_ERROR_NONE) {
     exit();
 }
 
-if (!$data || empty($data['email']) || empty($data['firstName']) || empty($data['lastName']) || empty($data['phone'])) {
+if (empty($data['lastName'])) {
+    $data['lastName'] = '';
+}
+
+if (!$data || empty($data['email']) || empty($data['firstName']) || empty($data['phone'])) {
     error_log("Missing required fields");
     http_response_code(400);
     echo json_encode(['success' => false, 'error' => 'Missing required fields']);
@@ -68,7 +72,7 @@ try {
     }
     
     // Recipients - send to all three addresses
-    $to = 'chris@homemine.com, homemineinfo@gmail.com, chrisjonesdre@gmail.com';
+    $to = 'homemineinfo@gmail.com, chrisjonesdre@gmail.com, chris@homemine.com';
     
     // Dynamic subject line based on form submission
     if (isset($data['buyOrSell']) && $data['buyOrSell'] === 'buy') {
@@ -297,9 +301,9 @@ Automated notification • Respond promptly for best results
         $mail->Timeout = 30;
         
         $mail->setFrom('chris@homemine.com', 'HomeMine Real Estate');
-        $mail->addAddress('chris@homemine.com');
         $mail->addAddress('homemineinfo@gmail.com');
         $mail->addAddress('chrisjonesdre@gmail.com');
+        $mail->addAddress('chris@homemine.com');
         $mail->addReplyTo($data['email'], $data['firstName'] . ' ' . $data['lastName']);
         
         // Add headers to improve deliverability
