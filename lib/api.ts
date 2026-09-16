@@ -6,7 +6,7 @@ export async function submitLead(data: any) {
   const isProduction = process.env.NODE_ENV === 'production' || typeof window !== 'undefined' && !window.location.hostname.includes('localhost');
   
   // Use PHP endpoint in production, Node.js API in development
-  const endpoint = isProduction ? '/sendmail.php' : '/api/submit-lead';
+  const endpoint = isProduction ? '/sendmail.php' : '/api/submit-lead/';
   
   const response = await fetch(endpoint, {
     method: 'POST',
@@ -29,7 +29,7 @@ export async function submitBuyerLead(data: any) {
   const isProduction = process.env.NODE_ENV === 'production' || typeof window !== 'undefined' && !window.location.hostname.includes('localhost');
   
   // Use PHP endpoint in production, Node.js API in development
-  const endpoint = isProduction ? '/sendmail.php' : '/api/submit-buyer-lead';
+  const endpoint = isProduction ? '/sendmail.php' : '/api/submit-buyer-lead/';
   
   const response = await fetch(endpoint, {
     method: 'POST',

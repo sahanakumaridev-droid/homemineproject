@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { CONTACT_MAIL_HREF, PUBLIC_CONTACT_LABEL } from '@/lib/contact';
 
 // Beycome-style 4-column footer, tailored to HomeMine (seller-focused).
 const FEATURES = [
@@ -82,8 +83,13 @@ export const Footer: React.FC = () => {
               </a>
               <p>
                 Email:{' '}
-                <a href="mailto:info@homemine.com" className="text-accent-400 hover:underline">
-                  info@homemine.com
+                <a
+                  href={CONTACT_MAIL_HREF}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="relative z-[60] inline-block py-1 text-accent-400 underline underline-offset-2 hover:text-accent-300"
+                >
+                  {PUBLIC_CONTACT_LABEL}
                 </a>
               </p>
               <p className="text-neutral-200">Monday to Friday — 8:00am – 8:00pm PT</p>

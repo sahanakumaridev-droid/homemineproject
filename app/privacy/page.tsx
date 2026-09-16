@@ -1,3 +1,5 @@
+import { CONTACT_MAIL_HREF } from '@/lib/contact';
+
 export default function PrivacyPage() {
   return (
     <div className="-mt-[120px] min-h-screen bg-neutral-50 py-12">
@@ -26,7 +28,7 @@ export default function PrivacyPage() {
 
             <p className="mb-6">
               If you have questions or concerns regarding this policy, please contact{' '}
-              <a href="mailto:chris@homemine.com" className="text-primary-600 hover:underline">
+              <a href={CONTACT_MAIL_HREF} target="_blank" rel="noopener noreferrer" className="text-primary-600 hover:underline">
                 info@homemine.com
               </a>
             </p>
@@ -187,7 +189,7 @@ export default function PrivacyPage() {
             <p className="mb-4">
               <strong>HomeMine</strong><br />
               Email:{' '}
-              <a href="mailto:chris@homemine.com" className="text-primary-600 hover:underline">
+              <a href={CONTACT_MAIL_HREF} target="_blank" rel="noopener noreferrer" className="text-primary-600 hover:underline">
                 info@homemine.com
               </a>
             </p>

@@ -7,6 +7,7 @@ import { Logo } from '@/components/ui/Logo';
 import { SignInModal } from '@/components/auth/SignInModal';
 import { useAuthStore } from '@/lib/store/authStore';
 import { isGoogleSignInConfigured } from '@/lib/googleAuth';
+import { CONTACT_MAIL_HREF, PUBLIC_CONTACT_LABEL } from '@/lib/contact';
 
 export const Header: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -54,11 +55,14 @@ export const Header: React.FC = () => {
       {/* Main navigation */}
       <nav className="container-custom font-[family-name:var(--font-poppins)]">
         <div
-          className={`relative flex items-center justify-between gap-4 transition-all duration-300 ${
+          className={`grid grid-cols-[1fr_auto] items-center gap-4 transition-all duration-300 lg:grid-cols-[1fr_auto_1fr] ${
             isScrolled ? 'py-3' : 'py-4'
           }`}
         >
-          {/* LEFT nav links (desktop) */}
+          <div className="justify-self-start">
+            <Logo size="lg" />
+          </div>
+
           <div className="hidden lg:flex items-center gap-2 rounded-full bg-neutral-50/80 p-1.5 ring-1 ring-black/[0.03]">
             {navLinks.map((link) => (
               <Link key={link.href} href={link.href} className={navLinkCls(link.href)}>
@@ -67,17 +71,7 @@ export const Header: React.FC = () => {
             ))}
           </div>
 
-          {/* Logo — left on mobile, true page-center on desktop regardless of
-              how wide the nav links / CTA groups are. */}
-          <div className="lg:hidden">
-            <Logo size="md" />
-          </div>
-          <div className="hidden lg:block lg:absolute lg:left-1/2 lg:top-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2">
-            <Logo size="lg" />
-          </div>
-
-          {/* RIGHT — primary CTA + account (desktop) */}
-          <div className="hidden lg:flex items-center gap-4">
+          <div className="hidden lg:flex items-center justify-self-end gap-4">
             {(user || isGoogleSignInConfigured) &&
               (user ? (
                 <div className="group relative">
@@ -176,13 +170,15 @@ export const Header: React.FC = () => {
               )
             )}
             <a
-              href="mailto:info@homemine.com"
+              href={CONTACT_MAIL_HREF}
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex items-center gap-2 px-4 py-3 text-sm text-neutral-500"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l9 6 9-6M3 8v8a2 2 0 002 2h14a2 2 0 002-2V8M3 8a2 2 0 012-2h14a2 2 0 012 2" />
               </svg>
-              info@homemine.com
+              {PUBLIC_CONTACT_LABEL}
             </a>
           </div>
         )}

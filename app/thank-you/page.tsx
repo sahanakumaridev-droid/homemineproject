@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
+import { CONTACT_MAIL_HREF, PUBLIC_CONTACT_LABEL } from '@/lib/contact';
 
 const STEPS = [
   {
@@ -113,7 +114,7 @@ export default function ThankYouPage() {
 
         <p className="mt-6 text-sm text-gray-400">
           Questions? Email{' '}
-          <a href="mailto:info@homemine.com" className="text-accent-600 hover:underline">info@homemine.com</a>
+          <a href={CONTACT_MAIL_HREF} target="_blank" rel="noopener noreferrer" className="text-accent-600 hover:underline">{PUBLIC_CONTACT_LABEL}</a>
         </p>
       </div>
     </section>
