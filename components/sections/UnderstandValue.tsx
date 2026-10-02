@@ -94,7 +94,7 @@ const EstimateCard = () => (
 
 export const UnderstandValue: React.FC = () => {
   return (
-    <section className="relative py-20 md:py-28 bg-white overflow-hidden">
+    <section id="home-value" className="relative py-20 md:py-28 bg-white overflow-hidden">
       {/* Ambient background glow */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-0 left-[8%] w-72 h-72 bg-primary-100 rounded-full blur-[100px] opacity-60" />

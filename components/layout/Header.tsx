@@ -1,190 +1,231 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Logo } from '@/components/ui/Logo';
 import { SignInModal } from '@/components/auth/SignInModal';
 import { useAuthStore } from '@/lib/store/authStore';
 import { isGoogleSignInConfigured } from '@/lib/googleAuth';
 import { CONTACT_MAIL_HREF, PUBLIC_CONTACT_LABEL } from '@/lib/contact';
+import styles from './Header.module.css';
+
+const NAV_LINKS = [
+  { href: '/', label: 'Home' },
+  { href: '/sell', label: 'Sell' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/#why-us', label: 'Why Us' },
+];
+
+const PILL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export const Header: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
+  const [hash, setHash] = useState('');
+  const [pill, setPill] = useState({ x: 0, width: 0, ready: false });
+  const navRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const user = useAuthStore((s) => s.user);
   const signOut = useAuthStore((s) => s.signOut);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 10);
-    window.addEventListener('scroll', handleScroll);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const navLinks = [
-    { href: '/', label: 'Home' },
-    { href: '/sell', label: 'Sell' },
-    { href: '/blog', label: 'Blog' },
-    { href: '/#why-us', label: 'Why Us' },
-  ];
+  useEffect(() => {
+    const syncHash = () => setHash(window.location.hash);
+    syncHash();
+    window.addEventListener('hashchange', syncHash);
+    return () => window.removeEventListener('hashchange', syncHash);
+  }, [pathname]);
 
   const isActive = (href: string) => {
-    if (href === '/') return pathname === '/';
-    if (href.startsWith('/#')) return false;
-    return pathname === href || pathname.startsWith(`${href}/`);
+    const path = pathname.endsWith('/') && pathname !== '/' ? pathname.slice(0, -1) : pathname;
+    if (href === '/') return path === '/' && hash !== '#why-us';
+    if (href === '/#why-us') return path === '/' && hash === '#why-us';
+    return path === href || path.startsWith(`${href}/`);
   };
 
-  const navLinkCls = (href: string) =>
-    `relative whitespace-nowrap rounded-full px-4 py-2 text-[15px] font-semibold tracking-tight transition-colors duration-200 ${
-      isActive(href)
-        ? 'text-primary-700 bg-primary-50'
-        : 'text-neutral-700 hover:text-primary-700 hover:bg-neutral-50'
-    }`;
+  useLayoutEffect(() => {
+    const parent = navRef.current;
+    if (!parent) return;
+
+    const measure = () => {
+      const activeEl = parent.querySelector<HTMLElement>('[data-nav-active="true"]');
+      if (!activeEl) {
+        setPill((p) => ({ ...p, ready: false }));
+        return;
+      }
+      setPill({
+        x: activeEl.offsetLeft,
+        width: activeEl.offsetWidth,
+        ready: true,
+      });
+    };
+
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(parent);
+    return () => ro.disconnect();
+  }, [pathname, hash]);
 
   return (
-    <header
-      className={`fixed left-0 right-0 z-40 bg-white transition-shadow duration-300 ${
-        isScrolled ? 'shadow-[0_4px_24px_rgba(16,35,60,0.08)]' : 'shadow-[0_1px_0_rgba(16,35,60,0.06)]'
-      }`}
-    >
-      {/* Brand accent strip */}
-      <div className="h-[3px] bg-gradient-to-r from-primary-500 via-primary-400 to-accent-500" />
-
-      {/* Main navigation */}
-      <nav className="container-custom font-[family-name:var(--font-poppins)]">
-        <div
-          className={`grid grid-cols-[1fr_auto] items-center gap-4 transition-all duration-300 lg:grid-cols-[1fr_auto_1fr] ${
-            isScrolled ? 'py-3' : 'py-4'
-          }`}
-        >
-          <div className="justify-self-start">
-            <Logo size="lg" />
+    <header className={isScrolled ? styles.scrolled : undefined}>
+      <div className={styles.bar}>
+        <div className={styles.shell}>
+          <div className="relative z-10 shrink-0">
+            <Logo
+              size="lg"
+              className="origin-left transition-transform duration-[160ms] ease-out hover:scale-[1.02] active:scale-[0.98]"
+            />
           </div>
 
-          <div className="hidden lg:flex items-center gap-2 rounded-full bg-neutral-50/80 p-1.5 ring-1 ring-black/[0.03]">
-            {navLinks.map((link) => (
-              <Link key={link.href} href={link.href} className={navLinkCls(link.href)}>
-                {link.label}
-              </Link>
-            ))}
+          <div className="pointer-events-none absolute inset-y-0 left-1/2 hidden -translate-x-1/2 items-center lg:flex">
+            <div ref={navRef} className={`pointer-events-auto ${styles.navTrack}`}>
+              {pill.ready && (
+                <motion.span
+                  aria-hidden
+                  className={styles.navPill}
+                  initial={false}
+                  animate={{ x: pill.x, width: pill.width }}
+                  transition={
+                    reduceMotion
+                      ? { duration: 0 }
+                      : { type: 'tween', duration: 0.32, ease: PILL_EASE }
+                  }
+                />
+              )}
+              {NAV_LINKS.map((link) => {
+                const active = isActive(link.href);
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    data-nav-active={active ? 'true' : 'false'}
+                    className={`${styles.navLink} ${active ? styles.navLinkActive : ''}`}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="hidden lg:flex items-center justify-self-end gap-4">
+          <div className="ml-auto hidden items-center gap-1 lg:flex">
             {(user || isGoogleSignInConfigured) &&
               (user ? (
                 <div className="group relative">
-                  <button className="flex items-center gap-2 text-[15px] font-semibold text-neutral-800">
+                  <button className={`${styles.signIn} inline-flex items-center gap-2`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={user.picture} alt={user.name} className="w-8 h-8 rounded-full" referrerPolicy="no-referrer" />
+                    <img src={user.picture} alt={user.name} className="h-7 w-7 rounded-full" referrerPolicy="no-referrer" />
                     {user.name.split(' ')[0]}
                   </button>
-                  <div className="absolute right-0 top-full pt-2 hidden group-hover:block">
+                  <div className="absolute right-0 top-full hidden pt-2 group-hover:block">
                     <button
                       onClick={signOut}
-                      className="whitespace-nowrap bg-white shadow-lg ring-1 ring-black/5 rounded-xl px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50 transition-colors"
+                      className="whitespace-nowrap rounded-xl bg-white px-4 py-2 text-sm font-medium text-neutral-700 shadow-lg ring-1 ring-black/5 transition-colors hover:bg-neutral-50"
                     >
                       Sign out
                     </button>
                   </div>
                 </div>
               ) : (
-                <button
-                  onClick={() => setSignInOpen(true)}
-                  className="rounded-full border border-neutral-200 px-5 py-2.5 text-[15px] font-semibold text-neutral-700 transition-colors hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700"
-                >
+                <button onClick={() => setSignInOpen(true)} className={styles.signIn}>
                   Sign in
                 </button>
               ))}
-            <Link
-              href="/sell"
-              className="group inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-accent-500 to-accent-600 px-5 py-2.5 text-[15px] font-bold text-white shadow-lg shadow-accent-500/25 transition-all hover:shadow-xl hover:shadow-accent-500/35 hover:-translate-y-0.5"
-            >
+            <Link href="/sell" className={styles.cta}>
               List Your Home
-              <svg className="w-4 h-4 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
+              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
               </svg>
             </Link>
           </div>
 
-          {/* Mobile menu button */}
           <button
-            className="lg:hidden p-2 hover:bg-neutral-100 rounded-lg transition-colors"
+            className={`${styles.menuBtn} lg:hidden`}
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label="Toggle menu"
           >
-            <svg className="w-6 h-6 text-neutral-700" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="h-5 w-5" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
               {isMobileMenuOpen ? <path d="M6 18L18 6M6 6l12 12" /> : <path d="M4 6h16M4 12h16M4 18h16" />}
             </svg>
           </button>
         </div>
 
-        {/* Mobile menu */}
-        {isMobileMenuOpen && (
-          <div className="lg:hidden pb-4 space-y-1 animate-fade-in border-t border-gray-100 pt-3">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`flex items-center px-4 py-3 rounded-xl font-medium transition-colors ${
-                  isActive(link.href) ? 'bg-primary-50 text-primary-700' : 'text-neutral-700 hover:bg-neutral-50'
-                }`}
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                {link.label}
-              </Link>
-            ))}
-
-            <Link
-              href="/sell"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center justify-center mx-4 mt-2 px-4 py-3 rounded-xl bg-accent-500 text-white font-semibold transition-colors hover:bg-accent-600"
+        <AnimatePresence>
+          {isMobileMenuOpen && (
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: PILL_EASE }}
+              className={`${styles.mobile} lg:hidden`}
             >
-              List Your Home
-            </Link>
+              {NAV_LINKS.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`${styles.mobileLink} ${isActive(link.href) ? styles.mobileLinkActive : ''}`}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  {link.label}
+                </Link>
+              ))}
 
-            {user ? (
-              <button
-                onClick={() => {
-                  setIsMobileMenuOpen(false);
-                  signOut();
-                }}
-                className="flex w-full items-center gap-3 px-4 py-3 rounded-xl font-medium text-neutral-700 hover:bg-neutral-50 transition-colors"
+              <Link
+                href="/sell"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className={`${styles.cta} mt-2 w-full justify-center`}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={user.picture} alt={user.name} className="w-6 h-6 rounded-full" referrerPolicy="no-referrer" />
-                Sign out ({user.name.split(' ')[0]})
-              </button>
-            ) : (
-              isGoogleSignInConfigured && (
+                List Your Home
+              </Link>
+
+              {user ? (
                 <button
                   onClick={() => {
                     setIsMobileMenuOpen(false);
-                    setSignInOpen(true);
+                    signOut();
                   }}
-                  className="flex w-full items-center px-4 py-3 rounded-xl font-medium text-neutral-700 hover:bg-neutral-50 transition-colors"
+                  className={`${styles.mobileLink} w-full`}
                 >
-                  Sign in
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={user.picture} alt={user.name} className="mr-3 h-6 w-6 rounded-full" referrerPolicy="no-referrer" />
+                  Sign out ({user.name.split(' ')[0]})
                 </button>
-              )
-            )}
-            <a
-              href={CONTACT_MAIL_HREF}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 px-4 py-3 text-sm text-neutral-500"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l9 6 9-6M3 8v8a2 2 0 002 2h14a2 2 0 002-2V8M3 8a2 2 0 012-2h14a2 2 0 012 2" />
-              </svg>
-              {PUBLIC_CONTACT_LABEL}
-            </a>
-          </div>
-        )}
-      </nav>
+              ) : (
+                isGoogleSignInConfigured && (
+                  <button
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      setSignInOpen(true);
+                    }}
+                    className={`${styles.mobileLink} w-full`}
+                  >
+                    Sign in
+                  </button>
+                )
+              )}
+              <a
+                href={CONTACT_MAIL_HREF}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${styles.mobileLink} text-sm font-medium text-neutral-500`}
+              >
+                {PUBLIC_CONTACT_LABEL}
+              </a>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
 
-      {/* Sign in / New account modal */}
       <SignInModal open={signInOpen} onClose={() => setSignInOpen(false)} />
     </header>
   );

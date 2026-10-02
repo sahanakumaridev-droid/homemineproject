@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { LocationSearch } from '@/components/ui/LocationSearch';
@@ -79,10 +79,22 @@ const float = {
 export const Hero: React.FC = () => {
   const router = useRouter();
   const setLocation = usePropertyStore((s) => s.setLocation);
+  const [showScrollCue, setShowScrollCue] = useState(true);
+
+  useEffect(() => {
+    const onScroll = () => setShowScrollCue(window.scrollY < 48);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const handleSelect = (result: LocationResult) => {
     setLocation(result);
     router.push('/sell');
+  };
+
+  const scrollToNext = () => {
+    document.getElementById('home-value')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
@@ -185,10 +197,32 @@ export const Hero: React.FC = () => {
             </div>
           ))}
         </div>
+
+        {showScrollCue && (
+          <button
+            type="button"
+            className={styles.scrollCue}
+            onClick={scrollToNext}
+            aria-label="Scroll to next section"
+          >
+            <span className={styles.scrollOrb} aria-hidden="true">
+              <svg className={styles.scrollChevron} viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M6 9l6 6 6-6"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+            <span className={styles.scrollLabel}>Scroll</span>
+          </button>
+        )}
       </section>
 
       {/* Press logos — dark, glowing, infinite-scroll ticker */}
-      <div className="relative w-full overflow-hidden bg-[#0b1c33]">
+      <div id="press" className="relative w-full overflow-hidden bg-[#0b1c33]">
         {/* Ambient glow orbs */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute -top-16 left-1/4 w-72 h-72 bg-[#1563AF] rounded-full blur-[100px] opacity-20" />

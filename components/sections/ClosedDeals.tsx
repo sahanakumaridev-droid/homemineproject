@@ -110,7 +110,7 @@ export const ClosedDeals: React.FC = () => {
   const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi]);
 
   return (
-    <section className="py-16 md:py-24 bg-gradient-to-b from-white to-gray-50">
+    <section id="closed-deals" className="py-16 md:py-24 bg-gradient-to-b from-white to-gray-50">
       <div className="container-custom">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">

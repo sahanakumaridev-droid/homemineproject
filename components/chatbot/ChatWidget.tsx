@@ -184,21 +184,21 @@ export const ChatWidget: React.FC = () => {
   return (
     <>
       {/* Launcher */}
-      <button onClick={() => setIsOpen(!isOpen)} className="fixed bottom-6 right-6 z-50 group" aria-label="Open chat">
+      <button onClick={() => setIsOpen(!isOpen)} className="fixed bottom-24 right-4 z-50 group" aria-label="Open chat">
         {isOpen ? (
-          <div className="w-16 h-16 bg-neutral-800 hover:bg-neutral-900 rounded-full shadow-2xl flex items-center justify-center transition-all hover:scale-105">
-            <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="w-11 h-11 bg-neutral-800 hover:bg-neutral-900 rounded-full shadow-xl flex items-center justify-center transition-transform hover:scale-105">
+            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
           </div>
         ) : (
           <div className="relative">
-            <div className="w-16 h-16 rounded-full shadow-2xl transition-all hover:scale-105 border-4 border-white overflow-hidden">
-              <RobotAvatar size="lg" />
+            <div className="w-11 h-11 rounded-full shadow-xl transition-transform hover:scale-105 border-2 border-white overflow-hidden">
+              <RobotAvatar size="md" />
             </div>
-            <div className="absolute bottom-0 right-0 w-5 h-5 bg-green-500 rounded-full border-3 border-white animate-pulse"></div>
+            <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-white" />
             {showPrompt && (
-              <div className="absolute -top-1 -right-1 w-6 h-6 bg-accent-500 rounded-full flex items-center justify-center text-white text-xs font-bold animate-bounce">
+              <div className="absolute -top-1 -right-1 w-4 h-4 bg-accent-500 rounded-full flex items-center justify-center text-white text-[9px] font-bold">
                 1
               </div>
             )}
@@ -208,24 +208,24 @@ export const ChatWidget: React.FC = () => {
 
       {/* Prompt bubble */}
       {showPrompt && !isOpen && (
-        <div className="fixed bottom-24 right-6 z-40 bg-white rounded-2xl shadow-2xl p-4 max-w-sm animate-fade-in border border-neutral-200">
+        <div className="fixed bottom-[9.5rem] right-4 z-40 bg-white rounded-xl shadow-xl p-3 max-w-[240px] animate-fade-in border border-neutral-200">
           <button
             onClick={() => setShowPrompt(false)}
-            className="absolute top-2 right-2 text-neutral-400 hover:text-neutral-600 w-6 h-6 flex items-center justify-center rounded-full hover:bg-neutral-100"
+            className="absolute top-1.5 right-1.5 text-neutral-400 hover:text-neutral-600 w-5 h-5 flex items-center justify-center rounded-full hover:bg-neutral-100 text-sm"
           >
             ×
           </button>
-          <div className="flex gap-3">
+          <div className="flex gap-2.5">
             <div className="flex-shrink-0">
-              <div className="w-10 h-10 rounded-full overflow-hidden">
+              <div className="w-8 h-8 rounded-full overflow-hidden">
                 <RobotAvatar size="sm" />
               </div>
             </div>
-            <div className="flex-1">
-              <p className="font-semibold text-neutral-900 text-sm mb-1">
+            <div className="flex-1 pr-3">
+              <p className="font-semibold text-neutral-900 text-xs mb-0.5">
                 <span className="font-inter font-bold">HomeMine</span> Assistant
               </p>
-              <p className="text-sm text-neutral-700">👋 Need help selling your home? Type or talk to me!</p>
+              <p className="text-xs text-neutral-600 leading-snug">Need help selling? Ask me anything.</p>
             </div>
           </div>
         </div>
@@ -233,7 +233,7 @@ export const ChatWidget: React.FC = () => {
 
       {/* Chat window */}
       {isOpen && (
-        <div className="fixed bottom-24 right-6 z-40 bg-white rounded-2xl shadow-2xl w-80 md:w-96 h-[520px] flex flex-col animate-fade-in border border-neutral-200">
+        <div className="fixed bottom-20 right-5 z-40 bg-white rounded-2xl shadow-2xl w-80 md:w-96 h-[480px] flex flex-col animate-fade-in border border-neutral-200">
           {/* Header */}
           <div className="bg-gradient-to-r from-primary-600 to-primary-700 text-white p-4 rounded-t-2xl">
             <div className="flex items-center gap-3">
