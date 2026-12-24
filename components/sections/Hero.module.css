@@ -113,7 +113,8 @@
 /* ---------- centered content ---------- */
 .content {
   position: relative;
-  z-index: 10;
+  /* Above the stats bar so address suggestions can open over it. */
+  z-index: 30;
   width: min(1240px, 92%);
   margin: 0 auto;
   text-align: center;
@@ -184,6 +185,8 @@
 }
 
 .searchBar {
+  position: relative;
+  z-index: 40;
   margin: 20px auto 0;
   width: min(820px, 100%);
   height: 68px;
@@ -194,13 +197,17 @@
   border-radius: 999px;
   box-shadow: 0 25px 60px rgba(15, 31, 75, 0.12);
   padding: 8px;
+  overflow: visible;
 }
 
 .searchInputWrap {
+  position: relative;
+  z-index: 41;
   flex: 1;
   min-width: 0;
   padding-left: 24px;
   font-size: 18px;
+  overflow: visible;
 }
 
 .ctaButton {
@@ -252,7 +259,7 @@
 /* ---------- bottom stats bar ---------- */
 .statsBar {
   position: relative;
-  z-index: 10;
+  z-index: 4;
   width: min(1280px, 92%);
   margin: 8px auto 0;
   display: grid;

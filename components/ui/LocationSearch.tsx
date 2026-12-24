@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import {
   loadGoogleMaps,
   getPredictions,
@@ -113,6 +114,8 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
   const sessionToken = useRef<any>(null);
   const debounce = useRef<ReturnType<typeof setTimeout>>();
   const wrapRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const [menuBox, setMenuBox] = useState<{ top: number; left: number; width: number; maxHeight: number } | null>(null);
   // Stores Nominatim results keyed by their fake placeId so we can resolve on select
   const fallbackData = useRef<Record<string, LocationResult>>({});
 
@@ -188,10 +191,42 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
     };
   }, [value, usingFallback, selectionLock]);
 
+  const placeMenu = useCallback(() => {
+    const field = wrapRef.current;
+    if (!field) return;
+    const rect = field.getBoundingClientRect();
+    const width = Math.min(rect.width, window.innerWidth - 16);
+    const left = Math.min(Math.max(8, rect.left), window.innerWidth - width - 8);
+    const gap = 8;
+    const spaceBelow = window.innerHeight - rect.bottom - gap - 12;
+    const spaceAbove = rect.top - gap - 12;
+    const openUp = spaceBelow < 180 && spaceAbove > spaceBelow;
+    const maxHeight = Math.max(140, Math.min(352, openUp ? spaceAbove : spaceBelow));
+    const top = openUp ? Math.max(8, rect.top - gap - maxHeight) : rect.bottom + gap;
+    setMenuBox({ top, left, width, maxHeight });
+  }, []);
+
+  // Keep the suggestion list pinned to the field, including while the page scrolls.
+  useEffect(() => {
+    if (!open) {
+      setMenuBox(null);
+      return;
+    }
+    placeMenu();
+    window.addEventListener('resize', placeMenu);
+    window.addEventListener('scroll', placeMenu, true);
+    return () => {
+      window.removeEventListener('resize', placeMenu);
+      window.removeEventListener('scroll', placeMenu, true);
+    };
+  }, [open, placeMenu, predictions.length]);
+
   // Close on outside click.
   useEffect(() => {
     const handler = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
+      const target = e.target as Node;
+      if (wrapRef.current?.contains(target) || listRef.current?.contains(target)) return;
+      setOpen(false);
     };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
@@ -361,15 +396,21 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
         ) : null}
       </div>
 
-      {open && predictions.length > 0 && (
+      {open && predictions.length > 0 && menuBox && createPortal(
         <ul
+          ref={listRef}
           role="listbox"
-          className="absolute z-[60] left-0 right-0 mt-2 bg-white border border-gray-100 rounded-2xl shadow-2xl overflow-hidden max-h-[22rem] overflow-y-auto"
+          style={{ top: menuBox.top, left: menuBox.left, width: menuBox.width, maxHeight: menuBox.maxHeight }}
+          className="fixed z-[80] bg-white border border-gray-100 rounded-2xl shadow-2xl overflow-y-auto"
         >
           {predictions.map((p, i) => (
             <li key={p.placeId} role="option" aria-selected={i === active}>
               <button
                 type="button"
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  choose(p);
+                }}
                 onClick={() => choose(p)}
                 onMouseEnter={() => setActive(i)}
                 className={`w-full flex items-start gap-3 px-4 py-3 text-left transition border-b border-gray-50 last:border-0 ${
@@ -389,7 +430,8 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
             <span>Address, city &amp; ZIP</span>
             <span>{usingFallback ? 'OpenStreetMap' : 'Powered by Google'}</span>
           </li>
-        </ul>
+        </ul>,
+        document.body
       )}
 
       {error && <p className="mt-2 text-sm text-red-500">{error}</p>}
