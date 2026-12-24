@@ -18,7 +18,11 @@ const HOME_VALUE_STEPS = [
   { label: '$350K–$500K',  value: '350k-500k' },
   { label: '$500K–$750K',  value: '500k-750k' },
   { label: '$750K–$1M',    value: '750k-1m'   },
-  { label: '$1M+',         value: '1m-more'   },
+  { label: '$1M–$2M',      value: '1m-2m'     },
+  { label: '$2M–$5M',      value: '2m-5m'     },
+  { label: '$5M–$10M',     value: '5m-10m'    },
+  { label: '$10M–$20M',    value: '10m-20m'   },
+  { label: '$20M+',        value: '20m-more'  },
 ];
 
 const PROPERTY_TYPES = [
