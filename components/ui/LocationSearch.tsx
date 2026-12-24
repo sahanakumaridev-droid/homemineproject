@@ -20,6 +20,7 @@ interface LocationSearchProps {
   variant?: 'hero' | 'panel';
   defaultValue?: string;
   enableGeolocation?: boolean;
+  compact?: boolean;
 }
 
 function PredictionIcon({ types }: { types: string[] }) {
@@ -89,6 +90,7 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
   variant = 'panel',
   defaultValue = '',
   enableGeolocation = true,
+  compact = false,
 }) => {
   const [value, setValue] = useState(defaultValue);
   const [predictions, setPredictions] = useState<Prediction[]>([]);
@@ -277,7 +279,9 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
   const isHero = variant === 'hero';
   const fieldCls = isHero
     ? 'w-full h-14 pl-12 pr-12 text-[15px] text-gray-800 placeholder:text-gray-400 bg-white rounded-2xl shadow-2xl border border-gray-100 focus:outline-none focus:ring-4 focus:ring-primary-500/30 focus:border-primary-400 transition'
-    : 'w-full h-12 pl-11 pr-11 text-sm text-gray-800 placeholder:text-gray-400 bg-white rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition';
+    : compact
+      ? 'w-full h-[40px] pl-10 pr-10 text-[14px] text-gray-800 placeholder:text-gray-400 bg-white rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition'
+      : 'w-full h-12 pl-11 pr-11 text-sm text-gray-800 placeholder:text-gray-400 bg-white rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition';
 
   return (
     <div ref={wrapRef} className="relative w-full">

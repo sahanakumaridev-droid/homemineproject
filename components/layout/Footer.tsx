@@ -9,7 +9,6 @@ const SELL = [
   { label: 'Home value estimate', href: '/#home-value' },
   { label: 'Savings calculator', href: '/#value-calculator' },
   { label: 'Full-service listing', href: '/#sell' },
-  { label: 'Recently closed homes', href: '/#closed-deals' },
 ];
 
 const LEARN = [

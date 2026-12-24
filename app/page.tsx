@@ -2,7 +2,6 @@ import { Hero } from '@/components/sections/Hero';
 import { HowItWorks } from '@/components/sections/HowItWorks';
 import { UnderstandValue } from '@/components/sections/UnderstandValue';
 import { SavingsCalculator } from '@/components/sections/SavingsCalculator';
-import { ClosedDeals } from '@/components/sections/ClosedDeals';
 import { MaxExposure } from '@/components/sections/MaxExposure';
 import { Services } from '@/components/sections/Services';
 import { WhyUs } from '@/components/sections/WhyUs';
@@ -15,7 +14,6 @@ export default function Home() {
       <Hero />
       <UnderstandValue />
       <SavingsCalculator />
-      <ClosedDeals />
       <Services />
       <MaxExposure />
       <WhyUs />
