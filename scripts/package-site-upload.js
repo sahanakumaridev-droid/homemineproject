@@ -46,3 +46,5 @@ console.log(`Packed site upload: ${zipPath} (${sizeMb} MB)`);
 console.log(`Upload into ${config.remoteRoot}`);
 console.log(`Keep on server: ${(config.preserveOnServer || []).join(', ')}`);
 console.log(`File Manager: ${config.fileManagerUrl}`);
+console.log('OTP-free upload: npm run deploy:ftp');
+

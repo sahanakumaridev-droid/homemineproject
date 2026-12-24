@@ -13,6 +13,8 @@
     "deploy:config": "node scripts/load-deploy-config.js",
     "deploy:check": "node scripts/check-deploy-target.js",
     "deploy:package": "node scripts/package-site-upload.js",
+    "deploy:ftp": "python3 scripts/deploy-godaddy-ftp.py",
+    "deploy": "npm run build && npm run deploy:ftp",
     "test:email": "node scripts/test-email-production.js",
     "test:email:gmail": "node scripts/test-email-production.js --provider=gmail",
     "test:email:brevo": "node scripts/test-email-production.js --provider=brevo",

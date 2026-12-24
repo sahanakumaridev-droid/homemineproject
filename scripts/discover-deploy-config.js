@@ -74,7 +74,7 @@ function main() {
   console.log(`Updated local deploy config from Safari: ${found.url}`);
   console.log(`File Manager: ${loaded.fileManagerUrl}`);
   console.log(`Remote root: ${loaded.remoteRoot}`);
-  console.log(`FTP host: ${loaded.ftp && loaded.ftp.host} (credentials stay in the environment)`);
+  console.log(`FTP host: ${loaded.ftp && loaded.ftp.host} (login stays in deploy/godaddy.secrets.json)`);
   if (process.argv.includes('--print')) {
     process.stdout.write(`${JSON.stringify(publicConfig(loaded), null, 2)}\n`);
   }

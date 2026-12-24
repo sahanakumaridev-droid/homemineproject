@@ -5,9 +5,10 @@
  * Merge order:
  *   1. deploy/godaddy.json
  *   2. deploy/godaddy.local.json (machine-only, gitignored)
- *   3. environment overrides
+ *   3. deploy/godaddy.secrets.json (machine-only FTP login, gitignored)
+ *   4. environment overrides
  *
- * Passwords are read from the environment and never written back to disk.
+ * Passwords stay in the secrets file or environment and are never printed.
  */
 const fs = require('fs');
 const path = require('path');
@@ -15,6 +16,7 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 const committedPath = path.join(root, 'deploy', 'godaddy.json');
 const localPath = path.join(root, 'deploy', 'godaddy.local.json');
+const secretsPath = path.join(root, 'deploy', 'godaddy.secrets.json');
 
 function readJson(file) {
   if (!fs.existsSync(file)) return null;
@@ -41,8 +43,21 @@ function hostingUrls(hostingId) {
   return {
     dashboardUrl: base,
     fileManagerUrl: `${base}/files`,
+    ftpUrl: `${base}/ftp?site=bootypal.com`,
     toolsUrl: `${base}/tools`,
   };
+}
+
+function applySecrets(config) {
+  const next = merge({}, config);
+  const secrets = readJson(secretsPath) || {};
+  const ftp = { ...(next.ftp || {}) };
+  if (secrets.ftpHost) ftp.host = secrets.ftpHost;
+  if (secrets.ftpPort) ftp.port = secrets.ftpPort;
+  if (secrets.ftpUser) ftp.savedUser = secrets.ftpUser;
+  if (secrets.ftpPassword) ftp.savedPassword = secrets.ftpPassword;
+  next.ftp = ftp;
+  return next;
 }
 
 function applyEnv(config) {
@@ -65,8 +80,11 @@ function applyEnv(config) {
   const ftp = { ...(next.ftp || {}) };
   const userEnv = ftp.userEnv || 'GODADDY_FTP_USER';
   const passwordEnv = ftp.passwordEnv || 'GODADDY_FTP_PASSWORD';
-  ftp.user = process.env[userEnv] || '';
-  ftp.passwordSet = Boolean(process.env[passwordEnv]);
+  ftp.user = process.env[userEnv] || ftp.savedUser || '';
+  ftp.password = process.env[passwordEnv] || ftp.savedPassword || '';
+  ftp.passwordSet = Boolean(ftp.password);
+  delete ftp.savedUser;
+  delete ftp.savedPassword;
   next.ftp = ftp;
   return next;
 }
@@ -77,7 +95,7 @@ function loadDeployConfig() {
     throw new Error(`Missing ${path.relative(root, committedPath)}`);
   }
   const local = readJson(localPath) || {};
-  return applyEnv(merge(committed, local));
+  return applyEnv(applySecrets(merge(committed, local)));
 }
 
 function publicConfig(config) {
@@ -94,6 +112,7 @@ module.exports = {
   root,
   committedPath,
   localPath,
+  secretsPath,
   loadDeployConfig,
   publicConfig,
   hostingUrls,

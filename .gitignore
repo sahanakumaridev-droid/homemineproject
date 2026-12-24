@@ -42,6 +42,7 @@ next-env.d.ts
 
 # deploy artifacts and machine-only hosting overrides
 /deploy/godaddy.local.json
+/deploy/godaddy.secrets.json
 /.deploy-stage/
 /homemine-site-upload.zip
 /homemine-godaddy-upload.zip

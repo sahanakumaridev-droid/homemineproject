@@ -4,17 +4,18 @@
   "hostingPlanLabel": "bootypal.com",
   "hostingId": "4659da12-ad16-11ef-8377-3417ebe72595",
   "method": "auto",
-  "methods": ["safari-file-manager", "ftp"],
+  "methods": ["ftp", "safari-file-manager"],
   "dashboardUrl": "https://host.godaddy.com/web-hosting/4659da12-ad16-11ef-8377-3417ebe72595",
   "fileManagerUrl": "https://host.godaddy.com/web-hosting/4659da12-ad16-11ef-8377-3417ebe72595/files",
+  "ftpUrl": "https://host.godaddy.com/web-hosting/4659da12-ad16-11ef-8377-3417ebe72595/ftp?site=bootypal.com",
   "toolsUrl": "https://host.godaddy.com/web-hosting/4659da12-ad16-11ef-8377-3417ebe72595/tools",
   "serverIp": "132.148.216.5",
   "remoteRoot": "public_html/homemine.com",
   "ftp": {
-    "host": "homemine.com",
+    "host": "p3plzcpnl508452.prod.phx3.secureserver.net",
     "port": 21,
     "tls": true,
-    "remoteRoot": "public_html/homemine.com",
+    "remoteRoot": ".",
     "userEnv": "GODADDY_FTP_USER",
     "passwordEnv": "GODADDY_FTP_PASSWORD"
   },
@@ -48,5 +49,5 @@
     "fileManagerHost": "host.godaddy.com",
     "fileManagerPathIncludes": "/files"
   },
-  "notes": "Dynamic deploy config. Refresh hosting IDs from the signed-in Safari File Manager with npm run deploy:discover. That writes deploy/godaddy.local.json. FTP username and password stay in the environment, never in this file. Upload only the built site files into public_html/homemine.com and leave mail files on the server."
+  "notes": "OTP-free deploy uses the saved FTPS account. Run npm run deploy:check, then npm run deploy. Secrets stay in deploy/godaddy.secrets.json, which is gitignored. Refresh hosting IDs from Safari with npm run deploy:discover. Upload only built site files into public_html/homemine.com and leave mail files on the server."
 }
