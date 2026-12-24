@@ -39,3 +39,9 @@ next-env.d.ts
 .claude/
 
 .vercel
+
+# deploy artifacts and machine-only hosting overrides
+/deploy/godaddy.local.json
+/.deploy-stage/
+/homemine-site-upload.zip
+/homemine-godaddy-upload.zip
