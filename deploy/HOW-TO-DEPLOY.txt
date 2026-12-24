@@ -1,0 +1,46 @@
+HomeMine deploy without GoDaddy OTP
+===================================
+
+Next time, do not log in to GoDaddy and do not wait for an OTP.
+Use the saved FTPS login on this machine.
+
+Saved files
+-----------
+deploy/godaddy.json              hosting IDs, FTP host, files to leave on the server
+deploy/godaddy.local.json        machine-only hosting URLs (gitignored)
+deploy/godaddy.secrets.json      FTP username and password (gitignored, chmod 600)
+
+The FTP account is homeminedeploy, limited to public_html/homemine.com.
+It does not change the GoDaddy or cPanel password.
+
+Deploy
+------
+1. Open this project folder.
+2. Check the saved login:
+
+   npm run deploy:check
+
+   Success looks like:
+   FTP ... login ok, OTP not required
+   Selected method: ftp
+
+3. Build and upload:
+
+   npm run deploy
+
+   That runs the production build, then uploads out/ over FTPS.
+   Mail files stay on the server:
+   email-config.php, sendmail.php, forward-outlook.php, PHPMailer
+   .htaccess is also left unchanged.
+
+4. Hard-refresh https://homemine.com and confirm the new page.
+
+If the saved login is missing
+-----------------------------
+deploy/godaddy.secrets.json must exist on this machine.
+If it is gone, create a new FTP account in the signed-in GoDaddy FTP page:
+https://host.godaddy.com/web-hosting/4659da12-ad16-11ef-8377-3417ebe72595/ftp?site=bootypal.com
+Then copy deploy/godaddy.secrets.example.json to deploy/godaddy.secrets.json
+and fill in the FTP username and password. Do not commit that file.
+
+Safari File Manager is only a fallback if FTPS is unavailable.

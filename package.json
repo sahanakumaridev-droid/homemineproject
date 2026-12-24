@@ -11,6 +11,7 @@
     "deploy:prepare": "npm run build && npm run verify",
     "deploy:discover": "node scripts/discover-deploy-config.js",
     "deploy:config": "node scripts/load-deploy-config.js",
+    "deploy:help": "node scripts/print-deploy-help.js",
     "deploy:check": "node scripts/check-deploy-target.js",
     "deploy:package": "node scripts/package-site-upload.js",
     "deploy:ftp": "python3 scripts/deploy-godaddy-ftp.py",

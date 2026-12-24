@@ -49,5 +49,5 @@
     "fileManagerHost": "host.godaddy.com",
     "fileManagerPathIncludes": "/files"
   },
-  "notes": "OTP-free deploy uses the saved FTPS account. Run npm run deploy:check, then npm run deploy. Secrets stay in deploy/godaddy.secrets.json, which is gitignored. Refresh hosting IDs from Safari with npm run deploy:discover. Upload only built site files into public_html/homemine.com and leave mail files on the server."
+  "notes": "Next deploy without OTP: npm run deploy:help, then npm run deploy:check, then npm run deploy. Secrets stay in deploy/godaddy.secrets.json. Steps are saved in deploy/HOW-TO-DEPLOY.txt."
 }
