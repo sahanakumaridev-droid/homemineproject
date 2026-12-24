@@ -101,6 +101,14 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
   const [active, setActive] = useState(-1);
   const [error, setError] = useState('');
   const [usingFallback, setUsingFallback] = useState(false);
+  const [selectionLock, setSelectionLock] = useState('');
+
+  // Prefill when the parent hydrates an address after first paint.
+  // Ignore later defaultValue changes so typing is not overwritten.
+  useEffect(() => {
+    if (!defaultValue) return;
+    setValue((current) => current || defaultValue);
+  }, [defaultValue]);
 
   const sessionToken = useRef<any>(null);
   const debounce = useRef<ReturnType<typeof setTimeout>>();
@@ -117,6 +125,12 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
 
   // Debounced predictions — Google Maps when available, Nominatim otherwise.
   useEffect(() => {
+    if (selectionLock && value === selectionLock) {
+      setPredictions([]);
+      setOpen(false);
+      setLoading(false);
+      return;
+    }
     if (value.trim().length < 2) {
       setPredictions([]);
       setOpen(false);
@@ -125,9 +139,11 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
     }
     setLoading(true);
     if (debounce.current) clearTimeout(debounce.current);
+    let cancelled = false;
     debounce.current = setTimeout(async () => {
       if (!usingFallback) {
         const results = await getPredictions(value, sessionToken.current);
+        if (cancelled) return;
         if (results.length > 0) {
           setPredictions(results);
           setOpen(true);
@@ -140,6 +156,7 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
       // Nominatim fallback
       try {
         const raw = await searchAddress(value, { country: 'us' });
+        if (cancelled) return;
         fallbackData.current = {};
         const converted: Prediction[] = raw.map((r, i) => {
           const fakeId = `nominatim-${i}`;
@@ -158,14 +175,18 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
         setOpen(converted.length > 0);
         setActive(-1);
       } catch {
+        if (cancelled) return;
         setPredictions([]);
         setOpen(false);
       }
-      setLoading(false);
+      if (!cancelled) setLoading(false);
     }, 300);
 
-    return () => { if (debounce.current) clearTimeout(debounce.current); };
-  }, [value, usingFallback]);
+    return () => {
+      cancelled = true;
+      if (debounce.current) clearTimeout(debounce.current);
+    };
+  }, [value, usingFallback, selectionLock]);
 
   // Close on outside click.
   useEffect(() => {
@@ -178,7 +199,9 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
 
   const choose = useCallback(
     async (p: Prediction) => {
+      setSelectionLock(p.description);
       setValue(p.description);
+      onTextChange?.(p.description);
       setOpen(false);
       setPredictions([]);
       setError('');
@@ -203,7 +226,7 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
         setResolving(false);
       }
     },
-    [onSelect]
+    [onSelect, onTextChange]
   );
 
   const useMyLocation = useCallback(() => {
@@ -224,7 +247,9 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
             const data = await res.json();
             const top = data.results?.[0];
             if (top) {
+              setSelectionLock(top.formatted_address);
               setValue(top.formatted_address);
+              onTextChange?.(top.formatted_address);
               const result = await resolvePlace(top.place_id, sessionToken.current);
               sessionToken.current = newSessionToken();
               if (result) { onSelect(result); return; }
@@ -251,7 +276,9 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
               lng: longitude,
               kind: 'address',
             };
+            setSelectionLock(result.formatted);
             setValue(result.formatted);
+            onTextChange?.(result.formatted);
             onSelect(result);
           }
         } catch {
@@ -266,7 +293,7 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
-  }, [onSelect, usingFallback]);
+  }, [onSelect, onTextChange, usingFallback]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (!open || predictions.length === 0) return;
@@ -295,7 +322,7 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
       <input
         type="text"
         value={value}
-        onChange={(e) => { setValue(e.target.value); onTextChange?.(e.target.value); }}
+        onChange={(e) => { setSelectionLock(''); setValue(e.target.value); onTextChange?.(e.target.value); }}
         onKeyDown={onKeyDown}
         onFocus={() => predictions.length > 0 && setOpen(true)}
         placeholder={placeholder}
