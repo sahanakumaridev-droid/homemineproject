@@ -47,10 +47,10 @@
   position: relative;
   display: flex;
   align-items: center;
-  height: 42px;
+  height: 44px;
   padding: 3px;
   border-radius: 999px;
-  background: rgba(16, 35, 60, 0.05);
+  background: rgba(21, 99, 175, 0.1);
 }
 
 .navPill {
@@ -71,23 +71,25 @@
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  height: 36px;
+  height: 38px;
   padding: 0 18px;
   border-radius: 999px;
-  font-size: 14px;
+  font-family: var(--font-poppins), var(--font-roboto), system-ui, sans-serif;
+  font-size: 15px;
   font-weight: 600;
-  letter-spacing: -0.01em;
-  color: #5b6b7c;
+  letter-spacing: 0.01em;
+  color: #1563af;
   text-decoration: none;
   transition: color 140ms ease-out;
 }
 
 .navLink:hover {
-  color: #10233c;
+  color: #0b4f96;
 }
 
 .navLinkActive {
-  color: #10233c;
+  color: #0b3f86;
+  font-weight: 700;
 }
 
 .cta {
@@ -99,9 +101,10 @@
   border-radius: 999px;
   background: linear-gradient(180deg, #ff9a2e 0%, #f57c00 100%);
   color: #fff;
+  font-family: var(--font-poppins), var(--font-roboto), system-ui, sans-serif;
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.01em;
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.35) inset,
     0 8px 18px rgba(245, 124, 0, 0.32);
@@ -182,14 +185,17 @@
   align-items: center;
   padding: 12px 14px;
   border-radius: 14px;
-  font-size: 15px;
+  font-family: var(--font-poppins), var(--font-roboto), system-ui, sans-serif;
+  font-size: 16px;
   font-weight: 600;
-  color: #3d4f63;
+  letter-spacing: 0.01em;
+  color: #1563af;
 }
 
 .mobileLinkActive {
-  background: rgba(21, 99, 175, 0.08);
-  color: #1563af;
+  background: rgba(21, 99, 175, 0.12);
+  color: #0b3f86;
+  font-weight: 700;
 }
 
 @media (prefers-reduced-motion: reduce) {

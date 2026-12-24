@@ -73,6 +73,7 @@ export const Header: React.FC = () => {
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(parent);
+    document.fonts?.ready.then(measure).catch(() => undefined);
     return () => ro.disconnect();
   }, [pathname, hash]);
 
@@ -110,6 +111,7 @@ export const Header: React.FC = () => {
                     href={link.href}
                     data-nav-active={active ? 'true' : 'false'}
                     className={`${styles.navLink} ${active ? styles.navLinkActive : ''}`}
+                    onClick={() => setHash(link.href.includes('#') ? `#${link.href.split('#')[1]}` : '')}
                   >
                     {link.label}
                   </Link>
@@ -174,7 +176,10 @@ export const Header: React.FC = () => {
                   key={link.href}
                   href={link.href}
                   className={`${styles.mobileLink} ${isActive(link.href) ? styles.mobileLinkActive : ''}`}
-                  onClick={() => setIsMobileMenuOpen(false)}
+                  onClick={() => {
+                    setHash(link.href.includes('#') ? `#${link.href.split('#')[1]}` : '');
+                    setIsMobileMenuOpen(false);
+                  }}
                 >
                   {link.label}
                 </Link>
